@@ -75,7 +75,7 @@ async function loadPlans() {
     const response = await fetchPlans()
     plans.value = listFrom(response, ['plans', 'list', 'items'])
   } catch (e) {
-    error.value = e?.message || 'Failed to load plans'
+    error.value = e?.message || t('shop.loadError')
   } finally {
     loading.value = false
   }
@@ -91,7 +91,7 @@ async function applyCoupon() {
   if (!selectedPlan.value || !couponCode.value.trim()) return
   const planId = field(selectedPlan.value, ['id', 'plan_id'])
   if (planId === '') {
-    error.value = 'The selected plan does not include an ID; coupon validation cannot be submitted.'
+    error.value = t('shop.planIdCoupon')
     return
   }
   couponLoading.value = true
@@ -100,10 +100,10 @@ async function applyCoupon() {
   try {
     await verifyCoupon(couponCode.value.trim(), planId)
     couponVerified.value = true
-    notice.value = 'Coupon accepted by the server.'
+    notice.value = t('shop.couponAccepted')
   } catch (e) {
     couponVerified.value = false
-    error.value = e?.message || 'Coupon validation failed'
+    error.value = e?.message || t('shop.couponError')
   } finally {
     couponLoading.value = false
   }
@@ -112,7 +112,7 @@ async function createPlanOrder() {
   if (!selectedPlan.value || !selectedPeriod.value) return
   const planId = field(selectedPlan.value, ['id', 'plan_id'])
   if (planId === '') {
-    error.value = 'The selected plan does not include an ID; order cannot be submitted.'
+    error.value = t('shop.planIdOrder')
     return
   }
   submitting.value = true
@@ -128,9 +128,9 @@ async function createPlanOrder() {
     selectedMethod.value = paymentMethods.value.length
       ? String(field(paymentMethods.value[0], ['id', 'method', 'value'], ''))
       : ''
-    if (!orderNo.value) notice.value = 'Order request completed. The response did not include a recognizable trade number; check your order list.'
+    if (!orderNo.value) notice.value = t('shop.orderNoMissing')
   } catch (e) {
-    error.value = e?.message || 'Unable to create order'
+    error.value = e?.message || t('shop.createError')
   } finally {
     submitting.value = false
   }
@@ -142,9 +142,9 @@ async function payOrder() {
   try {
     const response = await checkoutOrder(orderNo.value, selectedMethod.value)
     paymentResult.value = unwrap(response)
-    notice.value = 'Payment request submitted. Follow the payment details returned by the server.'
+    notice.value = t('shop.paymentSubmitted')
   } catch (e) {
-    error.value = e?.message || 'Unable to start payment'
+    error.value = e?.message || t('shop.paymentError')
   } finally {
     submitting.value = false
   }
@@ -157,9 +157,9 @@ async function abandonOrder() {
     await cancelOrder(orderNo.value)
     createdOrder.value = null
     paymentResult.value = null
-    notice.value = 'Order cancelled.'
+    notice.value = t('shop.cancelled')
   } catch (e) {
-    error.value = e?.message || 'Unable to cancel order'
+    error.value = e?.message || t('shop.cancelError')
   } finally {
     submitting.value = false
   }
