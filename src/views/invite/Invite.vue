@@ -40,12 +40,12 @@ function extractList(value) {
 }
 function label(key) {
   const labels = {
-    invite_code: '{{ t('invite.code') }}', code: '{{ t('invite.code') }}', invite_url: '{{ t('invite.link') }}', url: '{{ t('invite.link') }}',
+    invite_code: 'Invite code', code: 'Invite code', invite_url: 'Invite link', url: 'Invite link',
     commission_rate: 'Commission rate', rate: 'Commission rate', total_commission: 'Total commission',
     pending_commission: 'Pending commission', available_commission: 'Available commission',
     commission: 'Commission', balance: 'Commission balance', invited_count: 'Invited users',
     user_count: 'Invited users', click_count: 'Clicks', register_count: 'Registrations',
-    order_count: 'Orders', withdraw_amount: '{{ t('invite.withdrawAmount') }}', transfer_amount: '{{ t('invite.transferAmount') }}',
+    order_count: 'Orders', withdraw_amount: 'Withdrawal amount', transfer_amount: 'Transfer amount',
     created_at: 'Created at', amount: 'Amount', status: 'Status', email: 'User',
   }
   return labels[String(key).toLowerCase()] || String(key).replace(/[_-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -85,7 +85,7 @@ async function loadAll() {
     commissionConfig.value = configResult
     await loadDetails(1)
   } catch (e) {
-    error.value = e?.message || t('invite.loadError')
+    error.value = e?.message || 'Unable to load referral information.'
   } finally {
     loading.value = false
   }
@@ -102,7 +102,7 @@ async function loadDetails(nextPage = page.value) {
 async function changePage(nextPage) {
   busy.value = true
   error.value = ''
-  try { await loadDetails(nextPage) } catch (e) { error.value = e?.message || t('invite.detailsError') }
+  try { await loadDetails(nextPage) } catch (e) { error.value = e?.message || 'Unable to load referral details.' }
   finally { busy.value = false }
 }
 async function createCode() {
@@ -112,43 +112,43 @@ async function createCode() {
   try {
     const result = await generateInviteCode()
     inviteData.value = result
-    notice.value = t('invite.codeCreated')
+    notice.value = 'Invite code request completed.'
     await loadAll()
-  } catch (e) { error.value = e?.message || t('invite.codeError') }
+  } catch (e) { error.value = e?.message || 'Unable to generate invite code.' }
   finally { busy.value = false }
 }
 async function copyValue(value) {
   if (!value) return
   try {
     await navigator.clipboard.writeText(String(value))
-    notice.value = t('invite.copied')
-  } catch { error.value = t('invite.clipboardError') }
+    notice.value = 'Copied to clipboard.'
+  } catch { error.value = 'Clipboard access is unavailable in this browser.' }
 }
 async function submitTransfer() {
   const value = Number(transferAmount.value)
-  if (!Number.isFinite(value) || value <= 0) { error.value = t('invite.transferInvalid'); return }
+  if (!Number.isFinite(value) || value <= 0) { error.value = 'Enter a valid transfer amount.'; return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await transferCommission(value)
-    notice.value = t('invite.transferDone')
+    notice.value = 'Commission transfer request completed.'
     transferAmount.value = ''
     await loadAll()
-  } catch (e) { error.value = e?.message || t('invite.transferError') }
+  } catch (e) { error.value = e?.message || 'Unable to transfer commission.' }
   finally { busy.value = false }
 }
 async function submitWithdrawal() {
   const value = Number(withdrawAmount.value)
   if (!Number.isFinite(value) || value <= 0 || !withdrawAccount.value.trim() || !withdrawMethod.value.trim()) {
-    error.value = t('invite.withdrawInvalid')
+    error.value = 'Enter a valid amount, withdrawal account and method.'
     return
   }
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await withdrawCommission(value, withdrawAccount.value.trim(), withdrawMethod.value.trim())
-    notice.value = t('invite.withdrawDone')
+    notice.value = 'Withdrawal request submitted.'
     withdrawAmount.value = ''; withdrawAccount.value = ''; withdrawMethod.value = ''
     await loadAll()
-  } catch (e) { error.value = e?.message || t('invite.withdrawError') }
+  } catch (e) { error.value = e?.message || 'Unable to submit withdrawal.' }
   finally { busy.value = false }
 }
 onMounted(loadAll)
@@ -162,7 +162,7 @@ onMounted(loadAll)
         <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.invite') }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.subtitle') }}</p>
       </div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadAll"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" /{{ t('common.refresh') }}</button>
+      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadAll"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
     </div>
 
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
