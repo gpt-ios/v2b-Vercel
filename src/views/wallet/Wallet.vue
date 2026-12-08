@@ -202,7 +202,7 @@ onMounted(loadWallet)
         <span v-if="status" class="rounded-full border px-2.5 py-1 text-xs">{{ status }}</span>
       </div>
       <div class="mt-4 grid gap-3 rounded-lg bg-secondary/40 p-4 sm:grid-cols-2">
-        <div><p class="text-xs text-muted-foreground">{{ t('wallet.orderNumber') }}</p><p class="mt-1 break-all font-mono text-sm">{{ tradeNo || 'Not returned' }}</p></div>
+        <div><p class="text-xs text-muted-foreground">{{ t('wallet.orderNumber') }}</p><p class="mt-1 break-all font-mono text-sm">{{ tradeNo || t('wallet.notReturned') }}</p></div>
         <div><p class="text-xs text-muted-foreground">{{ t('wallet.orderAmount') }}</p><p class="mt-1 text-lg font-semibold tabular-nums">{{ orderAmount ?? '—' }}</p></div>
       </div>
 
