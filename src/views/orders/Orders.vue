@@ -140,7 +140,7 @@ async function startPayment() {
     busy.value = false
   }
 }
-async function cancel{{ t('orders.pending') }}Order(order = activeOrder.value) {
+async function cancelPendingOrder(order = activeOrder.value) {
   const no = tradeNo(order)
   if (!no || !window.confirm('Cancel this unpaid order?')) return
   busy.value = true
