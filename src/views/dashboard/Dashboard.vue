@@ -11,7 +11,9 @@ const stats = ref(null)
 const notices = ref([])
 
 function pick(obj, keys) {
-  for (const key of keys) if (obj?.[key] !== undefined && obj?.[key] !== null) return obj[key]
+  for (const key of keys) {
+    if (obj?.[key] !== undefined && obj?.[key] !== null) return obj[key]
+  }
   return null
 }
 function formatBytes(value) {
@@ -19,9 +21,16 @@ function formatBytes(value) {
   const n = Number(value)
   if (!Number.isFinite(n)) return String(value)
   if (!n) return '0 B'
-  const units = ['B', 'KB', 'GB', 'TB']
-  const i = Math.min(Math.floor(Math.log(n) / Math.log(1024)), units.length - 1)
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.min(Math.floor(Math.log(Math.abs(n)) / Math.log(1024)), units.length - 1)
   return (n / Math.pow(1024, i)).toFixed(2) + ' ' + units[i]
+}
+function formatUsedTraffic() {
+  const upload = pick(subscribe.value, ['u', 'upload'])
+  const download = pick(subscribe.value, ['d', 'download'])
+  if (upload === null || download === null) return '—'
+  const total = Number(upload) + Number(download)
+  return Number.isFinite(total) ? formatBytes(total) : '—'
 }
 async function load() {
   loading.value = true
@@ -35,7 +44,9 @@ async function load() {
       const data = results[3].value?.data || results[3].value
       notices.value = Array.isArray(data) ? data : (data?.data || data?.list || [])
     }
-    if (results.every((r) => r.status === 'rejected')) throw new Error('Unable to load dashboard data. Check your API base URL and authentication.')
+    if (results.every((result) => result.status === 'rejected')) {
+      throw new Error('Unable to load dashboard data. Check your API base URL and authentication.')
+    }
   } catch (e) {
     error.value = e?.message || 'Failed to load data'
   } finally {
@@ -71,7 +82,7 @@ onMounted(load)
       <section class="rounded-xl border bg-card p-5">
         <div class="flex items-center justify-between"><div><h2 class="font-semibold tracking-tight">Subscription usage</h2><p class="mt-1 text-xs text-muted-foreground">Traffic quota reported by your panel</p></div><Database :size="18" class="text-muted-foreground" /></div>
         <div class="mt-6 space-y-4">
-          <div class="flex items-center justify-between text-sm"><span class="text-muted-foreground">Used traffic</span><span class="font-medium">{{ formatBytes(pick(subscribe, ['u', 'upload']) + pick(subscribe, ['d', 'download'])) }}</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="text-muted-foreground">Used traffic</span><span class="font-medium">{{ loading ? '…' : formatUsedTraffic() }}</span></div>
           <div class="h-2 overflow-hidden rounded-full bg-secondary"><div class="h-full rounded-full bg-foreground" :style="{ width: '0%' }"></div></div>
           <div class="flex justify-between text-xs text-muted-foreground"><span>Quota: {{ formatBytes(pick(subscribe, ['transfer_enable', 'total'])) }}</span><span>Usage details in Traffic</span></div>
         </div>
