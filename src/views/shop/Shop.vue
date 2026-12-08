@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { Check, ChevronRight, LoaderCircle, Package, RefreshCw, Tag, X } from 'lucide-vue-next'
 import {
   cancelOrder, checkoutOrder, fetchPlans, getPaymentMethods, submitOrder, verifyCoupon,
@@ -73,7 +75,7 @@ async function loadPlans() {
     const response = await fetchPlans()
     plans.value = listFrom(response, ['plans', 'list', 'items'])
   } catch (e) {
-    error.value = e?.message || 'Failed to load plans'
+    error.value = e?.message || t('shop.loadError')
   } finally {
     loading.value = false
   }
@@ -89,7 +91,7 @@ async function applyCoupon() {
   if (!selectedPlan.value || !couponCode.value.trim()) return
   const planId = field(selectedPlan.value, ['id', 'plan_id'])
   if (planId === '') {
-    error.value = 'The selected plan does not include an ID; coupon validation cannot be submitted.'
+    error.value = t('shop.planIdCoupon')
     return
   }
   couponLoading.value = true
@@ -98,10 +100,10 @@ async function applyCoupon() {
   try {
     await verifyCoupon(couponCode.value.trim(), planId)
     couponVerified.value = true
-    notice.value = 'Coupon accepted by the server.'
+    notice.value = t('shop.couponAccepted')
   } catch (e) {
     couponVerified.value = false
-    error.value = e?.message || 'Coupon validation failed'
+    error.value = e?.message || t('shop.couponError')
   } finally {
     couponLoading.value = false
   }
@@ -110,7 +112,7 @@ async function createPlanOrder() {
   if (!selectedPlan.value || !selectedPeriod.value) return
   const planId = field(selectedPlan.value, ['id', 'plan_id'])
   if (planId === '') {
-    error.value = 'The selected plan does not include an ID; order cannot be submitted.'
+    error.value = t('shop.planIdOrder')
     return
   }
   submitting.value = true
@@ -126,9 +128,9 @@ async function createPlanOrder() {
     selectedMethod.value = paymentMethods.value.length
       ? String(field(paymentMethods.value[0], ['id', 'method', 'value'], ''))
       : ''
-    if (!orderNo.value) notice.value = 'Order request completed. The response did not include a recognizable trade number; check your order list.'
+    if (!orderNo.value) notice.value = t('shop.orderNoMissing')
   } catch (e) {
-    error.value = e?.message || 'Unable to create order'
+    error.value = e?.message || t('shop.createError')
   } finally {
     submitting.value = false
   }
@@ -140,9 +142,9 @@ async function payOrder() {
   try {
     const response = await checkoutOrder(orderNo.value, selectedMethod.value)
     paymentResult.value = unwrap(response)
-    notice.value = 'Payment request submitted. Follow the payment details returned by the server.'
+    notice.value = t('shop.paymentSubmitted')
   } catch (e) {
-    error.value = e?.message || 'Unable to start payment'
+    error.value = e?.message || t('shop.paymentError')
   } finally {
     submitting.value = false
   }
@@ -155,9 +157,9 @@ async function abandonOrder() {
     await cancelOrder(orderNo.value)
     createdOrder.value = null
     paymentResult.value = null
-    notice.value = 'Order cancelled.'
+    notice.value = t('shop.cancelled')
   } catch (e) {
-    error.value = e?.message || 'Unable to cancel order'
+    error.value = e?.message || t('shop.cancelError')
   } finally {
     submitting.value = false
   }
@@ -175,9 +177,9 @@ onMounted(loadPlans)
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground">Store</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">Plans</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Choose a plan that fits your needs.</p>
+        <p class="text-sm text-muted-foreground"{{ t('shop.store') }}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.plans') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('shop.subtitle') }}</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary" :disabled="loading" @click="loadPlans">
         <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh
@@ -188,18 +190,18 @@ onMounted(loadPlans)
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
     <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground">
-      <LoaderCircle :size="17" class="animate-spin" />Loading plans…
+      <LoaderCircle :size="17" class="animate-spin" />{{ t('common.loading') }}
     </div>
     <div v-else-if="!plans.length" class="rounded-xl border bg-card px-6 py-16 text-center">
       <Package :size="28" class="mx-auto text-muted-foreground" />
-      <h2 class="mt-3 font-medium">No plans available</h2>
-      <p class="mt-1 text-sm text-muted-foreground">The plan endpoint returned no recognizable plan list.</p>
+      <h2 class="mt-3 font-medium">{{ t('shop.noPlans') }}</h2>
+      <p class="mt-1 text-sm text-muted-foreground">{{ t('shop.noPlansHint') }}</p>
     </div>
     <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <article v-for="(plan, index) in plans" :key="field(plan, ['id', 'plan_id'], index)" class="flex flex-col rounded-xl border bg-card p-5 shadow-sm shadow-black/[0.02]">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <h2 class="font-semibold tracking-tight">{{ field(plan, ['name', 'plan_name', 'title'], 'Plan') }}</h2>
+            <h2 class="font-semibold tracking-tight">{{ field(plan, ['name', 'plan_name', 'title'], t('shop.plan') ) }}</h2>
             <p v-if="field(plan, ['content', 'description', 'desc'])" class="mt-2 line-clamp-3 whitespace-pre-line text-sm text-muted-foreground">{{ field(plan, ['content', 'description', 'desc']) }}</p>
           </div>
           <span class="rounded-md bg-secondary p-2 text-muted-foreground"><Package :size="17" /></span>
@@ -213,7 +215,7 @@ onMounted(loadPlans)
         </div>
         <div class="mt-auto pt-6">
           <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="choosePlan(plan)">
-            Select plan <ChevronRight :size="15" />
+            {{ t('shop.selectPlan') }} <ChevronRight :size="15" />
           </button>
         </div>
       </article>
@@ -222,50 +224,50 @@ onMounted(loadPlans)
     <div v-if="selectedPlan" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" @click.self="closeSelection">
       <section class="my-auto w-full max-w-lg rounded-xl border bg-card p-5 shadow-xl sm:p-6">
         <div class="flex items-start justify-between gap-3">
-          <div><p class="text-xs text-muted-foreground">Plan selection</p><h2 class="mt-1 text-lg font-semibold">{{ field(selectedPlan, ['name', 'plan_name', 'title'], 'Selected plan') }}</h2></div>
+          <div><p class="text-xs text-muted-foreground">{{ t('shop.selection') }}</p><h2 class="mt-1 text-lg font-semibold">{{ field(selectedPlan, ['name', 'plan_name', 'title'], t('shop.selectedPlan') ) }}</h2></div>
           <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" @click="closeSelection" aria-label="Close"><X :size="17" /></button>
         </div>
 
         <div v-if="!createdOrder" class="mt-6 space-y-5">
           <div>
-            <label class="mb-2 block text-sm font-medium">Billing period</label>
+            <label class="mb-2 block text-sm font-medium">{{ t('shop.billingPeriod') }}</label>
             <select v-model="selectedPeriod" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
               <option v-for="period in currentPeriods" :key="period.value" :value="period.value">{{ period.label }} · {{ formatPrice(period.price) }}</option>
             </select>
-            <p v-if="!currentPeriods.length" class="mt-2 text-xs text-muted-foreground">No selectable billing period was found in the plan response.</p>
+            <p v-if="!currentPeriods.length" class="mt-2 text-xs text-muted-foreground">{{ t('shop.noPeriods') }}</p>
           </div>
           <div>
-            <label class="mb-2 block text-sm font-medium">Coupon code <span class="font-normal text-muted-foreground">(optional)</span></label>
+            <label class="mb-2 block text-sm font-medium">{{ t('shop.couponCode') }} <span class="font-normal text-muted-foreground">(optional)</span></label>
             <div class="flex gap-2">
-              <div class="relative min-w-0 flex-1"><Tag :size="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input v-model="couponCode" class="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm" placeholder="Enter coupon code" @input="couponVerified = false" /></div>
-              <button class="h-10 rounded-md border px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="couponLoading || !couponCode.trim()" @click="applyCoupon">{{ couponLoading ? 'Checking…' : 'Apply' }}</button>
+              <div class="relative min-w-0 flex-1"><Tag :size="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input v-model="couponCode" class="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm" placeholder="{{ t('shop.couponPlaceholder') }}" @input="couponVerified = false" /></div>
+              <button class="h-10 rounded-md border px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="couponLoading || !couponCode.trim()" @click="applyCoupon">{{ couponLoading ? t('shop.checking') : t('shop.apply') }}</button>
             </div>
-            <p v-if="couponVerified" class="mt-2 flex items-center gap-1 text-xs text-emerald-600"><Check :size="13" />Coupon verified</p>
+            <p v-if="couponVerified" class="mt-2 flex items-center gap-1 text-xs text-emerald-600"><Check :size="13" />{{ t('shop.couponVerified') }}</p>
           </div>
           <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" :disabled="submitting || !selectedPeriod" @click="createPlanOrder">
-            {{ submitting ? 'Creating order…' : 'Create order' }}
+            {{ submitting ? t('shop.creating') : t('shop.createOrder') }}
           </button>
         </div>
 
         <div v-else class="mt-6 space-y-5">
           <div class="rounded-lg border bg-secondary/30 p-4">
-            <p class="text-xs text-muted-foreground">Order number</p>
-            <p class="mt-1 break-all font-mono text-sm">{{ orderNo || 'Not returned by API' }}</p>
+            <p class="text-xs text-muted-foreground">{{ t('shop.orderNumber') }}</p>
+            <p class="mt-1 break-all font-mono text-sm">{{ orderNo || '{{ t('shop.notReturned') }}' }}</p>
             <p v-if="orderAmount !== ''" class="mt-3 text-lg font-semibold tabular-nums">{{ orderAmount }}</p>
           </div>
           <div v-if="paymentMethods.length">
-            <label class="mb-2 block text-sm font-medium">Payment method</label>
+            <label class="mb-2 block text-sm font-medium">{{ t('shop.paymentMethod') }}</label>
             <select v-model="selectedMethod" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
-              <option v-for="(method, index) in paymentMethods" :key="field(method, ['id', 'method'], index)" :value="String(field(method, ['id', 'method', 'value'], ''))">{{ field(method, ['name', 'title', 'payment_name'], 'Payment method') }}</option>
+              <option v-for="(method, index) in paymentMethods" :key="field(method, ['id', 'method'], index)" :value="String(field(method, ['id', 'method', 'value'], ''))">{{ field(method, ['name', 'title', 'payment_name'], '{{ t('shop.paymentMethod') }}') }}</option>
             </select>
-            <button class="mt-3 h-10 w-full rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="submitting || !selectedMethod || !orderNo" @click="payOrder">{{ submitting ? 'Please wait…' : 'Continue to payment' }}</button>
+            <button class="mt-3 h-10 w-full rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="submitting || !selectedMethod || !orderNo" @click="payOrder">{{ submitting ? t('shop.pleaseWait') : t('shop.continuePayment') }}</button>
           </div>
-          <p v-else class="text-sm text-muted-foreground">No payment methods were returned. You can find this order in Order Management.</p>
+          <p v-else class="text-sm text-muted-foreground">{{ t('shop.noPaymentMethods') }}</p>
           <div v-if="paymentResult" class="rounded-lg border p-3 text-xs">
-            <p class="mb-2 font-medium">Payment response</p>
+            <p class="mb-2 font-medium">{{ t('shop.paymentResponse') }}</p>
             <pre class="max-h-40 overflow-auto whitespace-pre-wrap break-all text-muted-foreground">{{ JSON.stringify(paymentResult, null, 2) }}</pre>
           </div>
-          <button v-if="orderNo" class="flex h-9 w-full items-center justify-center gap-2 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="submitting" @click="abandonOrder"><X :size="14" />Cancel order</button>
+          <button v-if="orderNo" class="flex h-9 w-full items-center justify-center gap-2 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="submitting" @click="abandonOrder"><X :size="14" />{{ t('shop.cancelOrder') }}</button>
         </div>
       </section>
     </div>
