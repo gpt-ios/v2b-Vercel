@@ -153,7 +153,7 @@ onMounted(loadWallet)
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-sm text-muted-foreground">Account</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.wallet') }}</h1>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.wallet') }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">Manage your account balance and add funds.</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadWallet">
