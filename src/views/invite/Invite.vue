@@ -233,9 +233,9 @@ onMounted(loadAll)
         </div>
       </div>
       <div v-if="rows.length" class="flex items-center justify-between border-t p-3">
-        <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!can{{ t('common.previous') }} || busy" @click="changePage(page - 1)"><ArrowLeft :size="13" />{{ t('common.previous') }}</button>
+        <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canPrevious || busy" @click="changePage(page - 1)"><ArrowLeft :size="13" />{{ t('common.previous') }}</button>
         <span class="text-xs text-muted-foreground">Page {{ page }}</span>
-        <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!can{{ t('common.next') }} || busy" @click="changePage(page + 1)">{{ t('common.next') }}<ArrowRight :size="13" /></button>
+        <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canNext || busy" @click="changePage(page + 1)">{{ t('common.next') }}<ArrowRight :size="13" /></button>
       </div>
     </section>
   </div>
