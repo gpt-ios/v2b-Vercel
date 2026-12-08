@@ -159,6 +159,20 @@ function formatDate(value) {
   const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value)
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString()
 }
+function flattenResponse(value, prefix = '') {
+  if (value === null || value === undefined) return []
+  if (Array.isArray(value)) return value.flatMap((item, index) => flattenResponse(item, prefix ? `${prefix}[${index}]` : String(index)))
+  if (typeof value === 'object') return Object.entries(value).flatMap(([key, item]) => flattenResponse(item, prefix ? `${prefix}.${key}` : key))
+  return [{ key: prefix || 'value', value: String(value) }]
+}
+function isHttpUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+  } catch { return false }
+}
+const paymentFields = computed(() => flattenResponse(paymentResult.value))
+
 onMounted(loadOrders)
 </script>
 
@@ -243,8 +257,14 @@ onMounted(loadOrders)
           </div>
 
           <div v-if="paymentResult" class="rounded-lg border p-4">
-            <p class="mb-2 flex items-center gap-2 text-sm font-medium"><CheckCircle2 :size="15" />Payment response</p>
-            <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs text-muted-foreground">{{ JSON.stringify(paymentResult, null, 2) }}</pre>
+            <p class="mb-3 flex items-center gap-2 text-sm font-medium"><CheckCircle2 :size="15" />Payment result</p>
+            <div class="space-y-3">
+              <div v-for="item in paymentFields" :key="item.key" class="space-y-1">
+                <p class="text-xs text-muted-foreground">{{ item.key }}</p>
+                <a v-if="isHttpUrl(item.value)" :href="item.value" target="_blank" rel="noopener noreferrer" class="break-all text-sm font-medium text-primary underline underline-offset-4">Open payment link</a>
+                <p v-else class="break-all text-sm">{{ item.value }}</p>
+              </div>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button class="h-9 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="refreshStatus()">{{ busy ? 'Checking…' : 'Check status' }}</button>
