@@ -76,7 +76,6 @@ const messages = {
       noPaymentMethods: "未返回支付方式。您可以在订单管理中查看此订单。",
       paymentResponse: "支付响应",
       cancelOrder: "取消订单",
-      notReturned: '接口未返回',
     },
     subscription: {
       clipboardError: "当前浏览器无法访问剪贴板。",
@@ -281,7 +280,6 @@ const messages = {
       noPaymentMethods: "No payment methods were returned. You can find this order in Order Management.",
       paymentResponse: "Payment response",
       cancelOrder: "Cancel order",
-      notReturned: 'Not returned by API',
     },
     subscription: {
       clipboardError: "Clipboard access is unavailable in this browser.",
