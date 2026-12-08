@@ -155,7 +155,7 @@ async function submitWithdrawal() {
   }
   busy.value = true; error.value = ''; notice.value = ''
   try {
-    await withdrawCommission(value, withdrawAccount.value.trim(), withdrawMethod.value.trim())
+    await withdrawCommission(withdrawAccount.value.trim(), withdrawMethod.value.trim())
     notice.value = t('invite.withdrawDone')
     withdrawAccount.value = ''; withdrawMethod.value = ''
     await loadAll()
