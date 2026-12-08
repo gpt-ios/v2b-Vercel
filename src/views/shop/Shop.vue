@@ -65,8 +65,8 @@ function formatPrice(value) {
   return Number.isFinite(n) ? n.toFixed(2) : String(value)
 }
 const currentPeriods = computed(() => priceOptions(selectedPlan.value))
-const orderNo = computed(() => field(unwrap(createdOrder.value), ['trade_no', 'tradeNo', 'order_no'], ''))
-const orderAmount = computed(() => field(unwrap(createdOrder.value), ['total_amount', 'total', 'amount'], ''))
+const orderNo = computed(() => { const value = unwrap(createdOrder.value); return typeof value === 'string' ? value : field(value, ['trade_no', 'tradeNo', 'order_no'], '') })
+const orderAmount = computed(() => field(unwrap(createdOrder.value), ['total_amount', 'total', 'amount'], selectedPlan.value && selectedPeriod.value ? priceOptions(selectedPlan.value).find(item => item.value === selectedPeriod.value)?.price ?? '' : ''))
 
 async function loadPlans() {
   loading.value = true
