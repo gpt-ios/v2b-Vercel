@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { AlertCircle, CheckCircle2, Clock3, CreditCard, Eye, LoaderCircle, RefreshCw, X } from 'lucide-vue-next'
+import PaymentResult from '@/components/common/PaymentResult.vue'
 import {
   cancelOrder, checkOrderStatus, checkoutOrder, fetchOrderList,
   getOrderDetail, getPaymentMethods,
@@ -264,16 +265,7 @@ onMounted(loadOrders)
             <button class="h-9 w-full rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="cancelPendingOrder()">{{ t('orders.cancelOrder') }}</button>
           </div>
 
-          <div v-if="paymentResult" class="rounded-lg border p-4">
-            <p class="mb-3 flex items-center gap-2 text-sm font-medium"><CheckCircle2 :size="15" />{{ t('orders.paymentResult') }}</p>
-            <div class="space-y-3">
-              <div v-for="item in paymentFields" :key="item.key" class="space-y-1">
-                <p class="text-xs text-muted-foreground">{{ item.key }}</p>
-                <a v-if="isHttpUrl(item.value)" :href="item.value" target="_blank" rel="noopener noreferrer" class="break-all text-sm font-medium text-primary underline underline-offset-4">{{ t('orders.openPayment') }}</a>
-                <p v-else class="break-all text-sm">{{ item.value }}</p>
-              </div>
-            </div>
-          </div>
+          <PaymentResult v-if="paymentResult" :result="paymentResult" :qr-label="t('orders.paymentResult')" :open-label="t('orders.openPayment')" :response-label="t('orders.paymentResult')" />
           <div class="grid grid-cols-2 gap-2">
             <button class="h-9 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="refreshStatus()">{{ busy ? t('common.checking') : t('orders.checkStatus') }}</button>
             <button class="h-9 rounded-md border text-sm hover:bg-secondary" @click="closeDetail">Close</button>
