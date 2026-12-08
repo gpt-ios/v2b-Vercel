@@ -1,0 +1,11 @@
+import request from './request'
+export const fetchPlans = () => request.get('/user/plan/fetch')
+export const getCommConfig = () => request.get('/user/comm/config')
+export const fetchPlanById = (id) => request.get('/user/plan/fetch', { params: { id } })
+export const verifyCoupon = (code, planId) => request.post('/user/coupon/check', { code, plan_id: planId })
+export const submitOrder = (data) => request.post('/user/order/save', data)
+export const getOrderDetail = (tradeNo) => request.get('/user/order/detail', { params: { trade_no: tradeNo } })
+export const getPaymentMethods = () => request.get('/user/order/getPaymentMethod')
+export const checkOrderStatus = (tradeNo) => request.get('/user/order/check', { params: { trade_no: tradeNo } })
+export const cancelOrder = (tradeNo) => request.post('/user/order/cancel', { trade_no: tradeNo })
+export const checkoutOrder = (tradeNo, methodId) => request.post('/user/order/checkout', { trade_no: tradeNo, method: methodId })
