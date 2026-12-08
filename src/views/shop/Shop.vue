@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { Check, ChevronRight, LoaderCircle, Package, RefreshCw, Tag, X } from 'lucide-vue-next'
+import PaymentResult from '@/components/common/PaymentResult.vue'
 import {
   cancelOrder, checkoutOrder, fetchPlans, getPaymentMethods, submitOrder, verifyCoupon,
 } from '@/api/shop'
@@ -263,10 +264,7 @@ onMounted(loadPlans)
             <button class="mt-3 h-10 w-full rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="submitting || !selectedMethod || !orderNo" @click="payOrder">{{ submitting ? t('shop.pleaseWait') : t('shop.continuePayment') }}</button>
           </div>
           <p v-else class="text-sm text-muted-foreground">{{ t('shop.noPaymentMethods') }}</p>
-          <div v-if="paymentResult" class="rounded-lg border p-3 text-xs">
-            <p class="mb-2 font-medium">{{ t('shop.paymentResponse') }}</p>
-            <pre class="max-h-40 overflow-auto whitespace-pre-wrap break-all text-muted-foreground">{{ JSON.stringify(paymentResult, null, 2) }}</pre>
-          </div>
+          <PaymentResult v-if="paymentResult" :result="paymentResult" :qr-label="t('shop.paymentSubmitted')" :open-label="t('shop.continuePayment')" :response-label="t('shop.paymentResponse')" />
           <button v-if="orderNo" class="flex h-9 w-full items-center justify-center gap-2 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="submitting" @click="abandonOrder"><X :size="14" />{{ t('shop.cancelOrder') }}</button>
         </div>
       </section>
