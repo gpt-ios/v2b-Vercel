@@ -53,7 +53,7 @@ function statusValue(order) {
 }
 function statusLabel(order) {
   const status = statusValue(order)
-  return ({ pending: '{{ t('orders.pending') }} payment', paid: 'Paid', cancelled: '{{ t('orders.cancelled') }}', expired: 'Expired', unknown: 'Unknown status' })[status] || String(field(order, ['status', 'status_text', 'state']))
+  return ({ pending: 'Pending payment', paid: 'Paid', cancelled: 'Cancelled', expired: 'Expired', unknown: 'Unknown status' })[status] || String(field(order, ['status', 'status_text', 'state']))
 }
 function statusClass(order) {
   const status = statusValue(order)
@@ -187,7 +187,7 @@ onMounted(loadOrders)
         <p class="mt-1 text-sm text-muted-foreground">View order history, payment status and order details.</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadOrders">
-        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh
+        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
       </button>
     </div>
 
@@ -198,7 +198,7 @@ onMounted(loadOrders)
       <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
         <div><h2 class="font-semibold tracking-tight">Order history</h2><p class="mt-1 text-xs text-muted-foreground">{{ orders.length }} orders · {{ pendingCount }} awaiting payment</p></div>
         <div class="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-          <button v-for="tab in [{ value: 'all', label: 'All' }, { value: 'pending', label: '{{ t('orders.pending') }}' }, { value: 'paid', label: 'Paid' }, { value: 'cancelled', label: '{{ t('orders.cancelled') }}' }]" :key="tab.value" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="filter === tab.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
+          <button v-for="tab in [{ value: 'all', label: 'All' }, { value: 'pending', label: 'Pending' }, { value: 'paid', label: 'Paid' }, { value: 'cancelled', label: 'Cancelled' }]" :key="tab.value" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="filter === tab.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
         </div>
       </div>
 
@@ -230,7 +230,7 @@ onMounted(loadOrders)
       <section class="my-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border bg-card p-5 shadow-xl sm:p-6">
         <div class="flex items-start justify-between gap-3">
           <div><p class="text-xs text-muted-foreground">{{ t('orders.details') }}</p><h2 class="mt-1 break-all font-mono text-base font-semibold">{{ tradeNo(activeOrder) }}</h2></div>
-          <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" aria-label="{{ t('common.close') }}" @click="closeDetail"><X :size="17" /></button>
+          <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" aria-label="Close" @click="closeDetail"><X :size="17" /></button>
         </div>
 
         <div v-if="detailLoading" class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />Loading details…</div>
@@ -270,7 +270,7 @@ onMounted(loadOrders)
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button class="h-9 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="refreshStatus()">{{ busy ? 'Checking…' : 'Check status' }}</button>
-            <button class="h-9 rounded-md border text-sm hover:bg-secondary" @click="closeDetail">{{ t('common.close') }}</button>
+            <button class="h-9 rounded-md border text-sm hover:bg-secondary" @click="closeDetail">Close</button>
           </div>
         </div>
       </section>
