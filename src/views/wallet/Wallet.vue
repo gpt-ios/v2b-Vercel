@@ -42,7 +42,7 @@ function listFrom(value) {
 const userData = computed(() => unwrap(user.value) || {})
 const balance = computed(() => pick(userData.value, ['balance', 'money', 'account_balance', 'wallet_balance']))
 const currency = computed(() => pick(unwrap(config.value), ['currency', 'currency_symbol', 'currencySymbol'], ''))
-const tradeNo = computed(() => pick(unwrap(order.value), ['trade_no', 'tradeNo', 'order_no'], ''))
+const tradeNo = computed(() => { const value = unwrap(order.value); return typeof value === 'string' ? value : pick(value, ['trade_no', 'tradeNo', 'order_no'], '') })
 const orderAmount = computed(() => pick(unwrap(order.value), ['total_amount', 'amount', 'deposit_amount', 'total']))
 const paymentLinks = computed(() => {
   const found = []
@@ -120,7 +120,7 @@ async function refreshStatus() {
   error.value = ''
   try {
     const response = unwrap(await checkOrderStatus(tradeNo.value))
-    status.value = String(pick(response, ['status', 'trade_status', 'message'], t('wallet.statusRefreshed')))
+    status.value = String(typeof response === 'number' || typeof response === 'string' ? response : pick(response, ['status', 'trade_status', 'message'], t('wallet.statusRefreshed')))
     notice.value = t('wallet.statusRefreshed')
     if (/success|paid|完成|已支付/i.test(status.value)) await loadWallet()
   } catch (e) {
