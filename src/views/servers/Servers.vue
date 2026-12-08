@@ -71,9 +71,9 @@ onMounted(loadNodes)
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground">Network</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.servers') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Browse the server nodes returned by your XiaoV2Board account.</p>
+        <p class="text-sm text-muted-foreground">{{ t('servers.network') }}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.servers') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('servers.subtitle') }}</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadNodes">
         <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
@@ -84,27 +84,27 @@ onMounted(loadNodes)
 
     <div class="grid gap-3 sm:grid-cols-2">
       <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Server :size="16" />Total nodes</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Server :size="16" />{{ t('servers.total') }}</div>
         <p class="mt-3 text-2xl font-semibold tabular-nums">{{ nodes.length }}</p>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Wifi :size="16" />Available status indicators</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Wifi :size="16" />{{ t('servers.statusIndicators') }}</div>
         <p class="mt-3 text-2xl font-semibold tabular-nums">{{ onlineCount }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">Counted only when the API explicitly returns an online/available status.</p>
+        <p class="mt-1 text-xs text-muted-foreground">{{ t('servers.statusHint') }}</p>
       </div>
     </div>
 
     <section class="rounded-xl border bg-card">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-        <div><h2 class="font-semibold tracking-tight">Node list</h2><p class="mt-1 text-xs text-muted-foreground">{{ visibleNodes.length }} of {{ nodes.length }} nodes</p></div>
-        <input v-model="search" type="search" placeholder="Search nodes…" class="h-9 w-full rounded-md border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring sm:w-56" />
+        <div><h2 class="font-semibold tracking-tight">{{ t('servers.list') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ visibleNodes.length }} of {{ nodes.length }} nodes</p></div>
+        <input v-model="search" type="search"  :placeholder="t('servers.search')" class="h-9 w-full rounded-md border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring sm:w-56" />
       </div>
 
-      <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />Loading server nodes…</div>
+      <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('servers.loading') }}</div>
       <div v-else-if="!visibleNodes.length" class="py-16 text-center">
         <Cpu :size="27" class="mx-auto text-muted-foreground" />
-        <p class="mt-3 text-sm font-medium">{{ nodes.length ? 'No matching nodes' : 'No server nodes returned' }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">{{ nodes.length ? 'Try another search term.' : 'The server list is empty or the response did not contain a node list.' }}</p>
+        <p class="mt-3 text-sm font-medium">{{ nodes.length ? t('servers.noMatch') : t('servers.noNodes') }}</p>
+        <p class="mt-1 text-xs text-muted-foreground">{{ nodes.length ? t('servers.trySearch') : t('servers.emptyHint') }}</p>
       </div>
       <div v-else class="grid gap-3 p-4 md:grid-cols-2">
         <article v-for="(node, index) in visibleNodes" :key="node.id ?? node.uuid ?? nodeName(node, index)" class="min-w-0 rounded-lg border bg-background p-4">
@@ -125,6 +125,6 @@ onMounted(loadNodes)
         </article>
       </div>
     </section>
-    <p class="text-xs text-muted-foreground">Node attributes are rendered from the API response. No speed, latency, or availability information is estimated when the server does not provide it.</p>
+    <p class="text-xs text-muted-foreground">{{ t('servers.apiNote') }}</p>
   </div>
 </template>
