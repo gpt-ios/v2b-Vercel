@@ -44,6 +44,9 @@ function tradeNo(order) {
 }
 function statusValue(order) {
   const raw = field(order, ['status', 'status_text', 'state'], '')
+  if (Number(raw) === 0 && String(raw) === '0') return 'pending'
+  if (Number(raw) === 3 && String(raw) === '3') return 'paid'
+  if (Number(raw) === 2 && String(raw) === '2') return 'cancelled'
   const text = String(raw).toLowerCase()
   if (/pending|unpaid|待支付|待付款|未支付/.test(text)) return 'pending'
   if (/paid|complete|success|已支付|已完成/.test(text)) return 'paid'
@@ -109,7 +112,10 @@ async function refreshStatus(order = activeOrder.value) {
   try {
     const response = unwrap(await checkOrderStatus(no))
     paymentResult.value = response
-    if (activeOrder.value) detail.value = response || detail.value
+    if (activeOrder.value && (typeof response === 'number' || typeof response === 'string')) {
+      activeOrder.value = { ...activeOrder.value, status: response }
+      detail.value = { ...(detail.value && typeof detail.value === 'object' ? detail.value : {}), status: response }
+    } else if (activeOrder.value && response && typeof response === 'object') detail.value = response
     await loadOrders()
     notice.value = t('orders.statusRefreshed')
   } catch (e) {
