@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { AlertCircle, Check, KeyRound, LoaderCircle, Monitor, RefreshCw, Shield, UserRound } from 'lucide-vue-next'
 import { getUserInfo, changePassword, resetSecurity, updateRemindSettings, getActiveSession } from '@/api/user'
 
@@ -64,20 +66,20 @@ async function loadProfile() {
       remindTraffic.value = enabled(traffic)
     } else throw userResult.reason
     if (sessionResult.status === 'fulfilled') sessions.value = extractSessions(sessionResult.value)
-  } catch (e) { error.value = e?.message || 'Unable to load profile.' }
+  } catch (e) { error.value = e?.message || t('profile.loadError') }
   finally { loading.value = false }
 }
 async function submitPassword() {
   error.value = ''; notice.value = ''
-  if (!oldPassword.value || !newPassword.value) { error.value = 'Enter your current and new password.'; return }
-  if (newPassword.value !== confirmPassword.value) { error.value = 'The new passwords do not match.'; return }
-  if (newPassword.value.length < 8) { error.value = 'Use at least 8 characters for the new password.'; return }
+  if (!oldPassword.value || !newPassword.value) { error.value = t('profile.passwordRequired'); return }
+  if (newPassword.value !== confirmPassword.value) { error.value = t('profile.passwordMismatch'); return }
+  if (newPassword.value.length < 8) { error.value = t('profile.passwordLength'); return }
   busy.value = true
   try {
     await changePassword({ old_password: oldPassword.value, new_password: newPassword.value })
     oldPassword.value = ''; newPassword.value = ''; confirmPassword.value = ''
-    notice.value = 'Password updated successfully.'
-  } catch (e) { error.value = e?.message || 'Unable to change password.' }
+    notice.value = t('profile.passwordSaved')
+  } catch (e) { error.value = e?.message || t('profile.passwordError') }
   finally { busy.value = false }
 }
 async function saveReminders() {
@@ -88,19 +90,19 @@ async function saveReminders() {
   if (hasRemindTraffic.value) payload.remind_traffic = Number(remindTraffic.value)
   try {
     await updateRemindSettings(payload)
-    notice.value = 'Reminder preferences saved.'
+    notice.value = t('profile.remindersSaved')
     await loadProfile()
-  } catch (e) { error.value = e?.message || 'Unable to save reminder preferences.' }
+  } catch (e) { error.value = e?.message || t('profile.remindersError') }
   finally { busy.value = false }
 }
 async function doResetSecurity() {
-  if (!window.confirm('Reset security settings? This may invalidate existing security verification.')) return
+  if (!window.confirm(t('profile.resetConfirm'))) return
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await resetSecurity()
-    notice.value = 'Security settings reset.'
+    notice.value = t('profile.resetDone')
     await loadProfile()
-  } catch (e) { error.value = e?.message || 'Unable to reset security settings.' }
+  } catch (e) { error.value = e?.message || t('profile.resetError') }
   finally { busy.value = false }
 }
 onMounted(loadProfile)
@@ -109,51 +111,51 @@ onMounted(loadProfile)
 <template>
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <div><p class="text-sm text-muted-foreground">Account</p><h1 class="mt-1 text-2xl font-semibold tracking-tight">Personal settings</h1><p class="mt-1 text-sm text-muted-foreground">Manage your account information, password and security preferences.</p></div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadProfile"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh</button>
+      <div><p class="text-sm text-muted-foreground">Account</p><h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('profile.title') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('profile.subtitle') }}</p></div>
+      <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadProfile"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
     </div>
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="flex items-center gap-2 rounded-lg border bg-secondary/50 px-4 py-3 text-sm"><Check :size="15" />{{ notice }}</div>
-    <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />Loading account…</div>
+    <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />{{ t('common.loading') }}</div>
     <template v-else>
       <section class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><UserRound :size="18" /></div><div><h2 class="font-semibold">Account information</h2><p class="text-xs text-muted-foreground">Information returned by your XiaoV2Board account.</p></div></div>
+        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><UserRound :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.accountInfo') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.accountInfoHint') }}</p></div></div>
         <div v-if="accountFields.length" class="grid gap-x-8 sm:grid-cols-2">
           <div v-for="[key, value] in accountFields" :key="key" class="flex items-start justify-between gap-4 border-b px-5 py-3 text-sm last:border-0 sm:even:border-l"><span class="break-all text-muted-foreground">{{ key.replaceAll('_', ' ') }}</span><span class="max-w-[60%] break-all text-right font-medium">{{ display(value) }}</span></div>
         </div>
-        <p v-else class="p-5 text-sm text-muted-foreground">No account details were returned.</p>
+        <p v-else class="p-5 text-sm text-muted-foreground">{{ t('profile.noAccountInfo') }}</p>
       </section>
 
       <section class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><KeyRound :size="18" /></div><div><h2 class="font-semibold">Change password</h2><p class="text-xs text-muted-foreground">Use a strong password you do not use elsewhere.</p></div></div>
+        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><KeyRound :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.changePassword') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.passwordHint') }}</p></div></div>
         <form class="grid gap-4 p-5 sm:max-w-xl" @submit.prevent="submitPassword">
-          <div><label class="mb-2 block text-sm font-medium">Current password</label><input v-model="oldPassword" type="password" autocomplete="current-password" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <div><label class="mb-2 block text-sm font-medium">New password</label><input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <div><label class="mb-2 block text-sm font-medium">Confirm new password</label><input v-model="confirmPassword" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <button class="inline-flex h-10 w-fit items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Check v-else :size="15" />Update password</button>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('profile.currentPassword') }}</label><input v-model="oldPassword" type="password" autocomplete="current-password" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('profile.newPassword') }}</label><input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('profile.confirmPassword') }}</label><input v-model="confirmPassword" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <button class="inline-flex h-10 w-fit items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Check v-else :size="15" />{{ t('profile.updatePassword') }}</button>
         </form>
       </section>
 
       <section v-if="hasRemindExpire || hasRemindTraffic" class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><Shield :size="18" /></div><div><h2 class="font-semibold">Reminder preferences</h2><p class="text-xs text-muted-foreground">Control account notifications supported by your panel.</p></div></div>
+        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><Shield :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.reminderPreferences') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.reminderHint') }}</p></div></div>
         <div class="space-y-4 p-5">
-          <label v-if="hasRemindExpire" class="flex items-center justify-between gap-4 text-sm"><span>Subscription expiry reminder</span><input v-model="remindExpire" type="checkbox" class="size-4 accent-foreground" /></label>
-          <label v-if="hasRemindTraffic" class="flex items-center justify-between gap-4 text-sm"><span>Traffic usage reminder</span><input v-model="remindTraffic" type="checkbox" class="size-4 accent-foreground" /></label>
-          <button class="h-9 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="saveReminders">Save preferences</button>
+          <label v-if="hasRemindExpire" class="flex items-center justify-between gap-4 text-sm"><span>{{ t('profile.expiryReminder') }}</span><input v-model="remindExpire" type="checkbox" class="size-4 accent-foreground" /></label>
+          <label v-if="hasRemindTraffic" class="flex items-center justify-between gap-4 text-sm"><span>{{ t('profile.trafficReminder') }}</span><input v-model="remindTraffic" type="checkbox" class="size-4 accent-foreground" /></label>
+          <button class="h-9 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="saveReminders">{{ t('common.save') }}</button>
         </div>
       </section>
 
       <section class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><Monitor :size="18" /></div><div><h2 class="font-semibold">Active sessions</h2><p class="text-xs text-muted-foreground">Session information provided by the account API.</p></div></div>
+        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><Monitor :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.activeSessions') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.sessionsHint') }}</p></div></div>
         <div v-if="sessions.length" class="divide-y">
           <div v-for="(session, index) in sessions" :key="session.id ?? index" class="flex items-start justify-between gap-4 p-4"><div class="min-w-0"><p class="break-all text-sm font-medium">{{ session.device || session.user_agent || session.name || 'Session' }}</p><p class="mt-1 break-all text-xs text-muted-foreground">{{ session.ip || session.ip_address || session.address || '' }}</p></div><p class="shrink-0 text-xs text-muted-foreground">{{ session.last_active || session.created_at || session.updated_at || '' }}</p></div>
         </div>
-        <p v-else class="p-5 text-sm text-muted-foreground">No session details available.</p>
+        <p v-else class="p-5 text-sm text-muted-foreground">{{ t('profile.noSessions') }}</p>
       </section>
 
       <section class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-destructive/20 bg-card p-5">
-        <div><h2 class="font-semibold">Reset security settings</h2><p class="mt-1 text-sm text-muted-foreground">Reset the security configuration associated with this account.</p></div>
-        <button class="h-9 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">Reset security</button>
+        <div><h2 class="font-semibold">{{ t('profile.resetSecurity') }}</h2><p class="mt-1 text-sm text-muted-foreground">{{ t('profile.resetHint') }}</p></div>
+        <button class="h-9 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">{{ t('profile.resetSecurity') }}</button>
       </section>
     </template>
   </div>
