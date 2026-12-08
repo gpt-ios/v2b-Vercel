@@ -239,7 +239,7 @@ onMounted(loadPlans)
           <div>
             <label class="mb-2 block text-sm font-medium">{{ t('shop.couponCode') }} <span class="font-normal text-muted-foreground">(optional)</span></label>
             <div class="flex gap-2">
-              <div class="relative min-w-0 flex-1"><Tag :size="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input v-model="couponCode" class="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm" placeholder="{{ t('shop.couponPlaceholder') }}" @input="couponVerified = false" /></div>
+              <div class="relative min-w-0 flex-1"><Tag :size="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input v-model="couponCode" class="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm" :placeholder="t('shop.couponPlaceholder')" @input="couponVerified = false" /></div>
               <button class="h-10 rounded-md border px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="couponLoading || !couponCode.trim()" @click="applyCoupon">{{ couponLoading ? t('shop.checking') : t('shop.apply') }}</button>
             </div>
             <p v-if="couponVerified" class="mt-2 flex items-center gap-1 text-xs text-emerald-600"><Check :size="13" />{{ t('shop.couponVerified') }}</p>
@@ -252,7 +252,7 @@ onMounted(loadPlans)
         <div v-else class="mt-6 space-y-5">
           <div class="rounded-lg border bg-secondary/30 p-4">
             <p class="text-xs text-muted-foreground">{{ t('shop.orderNumber') }}</p>
-            <p class="mt-1 break-all font-mono text-sm">{{ orderNo || '{{ t('shop.notReturned') }}' }}</p>
+            <p class="mt-1 break-all font-mono text-sm">{{ orderNo || t('shop.notReturned') }}</p>
             <p v-if="orderAmount !== ''" class="mt-3 text-lg font-semibold tabular-nums">{{ orderAmount }}</p>
           </div>
           <div v-if="paymentMethods.length">
