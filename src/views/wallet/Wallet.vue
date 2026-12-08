@@ -172,7 +172,7 @@ onMounted(loadWallet)
         <p class="mt-2 text-xs text-muted-foreground">Balance is read from your account information.</p>
       </div>
       <div class="rounded-xl border bg-card p-5">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard :size="16" />{{ t('wallet.paymentMethod') }}s</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard :size="16" />{{ t('wallet.paymentMethods') }}</div>
         <p class="mt-3 text-3xl font-semibold tabular-nums">{{ methods.length }}</p>
         <p class="mt-2 text-xs text-muted-foreground">Methods configured by the panel.</p>
       </div>
