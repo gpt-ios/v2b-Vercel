@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { AlertCircle, ArrowLeft, Check, ChevronRight, LoaderCircle, MessageSquare, Plus, RefreshCw, Send, X } from 'lucide-vue-next'
 import { fetchTicketList, createTicket, getTicketDetail, replyTicket, closeTicket } from '@/api/ticket'
 
@@ -38,10 +40,10 @@ function idOf(ticket) {
   return pick(ticket, ['id', 'ticket_id'])
 }
 function titleOf(ticket) {
-  return pick(ticket, ['subject', 'title', 'name'], 'Support request')
+  return pick(ticket, ['subject', 'title', 'name'], t('tickets.defaultSubject'))
 }
 function statusOf(ticket) {
-  return String(pick(ticket, ['status', 'ticket_status'], 'Unknown'))
+  return String(pick(ticket, ['status', 'ticket_status'], t('tickets.unknown')))
 }
 function statusClass(ticket) {
   const status = statusOf(ticket).toLowerCase()
@@ -70,7 +72,7 @@ async function loadTickets() {
   error.value = ''
   try {
     tickets.value = extractList(await fetchTicketList())
-  } catch (e) { error.value = e?.message || 'Unable to load support tickets.' }
+  } catch (e) { error.value = e?.message || t('tickets.loadError') }
   finally { loading.value = false }
 }
 async function openTicket(ticket) {
@@ -81,7 +83,7 @@ async function openTicket(ticket) {
     detail.value = await getTicketDetail(idOf(ticket))
     const fresh = unwrap(detail.value)
     if (fresh && typeof fresh === 'object') selected.value = { ...ticket, ...fresh }
-  } catch (e) { error.value = e?.message || 'Unable to load ticket details.' }
+  } catch (e) { error.value = e?.message || t('tickets.detailError') }
 }
 function backToList() {
   selected.value = null
@@ -90,14 +92,14 @@ function backToList() {
   error.value = ''
 }
 async function submitTicket() {
-  if (!subject.value.trim() || !message.value.trim()) { error.value = 'Enter a subject and message.'; return }
+  if (!subject.value.trim() || !message.value.trim()) { error.value = t('tickets.required'); return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await createTicket({ subject: subject.value.trim(), level: Number(level.value), message: message.value.trim() })
     subject.value = ''; message.value = ''; level.value = '1'; showCreate.value = false
-    notice.value = 'Support ticket created.'
+    notice.value = t('tickets.created')
     await loadTickets()
-  } catch (e) { error.value = e?.message || 'Unable to create support ticket.' }
+  } catch (e) { error.value = e?.message || t('tickets.createError') }
   finally { busy.value = false }
 }
 async function submitReply() {
@@ -107,8 +109,8 @@ async function submitReply() {
     await replyTicket(ticketId.value, replyMessage.value.trim())
     replyMessage.value = ''
     detail.value = await getTicketDetail(ticketId.value)
-    notice.value = 'Reply sent.'
-  } catch (e) { error.value = e?.message || 'Unable to send reply.' }
+    notice.value = t('tickets.replySent')
+  } catch (e) { error.value = e?.message || t('tickets.replyError') }
   finally { busy.value = false }
 }
 async function resolveTicket() {
@@ -116,9 +118,9 @@ async function resolveTicket() {
   busy.value = true; error.value = ''
   try {
     await closeTicket(ticketId.value)
-    notice.value = 'Ticket closed.'
+    notice.value = t('tickets.closed')
     await Promise.all([openTicket(selected.value), loadTickets()])
-  } catch (e) { error.value = e?.message || 'Unable to close ticket.' }
+  } catch (e) { error.value = e?.message || t('tickets.closeError') }
   finally { busy.value = false }
 }
 onMounted(loadTickets)
@@ -128,13 +130,13 @@ onMounted(loadTickets)
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground">Help center</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">Support tickets</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Create a request and communicate with the support team.</p>
+        <p class="text-sm text-muted-foreground">{{ t('tickets.helpCenter') }}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('tickets.title') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('tickets.subtitle') }}</p>
       </div>
       <div class="flex gap-2">
-        <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadTickets"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh</button>
-        <button v-if="!selected" class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-3 text-sm font-medium text-background hover:opacity-90" @click="showCreate = !showCreate"><Plus :size="15" />New ticket</button>
+        <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadTickets"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
+        <button v-if="!selected" class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-3 text-sm font-medium text-background hover:opacity-90" @click="showCreate = !showCreate"><Plus :size="15" />{{ t('tickets.newTicket') }}</button>
       </div>
     </div>
 
@@ -142,54 +144,54 @@ onMounted(loadTickets)
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
     <section v-if="showCreate && !selected" class="rounded-xl border bg-card p-5 sm:p-6">
-      <div class="mb-4 flex items-center justify-between"><h2 class="font-semibold tracking-tight">Create support ticket</h2><button class="rounded-md p-1 text-muted-foreground hover:bg-secondary" @click="showCreate = false"><X :size="17" /></button></div>
+      <div class="mb-4 flex items-center justify-between"><h2 class="font-semibold tracking-tight">{{ t('tickets.createTitle') }}</h2><button class="rounded-md p-1 text-muted-foreground hover:bg-secondary" @click="showCreate = false"><X :size="17" /></button></div>
       <form class="space-y-4" @submit.prevent="submitTicket">
         <div class="grid gap-4 sm:grid-cols-2">
-          <div><label class="mb-2 block text-sm font-medium">Subject</label><input v-model="subject" required maxlength="160" placeholder="What do you need help with?" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <div><label class="mb-2 block text-sm font-medium">Priority</label><select v-model="level" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></div>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.subject') }}</label><input v-model="subject" required maxlength="160" placeholder="{{ t('tickets.subjectPlaceholder') }}" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.priority') }}</label><select v-model="level" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="1">{{ t('tickets.low') }}</option><option value="2">{{ t('tickets.medium') }}</option><option value="3">{{ t('tickets.high') }}</option></select></div>
         </div>
-        <div><label class="mb-2 block text-sm font-medium">Message</label><textarea v-model="message" required rows="5" placeholder="Describe your issue…" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-        <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />Submit ticket</button>
+        <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" placeholder="{{ t('tickets.messagePlaceholder') }}" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+        <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />{{ t('tickets.submit') }}</button>
       </form>
     </section>
 
     <section v-if="selected" class="space-y-4">
-      <button class="inline-flex h-8 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" @click="backToList"><ArrowLeft :size="15" />Back to tickets</button>
+      <button class="inline-flex h-8 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" @click="backToList"><ArrowLeft :size="15" />{{ t('tickets.back') }}</button>
       <div class="rounded-xl border bg-card p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div><p class="text-xs text-muted-foreground">Ticket #{{ ticketId ?? '—' }}</p><h2 class="mt-1 text-lg font-semibold">{{ titleOf(ticketData.subject ? ticketData : selected) }}</h2></div>
           <span class="rounded-full border px-2.5 py-1 text-xs" :class="statusClass(selected)">{{ statusOf(selected) }}</span>
         </div>
         <dl class="mt-4 grid gap-3 border-t pt-4 text-sm sm:grid-cols-3">
-          <div><dt class="text-xs text-muted-foreground">Created</dt><dd class="mt-1">{{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Priority</dt><dd class="mt-1">{{ pick(ticketData, ['level', 'priority'], pick(selected, ['level', 'priority'], '—')) }}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">Updated</dt><dd class="mt-1">{{ dateOf(pick(ticketData, ['updated_at', 'updatedAt'], pick(selected, ['updated_at', 'updatedAt']))) }}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">{{ t('tickets.createdAt') }}</dt><dd class="mt-1">{{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">{{ t('tickets.priority') }}</dt><dd class="mt-1">{{ pick(ticketData, ['level', 'priority'], pick(selected, ['level', 'priority'], '—')) }}</dd></div>
+          <div><dt class="text-xs text-muted-foreground">{{ t('tickets.updatedAt') }}</dt><dd class="mt-1">{{ dateOf(pick(ticketData, ['updated_at', 'updatedAt'], pick(selected, ['updated_at', 'updatedAt']))) }}</dd></div>
         </dl>
       </div>
 
       <div v-if="messages.length" class="space-y-3">
         <div v-for="(item, index) in messages" :key="item.id ?? index" class="rounded-xl border bg-card p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-medium">{{ pick(item, ['username', 'user_name', 'author', 'role'], 'Message') }}</p><p class="text-xs text-muted-foreground">{{ dateOf(pick(item, ['created_at', 'createdAt', 'time'])) }}</p></div>
+          <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-medium">{{ pick(item, ['username', 'user_name', 'author', 'role'], t('tickets.message') ) }}</p><p class="text-xs text-muted-foreground">{{ dateOf(pick(item, ['created_at', 'createdAt', 'time'])) }}</p></div>
           <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{{ pick(item, ['message', 'content', 'reply', 'body'], JSON.stringify(item)) }}</p>
         </div>
       </div>
       <div v-else-if="pick(ticketData, ['message', 'content', 'description'])" class="rounded-xl border bg-card p-4"><p class="whitespace-pre-wrap text-sm leading-6">{{ pick(ticketData, ['message', 'content', 'description']) }}</p></div>
-      <div v-else class="rounded-xl border bg-card p-5 text-sm text-muted-foreground">No conversation messages were returned.</div>
+      <div v-else class="rounded-xl border bg-card p-5 text-sm text-muted-foreground">{{ t('tickets.noMessages') }}</div>
 
       <section v-if="!isClosed" class="rounded-xl border bg-card p-5">
-        <h3 class="font-semibold">Reply to ticket</h3>
+        <h3 class="font-semibold">{{ t('tickets.replyTitle') }}</h3>
         <form class="mt-3 space-y-3" @submit.prevent="submitReply">
-          <textarea v-model="replyMessage" rows="4" required placeholder="Write your reply…" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          <div class="flex flex-wrap gap-2"><button class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !replyMessage.trim()"><Send :size="14" />Send reply</button><button type="button" class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="resolveTicket"><Check :size="14" />Close ticket</button></div>
+          <textarea v-model="replyMessage" rows="4" required placeholder="{{ t('tickets.replyPlaceholder') }}" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <div class="flex flex-wrap gap-2"><button class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !replyMessage.trim()"><Send :size="14" />{{ t('tickets.sendReply') }}</button><button type="button" class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="resolveTicket"><Check :size="14" />{{ t('tickets.closeTicket') }}</button></div>
         </form>
       </section>
-      <div v-else class="rounded-lg border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">This ticket is closed.</div>
+      <div v-else class="rounded-lg border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">{{ t('tickets.closedHint') }}</div>
     </section>
 
     <section v-else class="overflow-hidden rounded-xl border bg-card">
-      <div class="border-b p-4"><div class="flex items-center gap-2"><MessageSquare :size="17" /><h2 class="font-semibold tracking-tight">Your tickets</h2></div><p class="mt-1 text-xs text-muted-foreground">{{ tickets.length }} support requests</p></div>
-      <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />Loading tickets…</div>
-      <div v-else-if="!tickets.length" class="py-16 text-center"><MessageSquare :size="26" class="mx-auto text-muted-foreground" /><p class="mt-3 text-sm font-medium">No support tickets yet</p><p class="mt-1 text-xs text-muted-foreground">Create a ticket if you need help.</p></div>
+      <div class="border-b p-4"><div class="flex items-center gap-2"><MessageSquare :size="17" /><h2 class="font-semibold tracking-tight">>{{ t('tickets.yourTickets') }}</h2></div><p class="mt-1 text-xs text-muted-foreground">{{ tickets.length }} {{ t('tickets.requests') }}</p></div>
+      <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />{{ t('common.loading') }}</div>
+      <div v-else-if="!tickets.length" class="py-16 text-center"><MessageSquare :size="26" class="mx-auto text-muted-foreground" /><p class="mt-3 text-sm font-medium">{{ t('tickets.emptyTitle') }}</p><p class="mt-1 text-xs text-muted-foreground">{{ t('tickets.emptyHint') }}</p></div>
       <div v-else class="divide-y">
         <button v-for="(ticket, index) in tickets" :key="idOf(ticket) ?? index" class="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-secondary/40" @click="openTicket(ticket)">
           <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><p class="truncate text-sm font-medium">{{ titleOf(ticket) }}</p><span class="rounded-full border px-2 py-0.5 text-[11px]" :class="statusClass(ticket)">{{ statusOf(ticket) }}</span></div><p class="mt-1 text-xs text-muted-foreground">#{{ idOf(ticket) ?? '—' }} · {{ dateOf(pick(ticket, ['updated_at', 'created_at', 'createdAt'])) }}</p></div>
