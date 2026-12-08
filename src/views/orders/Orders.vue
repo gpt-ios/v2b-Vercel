@@ -88,6 +88,7 @@ async function openDetail(order) {
   detailLoading.value = true
   try {
     detail.value = unwrap(await getOrderDetail(no))
+    if (statusValue(detail.value || order) === 'pending') await loadMethods()
   } catch (e) {
     error.value = e?.message || 'Unable to load order details.'
   } finally {
