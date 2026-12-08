@@ -141,7 +141,7 @@ async function payOrder() {
   error.value = ''
   try {
     const response = await checkoutOrder(orderNo.value, selectedMethod.value)
-    paymentResult.value = unwrap(response)
+    paymentResult.value = response
     notice.value = t('shop.paymentSubmitted')
   } catch (e) {
     error.value = e?.message || t('shop.paymentError')
