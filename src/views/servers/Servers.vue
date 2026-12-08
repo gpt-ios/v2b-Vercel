@@ -76,7 +76,7 @@ onMounted(loadNodes)
         <p class="mt-1 text-sm text-muted-foreground">Browse the server nodes returned by your XiaoV2Board account.</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadNodes">
-        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh
+        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
       </button>
     </div>
 
