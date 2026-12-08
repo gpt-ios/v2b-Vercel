@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { AlertCircle, ArrowDownToLine, CheckCircle2, CreditCard, ExternalLink, LoaderCircle, RefreshCw, Wallet as WalletIcon } from 'lucide-vue-next'
+import { AlertCircle, ArrowDownToLine, CreditCard, LoaderCircle, RefreshCw, Wallet as WalletIcon } from 'lucide-vue-next'
+import PaymentResult from '@/components/common/PaymentResult.vue'
 import { getUserInfo } from '@/api/user'
 import { getUserConfig, createOrderDeposit } from '@/api/wallet'
 import { getPaymentMethods, checkoutOrder, checkOrderStatus, cancelOrder } from '@/api/orderlist'
@@ -44,24 +45,7 @@ const balance = computed(() => pick(userData.value, ['balance', 'money', 'accoun
 const currency = computed(() => pick(unwrap(config.value), ['currency', 'currency_symbol', 'currencySymbol'], ''))
 const tradeNo = computed(() => { const value = unwrap(order.value); return typeof value === 'string' ? value : pick(value, ['trade_no', 'tradeNo', 'order_no'], '') })
 const orderAmount = computed(() => pick(unwrap(order.value), ['total_amount', 'amount', 'deposit_amount', 'total']))
-const paymentLinks = computed(() => {
-  const found = []
-  const visit = (value, key = '') => {
-    if (typeof value === 'string' && /^https?:\/\//i.test(value)) {
-      if (!found.some(entry => entry.url === value)) found.push({ label: key || 'payment_url', url: value, image: /(qr|qrcode)/i.test(key) })
-      return
-    }
-    if (!value || typeof value !== 'object') return
-    for (const [name, item] of Object.entries(value)) {
-      if (typeof item === 'string' && /^https?:\/\//i.test(item) && /(url|link|pay|checkout|qr|qrcode)/i.test(name)) {
-        if (!found.some(entry => entry.url === item)) found.push({ label: name, url: item, image: /(qr|qrcode)/i.test(name) })
-      } else if (item && typeof item === 'object') visit(item, name)
-    }
-  }
-  visit(unwrap(payment.value))
-  return found
-})
-const qrImage = computed(() => paymentLinks.value.find(item => item.image)?.url || '')
+
 
 async function loadWallet() {
   loading.value = true
@@ -219,15 +203,7 @@ onMounted(loadWallet)
       </div>
       <p v-else class="mt-4 text-sm text-muted-foreground">{{ t('wallet.noMethods') }}</p>
 
-      <div v-if="payment" class="mt-5 space-y-3 rounded-lg border p-4">
-        <div class="flex items-center gap-2 text-sm font-medium"><CheckCircle2 :size="16" />{{ t('wallet.paymentDetails') }}</div>
-        <img v-if="qrImage" :src="qrImage" alt="Payment QR code" class="mx-auto max-h-64 max-w-64 rounded-md border bg-white p-2" />
-        <div v-for="item in paymentLinks" :key="item.url" class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span class="text-muted-foreground">{{ item.label.replace(/[_-]/g, ' ') }}</span>
-          <a :href="item.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium underline underline-offset-4">{{ t('wallet.openPayment') }} <ExternalLink :size="13" /></a>
-        </div>
-        <pre v-if="!paymentLinks.length" class="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs text-muted-foreground">{{ JSON.stringify(payment, null, 2) }}</pre>
-      </div>
+      <PaymentResult v-if="payment" class="mt-5" :result="payment" :qr-label="t('wallet.paymentHint')" :open-label="t('wallet.openPayment')" :response-label="t('wallet.paymentDetails')" />
 
       <div class="mt-5 flex flex-wrap gap-2">
         <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="checking || !tradeNo" @click="refreshStatus"><RefreshCw :size="14" :class="checking ? 'animate-spin' : ''" />{{ t('wallet.checkStatus') }}</button>
