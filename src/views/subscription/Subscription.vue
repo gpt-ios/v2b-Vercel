@@ -62,7 +62,7 @@ onMounted(load)
 <template>
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <div><p class="text-sm text-muted-foreground"{{ t('layout.account') }}</p><h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.subscription') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('subscription.subtitle') }}</p></div>
+      <div><p class="text-sm text-muted-foreground">{{ t('layout.account') }}</p><h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.subscription') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('subscription.subtitle') }}</p></div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="load"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
     </div>
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
@@ -76,7 +76,7 @@ onMounted(load)
             <p class="mb-2 text-xs text-muted-foreground">{{ label(item.key) }}</p><p class="break-all font-mono text-xs">{{ item.value }}</p>
             <div class="mt-3 flex flex-wrap gap-2">
               <button class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary" @click="copyValue(item.value, item.key)"><Check v-if="copied === item.key" :size="13" /><Copy v-else :size="13" />{{ copied === item.key ? t('subscription.copied') : t('subscription.copyLink') }}</button>
-              <a :href="item.value" target="_blank" rel="noopener noreferrer" class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary"><ExternalLink :size="13" />Open link</a>
+              <a :href="item.value" target="_blank" rel="noopener noreferrer" class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary"><ExternalLink :size="13" />{{ t('subscription.openLink') }}</a>
             </div>
           </div>
         </div>
@@ -90,6 +90,6 @@ onMounted(load)
       </section>
       <p class="text-xs text-muted-foreground">{{ t('subscription.apiNote') }}</p>
     </template>
-    <div v-else class="rounded-xl border bg-card px-6 py-14 text-center"><p class="text-sm font-medium">No subscription data</p><p class="mt-1 text-xs text-muted-foreground">The subscription endpoint returned an empty response.</p></div>
+    <div v-else class="rounded-xl border bg-card px-6 py-14 text-center"><p class="text-sm font-medium">{{ t('subscription.noData') }}</p><p class="mt-1 text-xs text-muted-foreground">{{ t('subscription.emptyHint') }}</p></div>
   </div>
 </template>
