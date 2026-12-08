@@ -72,7 +72,7 @@ async function loadWallet() {
       selectedMethod.value = String(pick(methods.value[0], ['id', 'method', 'value'], ''))
     }
   } catch (e) {
-    error.value = e?.message || 'Unable to load wallet information.'
+    error.value = e?.message || t('wallet.loadError')
   } finally {
     loading.value = false
   }
@@ -80,7 +80,7 @@ async function loadWallet() {
 async function createDeposit() {
   const value = Number(amount.value)
   if (!Number.isFinite(value) || value <= 0) {
-    error.value = 'Enter a valid amount greater than zero.'
+    error.value = t('wallet.invalidAmount')
     return
   }
   submitting.value = true
@@ -91,12 +91,12 @@ async function createDeposit() {
     payment.value = null
     status.value = ''
     if (!tradeNo.value) {
-      notice.value = 'The deposit request was submitted, but the response did not include a recognizable order number. Check Order Management.'
+      notice.value = t('wallet.missingTradeNo')
       return
     }
-    notice.value = 'Deposit order created. Choose a payment method to continue.'
+    notice.value = t('wallet.created')
   } catch (e) {
-    error.value = e?.message || 'Unable to create deposit order.'
+    error.value = e?.message || t('wallet.createError')
   } finally {
     submitting.value = false
   }
@@ -107,9 +107,9 @@ async function startPayment() {
   error.value = ''
   try {
     payment.value = unwrap(await checkoutOrder(tradeNo.value, selectedMethod.value))
-    notice.value = 'Payment request created. Complete payment using the details below.'
+    notice.value = t('wallet.paymentCreated')
   } catch (e) {
-    error.value = e?.message || 'Unable to start payment.'
+    error.value = e?.message || t('wallet.paymentError')
   } finally {
     submitting.value = false
   }
@@ -120,11 +120,11 @@ async function refreshStatus() {
   error.value = ''
   try {
     const response = unwrap(await checkOrderStatus(tradeNo.value))
-    status.value = String(pick(response, ['status', 'trade_status', 'message'], 'Status refreshed'))
-    notice.value = 'Order status refreshed.'
+    status.value = String(pick(response, ['status', 'trade_status', 'message'], t('wallet.statusRefreshed')))
+    notice.value = t('wallet.statusRefreshed')
     if (/success|paid|完成|已支付/i.test(status.value)) await loadWallet()
   } catch (e) {
-    error.value = e?.message || 'Unable to check order status.'
+    error.value = e?.message || t('wallet.checkError')
   } finally {
     checking.value = false
   }
@@ -138,9 +138,9 @@ async function cancelDeposit() {
     order.value = null
     payment.value = null
     status.value = ''
-    notice.value = 'Deposit order cancelled.'
+    notice.value = t('wallet.cancelled')
   } catch (e) {
-    error.value = e?.message || 'Unable to cancel order.'
+    error.value = e?.message || t('wallet.cancelError')
   } finally {
     submitting.value = false
   }
