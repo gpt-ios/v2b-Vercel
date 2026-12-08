@@ -47,6 +47,10 @@ const orderAmount = computed(() => pick(unwrap(order.value), ['total_amount', 'a
 const paymentLinks = computed(() => {
   const found = []
   const visit = (value, key = '') => {
+    if (typeof value === 'string' && /^https?:\/\//i.test(value)) {
+      if (!found.some(entry => entry.url === value)) found.push({ label: key || 'payment_url', url: value, image: /(qr|qrcode)/i.test(key) })
+      return
+    }
     if (!value || typeof value !== 'object') return
     for (const [name, item] of Object.entries(value)) {
       if (typeof item === 'string' && /^https?:\/\//i.test(item) && /(url|link|pay|checkout|qr|qrcode)/i.test(name)) {
@@ -106,7 +110,7 @@ async function startPayment() {
   submitting.value = true
   error.value = ''
   try {
-    payment.value = unwrap(await checkoutOrder(tradeNo.value, selectedMethod.value))
+    payment.value = await checkoutOrder(tradeNo.value, Number(selectedMethod.value))
     notice.value = t('wallet.paymentCreated')
   } catch (e) {
     error.value = e?.message || t('wallet.paymentError')
