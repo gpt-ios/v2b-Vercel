@@ -42,7 +42,6 @@ function tradeNo(order) {
 }
 function statusValue(order) {
   const raw = field(order, ['status', 'status_text', 'state'], '')
-  if (typeof raw === 'number') return raw === 0 ? 'pending' : raw === 1 ? 'paid' : raw === 2 ? 'cancelled' : String(raw)
   const text = String(raw).toLowerCase()
   if (/pending|unpaid|待支付|待付款|未支付/.test(text)) return 'pending'
   if (/paid|complete|success|已支付|已完成/.test(text)) return 'paid'
@@ -221,7 +220,7 @@ onMounted(loadOrders)
         <div v-if="detailLoading" class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />Loading details…</div>
         <div v-else class="mt-5 space-y-4">
           <div class="grid grid-cols-2 gap-3 rounded-lg border bg-secondary/30 p-4">
-            <div><p class="text-xs text-muted-foreground">Status</p><p class="mt-1 text-sm font-medium">{{ statusLabel(detail || activeOrder) }}</p></div>
+            <div><p class="text-xs text-muted-foreground">Status</p><p class="mt-1 text-sm font-medium">{{ statusLabel(detail && field(detail, ['status', 'status_text', 'state'], '') !== '' ? detail : activeOrder) }}</p></div>
             <div><p class="text-xs text-muted-foreground">Amount</p><p class="mt-1 text-sm font-semibold">{{ field(detail, ['total_amount', 'amount', 'total', 'price'], field(activeOrder, ['total_amount', 'amount', 'total', 'price'])) }}</p></div>
             <div class="col-span-2"><p class="text-xs text-muted-foreground">Created</p><p class="mt-1 text-sm">{{ formatDate(field(detail, ['created_at', 'create_time', 'created'], field(activeOrder, ['created_at', 'create_time', 'created'], ''))) }}</p></div>
           </div>
@@ -231,7 +230,7 @@ onMounted(loadOrders)
             <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs text-muted-foreground">{{ JSON.stringify(detail, null, 2) }}</pre>
           </div>
 
-          <div v-if="statusValue(detail || activeOrder) === 'pending'" class="space-y-3">
+          <div v-if="statusValue(detail && field(detail, ['status', 'status_text', 'state'], '') !== '' ? detail : activeOrder) === 'pending'" class="space-y-3">
             <div>
               <label class="mb-2 block text-sm font-medium">Payment method</label>
               <select v-model="selectedMethod" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
