@@ -137,7 +137,7 @@ async function startPayment() {
   busy.value = true
   error.value = ''
   try {
-    paymentResult.value = unwrap(await checkoutOrder(no, Number(selectedMethod.value)))
+    paymentResult.value = await checkoutOrder(no, Number(selectedMethod.value))
     notice.value = t('orders.paymentSubmitted')
     await loadOrders()
   } catch (e) {
