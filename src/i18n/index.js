@@ -2,7 +2,7 @@ import { createI18n } from 'vue-i18n'
 
 const messages = {
   'zh-CN': {
-    common: { refresh: '刷新', loading: '加载中…', email: '邮箱', save: '保存' },
+    common: { refresh: '刷新', loading: '加载中…', email: '邮箱', save: '保存', close: '关闭', previous: '上一页', next: '下一页' },
     dashboard: {
       overview: '工作空间概览', subtitle: '快速查看您的账户状态。',
       loadError: '无法加载仪表盘数据，请检查 API 地址和登录状态。',
@@ -199,7 +199,7 @@ const messages = {
     },
   },
   'en-US': {
-    common: { refresh: 'Refresh', loading: 'Loading…', email: 'Email', save: 'Save' },
+    common: { refresh: 'Refresh', loading: 'Loading…', email: 'Email', save: 'Save', close: 'Close', previous: 'Previous', next: 'Next' },
     dashboard: {
       overview: 'Workspace overview', subtitle: 'Your account at a glance.',
       loadError: 'Unable to load dashboard data. Check your API base URL and authentication.',
