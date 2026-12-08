@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { AlertCircle, Check, Copy, ExternalLink, LoaderCircle, RefreshCw, ShieldCheck } from 'lucide-vue-next'
 import { getSubscribe } from '@/api/dashboard'
 
@@ -36,7 +38,7 @@ async function copyValue(value, key) {
     await navigator.clipboard.writeText(value)
     copied.value = key
   } catch {
-    error.value = 'Clipboard access is unavailable in this browser.'
+    error.value = t('subscription.clipboardError')
   }
 }
 async function load() {
@@ -46,7 +48,7 @@ async function load() {
   try {
     responseData.value = unwrap(await getSubscribe())
   } catch (e) {
-    error.value = e?.message || 'Unable to load subscription information.'
+    error.value = e?.message || t('subscription.loadError')
   } finally {
     loading.value = false
   }
@@ -60,33 +62,33 @@ onMounted(load)
 <template>
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <div><p class="text-sm text-muted-foreground">Account</p><h1 class="mt-1 text-2xl font-semibold tracking-tight">Subscription</h1><p class="mt-1 text-sm text-muted-foreground">View subscription information and manage your subscription link.</p></div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="load"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh</button>
+      <div><p class="text-sm text-muted-foreground"{{ t('layout.account') }}</p><h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.subscription') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('subscription.subtitle') }}</p></div>
+      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="load"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" /{{ t('common.refresh') }}</button>
     </div>
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
-    <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />Loading subscription…</div>
+    <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('common.loading') }}</div>
     <template v-else-if="responseData !== null">
       <section class="rounded-xl border bg-card p-5 sm:p-6">
-        <div class="flex items-center gap-3"><span class="rounded-lg bg-secondary p-2.5"><ShieldCheck :size="19" class="text-muted-foreground" /></span><div><h2 class="font-semibold tracking-tight">Subscription data</h2><p class="mt-1 text-xs text-muted-foreground">Information returned by the XiaoV2Board subscription endpoint.</p></div></div>
+        <div class="flex items-center gap-3"><span class="rounded-lg bg-secondary p-2.5"><ShieldCheck :size="19" class="text-muted-foreground" /></span><div><h2 class="font-semibold tracking-tight">{{ t('subscription.data') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ t('subscription.dataHint') }}</p></div></div>
         <div v-if="linkEntries.length" class="mt-6 space-y-3">
-          <h3 class="text-sm font-medium">Subscription links</h3>
+          <h3 class="text-sm font-medium">{{ t('subscription.links') }}</h3>
           <div v-for="item in linkEntries" :key="item.key" class="rounded-lg border bg-secondary/20 p-3">
             <p class="mb-2 text-xs text-muted-foreground">{{ label(item.key) }}</p><p class="break-all font-mono text-xs">{{ item.value }}</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <button class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary" @click="copyValue(item.value, item.key)"><Check v-if="copied === item.key" :size="13" /><Copy v-else :size="13" />{{ copied === item.key ? 'Copied' : 'Copy link' }}</button>
-              <a :href="item.value" target="_blank" rel="noopener noreferrer" class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary"><ExternalLink :size="13" />Open link</a>
+              <button class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary" @click="copyValue(item.value, item.key)"><Check v-if="copied === item.key" :size="13" /><Copy v-else :size="13" />{{ copied === item.key ? t('subscription.copied') : t('subscription.copyLink') }}</button>
+              <a :href="item.value" target="_blank" rel="noopener noreferrer" class="inline-flex h-8 items-center gap-2 rounded-md border bg-background px-3 text-xs font-medium hover:bg-secondary"><ExternalLink :size="13" />{{ t('subscription.openLink') }}</a>
             </div>
           </div>
         </div>
         <div class="mt-6">
-          <h3 class="mb-3 text-sm font-medium">Subscription details</h3>
+          <h3 class="mb-3 text-sm font-medium">{{ t('subscription.details') }}</h3>
           <div v-if="displayEntries.length" class="divide-y rounded-lg border">
             <div v-for="item in displayEntries" :key="item.key" class="flex flex-col gap-1 px-3 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6"><span class="shrink-0 text-xs text-muted-foreground">{{ label(item.key) }}</span><span class="break-all text-sm font-medium sm:text-right">{{ item.value }}</span></div>
           </div>
-          <p v-else class="rounded-lg border px-4 py-8 text-center text-sm text-muted-foreground">No additional subscription fields were returned.</p>
+          <p v-else class="rounded-lg border px-4 py-8 text-center text-sm text-muted-foreground">{{ t('subscription.noDetails') }}</p>
         </div>
       </section>
-      <p class="text-xs text-muted-foreground">Displayed fields are taken directly from the API response. Fields not returned by the server are not fabricated.</p>
+      <p class="text-xs text-muted-foreground">{{ t('subscription.apiNote') }}</p>
     </template>
     <div v-else class="rounded-xl border bg-card px-6 py-14 text-center"><p class="text-sm font-medium">No subscription data</p><p class="mt-1 text-xs text-muted-foreground">The subscription endpoint returned an empty response.</p></div>
   </div>
