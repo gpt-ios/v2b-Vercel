@@ -158,8 +158,8 @@ onMounted(loadAll)
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground"{{ t('invite.rewards') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.invite') }}</h1>
+        <p class="text-sm text-muted-foreground">{{ t('invite.rewards') }}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.invite') }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.subtitle') }}</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadAll"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
@@ -194,7 +194,7 @@ onMounted(loadAll)
           <p class="text-sm text-muted-foreground">{{ item.label }}</p><p class="mt-3 text-2xl font-semibold tabular-nums">{{ item.value }}</p>
         </div>
       </div>
-      <div v-else class="rounded-xl border bg-card p-5 text-sm text-muted-foreground">{{ loading ? '{{ t('common.loading') }}' : '{{ t('invite.noStats') }}' }}</div>
+      <div v-else class="rounded-xl border bg-card p-5 text-sm text-muted-foreground">{{ loading ? t('common.loading') : t('invite.noStats') }}</div>
       <div v-if="extraItems.length" class="mt-3 rounded-xl border bg-card p-4">
         <h3 class="text-sm font-medium">{{ t('invite.additionalData') }}</h3>
         <dl class="mt-3 grid gap-3 sm:grid-cols-2">
@@ -207,7 +207,7 @@ onMounted(loadAll)
       <div class="flex items-center gap-2"><ArrowLeftRight :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.transfer') }}</h2></div>
       <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.transferHint') }}</p>
       <form class="mt-4 flex max-w-xl flex-col gap-3 sm:flex-row" @submit.prevent="submitTransfer">
-        <input v-model="transferAmount" type="number" min="0.01" step="0.01" required placeholder="{{ t('invite.transferAmount') }}" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+        <input v-model="transferAmount" type="number" min="0.01" step="0.01" required :placeholder="t('invite.transferAmount')" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
         <button class="h-10 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.transferAction') }}</button>
       </form>
     </section>
@@ -216,9 +216,9 @@ onMounted(loadAll)
       <div class="flex items-center gap-2"><Wallet :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.withdraw') }}</h2></div>
       <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.withdrawHint') }}</p>
       <form class="mt-4 grid gap-3 sm:grid-cols-2" @submit.prevent="submitWithdrawal">
-        <input v-model="withdrawAmount" type="number" min="0.01" step="0.01" required placeholder="{{ t('invite.withdrawAmount') }}" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-        <input v-model="withdrawMethod" type="text" required placeholder="{{ t('invite.withdrawMethod') }}" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-        <input v-model="withdrawAccount" type="text" required placeholder="{{ t('invite.withdrawAccount') }}" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring sm:col-span-2" />
+        <input v-model="withdrawAmount" type="number" min="0.01" step="0.01" required :placeholder="t('invite.withdrawAmount')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+        <input v-model="withdrawMethod" type="text" required :placeholder="t('invite.withdrawMethod')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+        <input v-model="withdrawAccount" type="text" required :placeholder="t('invite.withdrawAccount')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring sm:col-span-2" />
         <div class="sm:col-span-2"><button class="h-10 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.submitWithdrawal') }}</button></div>
       </form>
     </section>
@@ -234,7 +234,7 @@ onMounted(loadAll)
       </div>
       <div v-if="rows.length" class="flex items-center justify-between border-t p-3">
         <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canPrevious || busy" @click="changePage(page - 1)"><ArrowLeft :size="13" />{{ t('common.previous') }}</button>
-        <span class="text-xs text-muted-foreground">Page {{ page }}</span>
+        <span class="text-xs text-muted-foreground">{{ t('common.page', { page }) }}</span>
         <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canNext || busy" @click="changePage(page + 1)">{{ t('common.next') }}<ArrowRight :size="13" /></button>
       </div>
     </section>
