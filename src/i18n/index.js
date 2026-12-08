@@ -2,7 +2,7 @@ import { createI18n } from 'vue-i18n'
 
 const messages = {
   'zh-CN': {
-    common: { refresh: '刷新', loading: '加载中…', email: '邮箱', save: '保存', close: '关闭', previous: '上一页', next: '下一页', pleaseWait: '请稍候…', checking: '检查中…', page: '第 {page} 页' },
+    common: { refresh: '刷新', loading: '加载中…', email: '邮箱', save: '保存', close: '关闭', previous: '上一页', next: '下一页', pleaseWait: '请稍候…', checking: '检查中…', page: '第 {page} 页', yes: '是', no: '否' },
     dashboard: {
       overview: '工作空间概览', subtitle: '快速查看您的账户状态。',
       loadError: '无法加载仪表盘数据，请检查 API 地址和登录状态。',
@@ -75,7 +75,6 @@ const messages = {
       continuePayment: "继续支付",
       noPaymentMethods: "未返回支付方式。您可以在订单管理中查看此订单。",
       paymentResponse: "支付响应",
-      billing: '账单', history: '订单记录', countSummary: '共 {count} 个订单 · {pending} 个待支付', emptyAll: '您的订单记录将在此处显示。', emptyFiltered: '此状态下暂无订单。', defaultOrder: '订阅订单', detailsAction: '详情', loadingDetails: '正在加载订单详情…', noMethods: '暂无可用支付方式。', payNow: '立即支付', paymentResult: '支付结果', openPayment: '打开支付链接', paid: '已支付',
       cancelOrder: "取消订单",
       notReturned: '接口未返回',
     },
@@ -110,6 +109,7 @@ const messages = {
       cancelOrder: "取消订单",
       continuePayment: "继续支付",
       paymentResponse: "支付响应",
+      billing: '账单', history: '订单记录', countSummary: '共 {count} 个订单 · {pending} 个待支付', emptyAll: '您的订单记录将在此处显示。', emptyFiltered: '此状态下暂无订单。', defaultOrder: '订阅订单', detailsAction: '详情', loadingDetails: '正在加载订单详情…', noMethods: '暂无可用支付方式。', payNow: '立即支付', paymentResult: '支付结果', openPayment: '打开支付链接', paid: '已支付', statusPending: '待支付', expired: '已过期', unknownStatus: '未知状态', loadError: '无法加载订单。', missingTradeNo: '此订单缺少订单号。', detailError: '无法加载订单详情。', statusRefreshed: '订单状态已刷新。', checkError: '无法检查订单状态。', paymentSubmitted: '支付请求已提交，请查看下方服务器响应。', paymentError: '无法发起支付。', cancelConfirm: '确定取消此未支付订单吗？', cancelledNotice: '订单已取消。', cancelError: '无法取消订单。',
     },
     servers: {
       subtitle: "浏览可用节点及其服务器信息。",
@@ -150,6 +150,7 @@ const messages = {
       openPayment: "打开支付页面",
       checkStatus: "检查支付状态",
       cancelOrder: "取消订单",
+      notReturned: '接口未返回', loadError: '无法加载钱包信息。', invalidAmount: '请输入大于零的有效金额。', missingTradeNo: '充值请求已提交，但响应未包含可识别的订单号，请在订单管理中查看。', created: '充值订单已创建，请选择支付方式继续。', createError: '无法创建充值订单。', paymentCreated: '支付请求已创建，请使用下方信息完成付款。', paymentError: '无法发起支付。', statusRefreshed: '订单状态已刷新。', checkError: '无法检查订单状态。', cancelled: '充值订单已取消。', cancelError: '无法取消充值订单。',
     },
     invite: {
       loadError: "无法加载邀请返利信息。",
@@ -190,6 +191,7 @@ const messages = {
       details: "邀请明细",
       detailsHint: "API 返回的邀请和佣金记录。",
       noDetails: "暂无邀请明细",
+      commissionRate: '佣金比例', totalCommission: '累计佣金', pendingCommission: '待确认佣金', availableCommission: '可用佣金', commission: '佣金', commissionBalance: '佣金余额', invitedUsers: '邀请用户', clicks: '点击次数', registrations: '注册人数', orders: '订单数', createdAt: '创建时间', amount: '金额', status: '状态', user: '用户',
     },
 
     app: { name: 'XiaoV2Board' },
@@ -205,7 +207,7 @@ const messages = {
     },
   },
   'en-US': {
-    common: { refresh: 'Refresh', loading: 'Loading…', email: 'Email', save: 'Save', close: 'Close', previous: 'Previous', next: 'Next', pleaseWait: 'Please wait…', checking: 'Checking…', page: 'Page {page}' },
+    common: { refresh: 'Refresh', loading: 'Loading…', email: 'Email', save: 'Save', close: 'Close', previous: 'Previous', next: 'Next', pleaseWait: 'Please wait…', checking: 'Checking…', page: 'Page {page}', yes: 'Yes', no: 'No' },
     dashboard: {
       overview: 'Workspace overview', subtitle: 'Your account at a glance.',
       loadError: 'Unable to load dashboard data. Check your API base URL and authentication.',
@@ -278,7 +280,6 @@ const messages = {
       continuePayment: "Continue to payment",
       noPaymentMethods: "No payment methods were returned. You can find this order in Order Management.",
       paymentResponse: "Payment response",
-      billing: 'Billing', history: 'Order history', countSummary: '{count} orders · {pending} awaiting payment', emptyAll: 'Your order history will appear here.', emptyFiltered: 'There are no orders in this status.', defaultOrder: 'Subscription order', detailsAction: 'Details', loadingDetails: 'Loading details…', noMethods: 'No payment methods available.', payNow: 'Pay now', paymentResult: 'Payment result', openPayment: 'Open payment link', paid: 'Paid',
       cancelOrder: "Cancel order",
       notReturned: 'Not returned by API',
     },
@@ -313,6 +314,7 @@ const messages = {
       cancelOrder: "Cancel order",
       continuePayment: "Continue to payment",
       paymentResponse: "Payment response",
+      billing: 'Billing', history: 'Order history', countSummary: '{count} orders · {pending} awaiting payment', emptyAll: 'Your order history will appear here.', emptyFiltered: 'There are no orders in this status.', defaultOrder: 'Subscription order', detailsAction: 'Details', loadingDetails: 'Loading details…', noMethods: 'No payment methods available.', payNow: 'Pay now', paymentResult: 'Payment result', openPayment: 'Open payment link', paid: 'Paid', statusPending: 'Pending payment', expired: 'Expired', unknownStatus: 'Unknown status', loadError: 'Unable to load orders.', missingTradeNo: 'This order does not contain a trade number.', detailError: 'Unable to load order details.', statusRefreshed: 'Order status refreshed.', checkError: 'Unable to check order status.', paymentSubmitted: 'Payment request submitted. Review the server response below.', paymentError: 'Unable to start payment.', cancelConfirm: 'Cancel this unpaid order?', cancelledNotice: 'Order cancelled.', cancelError: 'Unable to cancel order.',
     },
     servers: {
       subtitle: "Browse available nodes and their server information.",
@@ -353,6 +355,7 @@ const messages = {
       openPayment: "Open payment",
       checkStatus: "Check payment status",
       cancelOrder: "Cancel order",
+       notReturned: 'Not returned by API', loadError: 'Unable to load wallet information.', invalidAmount: 'Enter a valid amount greater than zero.', missingTradeNo: 'The deposit request was submitted, but no recognizable order number was returned. Check Order Management.', created: 'Deposit order created. Choose a payment method to continue.', createError: 'Unable to create deposit order.', paymentCreated: 'Payment request created. Complete payment using the details below.', paymentError: 'Unable to start payment.', statusRefreshed: 'Order status refreshed.', checkError: 'Unable to check order status.', cancelled: 'Deposit order cancelled.', cancelError: 'Unable to cancel order.',
     },
     invite: {
       loadError: "Unable to load referral information.",
@@ -393,6 +396,7 @@ const messages = {
       details: "Referral details",
       detailsHint: "Invitation and commission records returned by the API.",
       noDetails: "No referral details found.",
+      commissionRate: 'Commission rate', totalCommission: 'Total commission', pendingCommission: 'Pending commission', availableCommission: 'Available commission', commission: 'Commission', commissionBalance: 'Commission balance', invitedUsers: 'Invited users', clicks: 'Clicks', registrations: 'Registrations', orders: 'Orders', createdAt: 'Created at', amount: 'Amount', status: 'Status', user: 'User',
     },
 
     app: { name: 'XiaoV2Board' },
