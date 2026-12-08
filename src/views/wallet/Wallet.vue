@@ -94,7 +94,7 @@ async function createDeposit() {
       notice.value = 'The deposit request was submitted, but the response did not include a recognizable order number. Check Order Management.'
       return
     }
-    notice.value = '{{ t('wallet.depositOrder') }} created. Choose a payment method to continue.'
+    notice.value = 'Deposit order created. Choose a payment method to continue.'
   } catch (e) {
     error.value = e?.message || 'Unable to create deposit order.'
   } finally {
@@ -138,7 +138,7 @@ async function cancelDeposit() {
     order.value = null
     payment.value = null
     status.value = ''
-    notice.value = '{{ t('wallet.depositOrder') }} cancelled.'
+    notice.value = 'Deposit order cancelled.'
   } catch (e) {
     error.value = e?.message || 'Unable to cancel order.'
   } finally {
@@ -157,7 +157,7 @@ onMounted(loadWallet)
         <p class="mt-1 text-sm text-muted-foreground">Manage your account balance and add funds.</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadWallet">
-        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />Refresh
+        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
       </button>
     </div>
 
@@ -172,7 +172,7 @@ onMounted(loadWallet)
         <p class="mt-2 text-xs text-muted-foreground">Balance is read from your account information.</p>
       </div>
       <div class="rounded-xl border bg-card p-5">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard :size="16" />{{ t('wallet.paymentMethods') }}</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard :size="16" />Payment methods</div>
         <p class="mt-3 text-3xl font-semibold tabular-nums">{{ methods.length }}</p>
         <p class="mt-2 text-xs text-muted-foreground">Methods configured by the panel.</p>
       </div>
@@ -209,7 +209,7 @@ onMounted(loadWallet)
       <div v-if="methods.length" class="mt-5 max-w-xl">
         <label class="mb-2 block text-sm font-medium">{{ t('wallet.paymentMethod') }}</label>
         <select v-model="selectedMethod" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
-          <option v-for="(method, index) in methods" :key="pick(method, ['id', 'method'], index)" :value="String(pick(method, ['id', 'method', 'value'], ''))">{{ pick(method, ['name', 'title', 'payment_name'], '{{ t('wallet.paymentMethod') }}') }}</option>
+          <option v-for="(method, index) in methods" :key="pick(method, ['id', 'method'], index)" :value="String(pick(method, ['id', 'method', 'value'], ''))">{{ pick(method, ['name', 'title', 'payment_name'], 'Payment method') }}</option>
         </select>
         <button class="mt-3 h-10 w-full rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50 sm:w-auto sm:px-5" :disabled="submitting || !selectedMethod || !tradeNo" @click="startPayment">{{ submitting ? t('wallet.pleaseWait') : t('wallet.continuePayment') }}</button>
       </div>
