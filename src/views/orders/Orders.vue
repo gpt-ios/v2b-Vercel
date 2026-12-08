@@ -53,7 +53,7 @@ function statusValue(order) {
 }
 function statusLabel(order) {
   const status = statusValue(order)
-  return ({ pending: 'Pending payment', paid: 'Paid', cancelled: 'Cancelled', expired: 'Expired', unknown: 'Unknown status' })[status] || String(field(order, ['status', 'status_text', 'state']))
+  return ({ pending: t('orders.statusPending'), paid: t('orders.paid'), cancelled: t('orders.cancelled'), expired: t('orders.expired'), unknown: t('orders.unknownStatus') })[status] || String(field(order, ['status', 'status_text', 'state']))
 }
 function statusClass(order) {
   const status = statusValue(order)
@@ -71,7 +71,7 @@ async function loadOrders() {
   try {
     orders.value = listFrom(await fetchOrderList())
   } catch (e) {
-    error.value = e?.message || 'Unable to load orders.'
+    error.value = e?.message || t('orders.loadError')
   } finally {
     loading.value = false
   }
@@ -79,7 +79,7 @@ async function loadOrders() {
 async function openDetail(order) {
   const no = tradeNo(order)
   if (!no) {
-    error.value = 'This order does not contain a trade number.'
+    error.value = t('orders.missingTradeNo')
     return
   }
   activeOrder.value = order
@@ -91,7 +91,7 @@ async function openDetail(order) {
     detail.value = unwrap(await getOrderDetail(no))
     if (statusValue(detail.value || order) === 'pending') await loadMethods()
   } catch (e) {
-    error.value = e?.message || 'Unable to load order details.'
+    error.value = e?.message || t('orders.detailError')
   } finally {
     detailLoading.value = false
   }
@@ -111,9 +111,9 @@ async function refreshStatus(order = activeOrder.value) {
     paymentResult.value = response
     if (activeOrder.value) detail.value = response || detail.value
     await loadOrders()
-    notice.value = 'Order status refreshed.'
+    notice.value = t('orders.statusRefreshed')
   } catch (e) {
-    error.value = e?.message || 'Unable to check order status.'
+    error.value = e?.message || t('orders.checkError')
   } finally {
     busy.value = false
   }
@@ -132,26 +132,26 @@ async function startPayment() {
   error.value = ''
   try {
     paymentResult.value = unwrap(await checkoutOrder(no, Number(selectedMethod.value)))
-    notice.value = 'Payment request submitted. Review the server response below.'
+    notice.value = t('orders.paymentSubmitted')
     await loadOrders()
   } catch (e) {
-    error.value = e?.message || 'Unable to start payment.'
+    error.value = e?.message || t('orders.paymentError')
   } finally {
     busy.value = false
   }
 }
 async function cancelPendingOrder(order = activeOrder.value) {
   const no = tradeNo(order)
-  if (!no || !window.confirm('Cancel this unpaid order?')) return
+  if (!no || !window.confirm(t('orders.cancelConfirm'))) return
   busy.value = true
   error.value = ''
   try {
     await cancelOrder(no)
-    notice.value = 'Order cancelled.'
+    notice.value = t('orders.cancelledNotice')
     closeDetail()
     await loadOrders()
   } catch (e) {
-    error.value = e?.message || 'Unable to cancel order.'
+    error.value = e?.message || t('orders.cancelError')
   } finally {
     busy.value = false
   }
@@ -198,7 +198,7 @@ onMounted(loadOrders)
       <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
         <div><h2 class="font-semibold tracking-tight">{{ t('orders.history') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ t('orders.countSummary', { count: orders.length, pending: pendingCount }) }}</p></div>
         <div class="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-          <button v-for="tab in [{ value: 'all', label: 'All' }, { value: 'pending', label: 'Pending' }, { value: 'paid', label: 'Paid' }, { value: 'cancelled', label: 'Cancelled' }]" :key="tab.value" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="filter === tab.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
+          <button v-for="tab in [{ value: 'all', label: t('orders.all') }, { value: 'pending', label: t('orders.pending') }, { value: 'paid', label: t('orders.paid') }, { value: 'cancelled', label: t('orders.cancelled') }]" :key="tab.value" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="filter === tab.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
         </div>
       </div>
 
