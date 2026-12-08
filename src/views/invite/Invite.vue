@@ -40,13 +40,13 @@ function extractList(value) {
 }
 function label(key) {
   const labels = {
-    invite_code: 'Invite code', code: 'Invite code', invite_url: 'Invite link', url: 'Invite link',
-    commission_rate: 'Commission rate', rate: 'Commission rate', total_commission: 'Total commission',
-    pending_commission: 'Pending commission', available_commission: 'Available commission',
-    commission: 'Commission', balance: 'Commission balance', invited_count: 'Invited users',
-    user_count: 'Invited users', click_count: 'Clicks', register_count: 'Registrations',
-    order_count: 'Orders', withdraw_amount: 'Withdrawal amount', transfer_amount: 'Transfer amount',
-    created_at: 'Created at', amount: 'Amount', status: 'Status', email: 'User',
+    invite_code: t('invite.code'), code: t('invite.code'), invite_url: t('invite.link'), url: t('invite.link'),
+    commission_rate: t('invite.commissionRate'), rate: t('invite.commissionRate'), total_commission: t('invite.totalCommission'),
+    pending_commission: t('invite.pendingCommission'), available_commission: t('invite.availableCommission'),
+    commission: t('invite.commission'), balance: t('invite.commissionBalance'), invited_count: t('invite.invitedUsers'),
+    user_count: t('invite.invitedUsers'), click_count: t('invite.clicks'), register_count: t('invite.registrations'),
+    order_count: t('invite.orders'), withdraw_amount: t('invite.withdrawAmount'), transfer_amount: t('invite.transferAmount'),
+    created_at: t('invite.createdAt'), amount: t('invite.amount'), status: t('invite.status'), email: t('invite.user'),
   }
   return labels[String(key).toLowerCase()] || String(key).replace(/[_-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
@@ -57,7 +57,7 @@ function display(key, value) {
     if (!Number.isNaN(d.getTime())) return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(d)
   }
   if (typeof value === 'object') return JSON.stringify(value)
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  if (typeof value === 'boolean') return value ? t('common.yes') : t('common.no')
   return String(value)
 }
 const data = computed(() => unwrap(inviteData.value) || {})
@@ -85,7 +85,7 @@ async function loadAll() {
     commissionConfig.value = configResult
     await loadDetails(1)
   } catch (e) {
-    error.value = e?.message || 'Unable to load referral information.'
+    error.value = e?.message || t('invite.loadError')
   } finally {
     loading.value = false
   }
@@ -102,7 +102,7 @@ async function loadDetails(nextPage = page.value) {
 async function changePage(nextPage) {
   busy.value = true
   error.value = ''
-  try { await loadDetails(nextPage) } catch (e) { error.value = e?.message || 'Unable to load referral details.' }
+  try { await loadDetails(nextPage) } catch (e) { error.value = e?.message || t('invite.detailsError') }
   finally { busy.value = false }
 }
 async function createCode() {
@@ -112,43 +112,43 @@ async function createCode() {
   try {
     const result = await generateInviteCode()
     inviteData.value = result
-    notice.value = 'Invite code request completed.'
+    notice.value = t('invite.codeCreated')
     await loadAll()
-  } catch (e) { error.value = e?.message || 'Unable to generate invite code.' }
+  } catch (e) { error.value = e?.message || t('invite.codeError') }
   finally { busy.value = false }
 }
 async function copyValue(value) {
   if (!value) return
   try {
     await navigator.clipboard.writeText(String(value))
-    notice.value = 'Copied to clipboard.'
-  } catch { error.value = 'Clipboard access is unavailable in this browser.' }
+    notice.value = t('invite.copied')
+  } catch { error.value = t('invite.clipboardError') }
 }
 async function submitTransfer() {
   const value = Number(transferAmount.value)
-  if (!Number.isFinite(value) || value <= 0) { error.value = 'Enter a valid transfer amount.'; return }
+  if (!Number.isFinite(value) || value <= 0) { error.value = t('invite.transferInvalid'); return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await transferCommission(value)
-    notice.value = 'Commission transfer request completed.'
+    notice.value = t('invite.transferDone')
     transferAmount.value = ''
     await loadAll()
-  } catch (e) { error.value = e?.message || 'Unable to transfer commission.' }
+  } catch (e) { error.value = e?.message || t('invite.transferError') }
   finally { busy.value = false }
 }
 async function submitWithdrawal() {
   const value = Number(withdrawAmount.value)
   if (!Number.isFinite(value) || value <= 0 || !withdrawAccount.value.trim() || !withdrawMethod.value.trim()) {
-    error.value = 'Enter a valid amount, withdrawal account and method.'
+    error.value = t('invite.withdrawInvalid')
     return
   }
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await withdrawCommission(value, withdrawAccount.value.trim(), withdrawMethod.value.trim())
-    notice.value = 'Withdrawal request submitted.'
+    notice.value = t('invite.withdrawDone')
     withdrawAmount.value = ''; withdrawAccount.value = ''; withdrawMethod.value = ''
     await loadAll()
-  } catch (e) { error.value = e?.message || 'Unable to submit withdrawal.' }
+  } catch (e) { error.value = e?.message || t('invite.withdrawError') }
   finally { busy.value = false }
 }
 onMounted(loadAll)
