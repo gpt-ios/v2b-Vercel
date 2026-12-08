@@ -16,7 +16,6 @@ const page = ref(1)
 const pageSize = 10
 const hasMore = ref(false)
 const transferAmount = ref('')
-const withdrawAmount = ref('')
 const withdrawAccount = ref('')
 const withdrawMethod = ref('')
 
@@ -62,9 +61,22 @@ function display(key, value) {
 }
 const data = computed(() => unwrap(inviteData.value) || {})
 const config = computed(() => unwrap(commissionConfig.value) || {})
-const inviteCode = computed(() => pick(data.value, ['invite_code', 'code', 'inviteCode'], pick(config.value, ['invite_code', 'code'])))
+const inviteCode = computed(() => pick(data.value, ['invite_code', 'code', 'inviteCode'], pick(config.value, ['invite_code', 'code'], data.value?.codes?.[0]?.code)))
 const inviteUrl = computed(() => pick(data.value, ['invite_url', 'url', 'invite_link', 'link'], pick(config.value, ['invite_url', 'invite_link'])))
 const summaryItems = computed(() => {
+  const stats = data.value?.stat
+  if (Array.isArray(stats)) {
+    const rows = [
+      ['invited_count', stats[0]],
+      ['total_commission', stats[1]],
+      ['pending_commission', stats[2]],
+      ['commission_rate', stats[3]],
+      ['available_commission', stats[4]],
+    ]
+    return rows.filter(([, value]) => value !== undefined).map(([key, value]) => ({
+      key, label: label(key), value: key === 'commission_rate' ? `${value}%` : (key.includes('commission') ? (Number(value) / 100).toFixed(2) : display(key, value)),
+    }))
+  }
   const preferred = ['click_count', 'invited_count', 'register_count', 'order_count', 'pending_commission', 'available_commission', 'total_commission']
   const all = { ...config.value, ...data.value }
   const keys = preferred.filter(key => all[key] !== undefined)
@@ -137,8 +149,7 @@ async function submitTransfer() {
   finally { busy.value = false }
 }
 async function submitWithdrawal() {
-  const value = Number(withdrawAmount.value)
-  if (!Number.isFinite(value) || value <= 0 || !withdrawAccount.value.trim() || !withdrawMethod.value.trim()) {
+  if (!withdrawAccount.value.trim() || !withdrawMethod.value.trim()) {
     error.value = t('invite.withdrawInvalid')
     return
   }
@@ -146,7 +157,7 @@ async function submitWithdrawal() {
   try {
     await withdrawCommission(value, withdrawAccount.value.trim(), withdrawMethod.value.trim())
     notice.value = t('invite.withdrawDone')
-    withdrawAmount.value = ''; withdrawAccount.value = ''; withdrawMethod.value = ''
+    withdrawAccount.value = ''; withdrawMethod.value = ''
     await loadAll()
   } catch (e) { error.value = e?.message || t('invite.withdrawError') }
   finally { busy.value = false }
@@ -216,7 +227,6 @@ onMounted(loadAll)
       <div class="flex items-center gap-2"><Wallet :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.withdraw') }}</h2></div>
       <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.withdrawHint') }}</p>
       <form class="mt-4 grid gap-3 sm:grid-cols-2" @submit.prevent="submitWithdrawal">
-        <input v-model="withdrawAmount" type="number" min="0.01" step="0.01" required :placeholder="t('invite.withdrawAmount')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
         <input v-model="withdrawMethod" type="text" required :placeholder="t('invite.withdrawMethod')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
         <input v-model="withdrawAccount" type="text" required :placeholder="t('invite.withdrawAccount')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring sm:col-span-2" />
         <div class="sm:col-span-2"><button class="h-10 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.submitWithdrawal') }}</button></div>
