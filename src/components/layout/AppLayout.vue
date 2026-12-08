@@ -28,7 +28,7 @@ const nav = [
   { label: 'Settings', to: '/profile', icon: Settings2 },
 ]
 const title = computed(() => nav.find((item) => item.to === route.path)?.label || 'Dashboard')
-function toggleTheme() { store.dispatch('toggleTheme'); document.documentElement.classList.toggle('dark', !dark.value) }
+function toggleTheme() { store.dispatch('toggleTheme') }
 function signOut() { store.dispatch('logout'); router.push('/login') }
 </script>
 
