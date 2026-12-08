@@ -73,8 +73,8 @@ const summaryItems = computed(() => {
 const extraItems = computed(() => Object.entries(data.value).filter(([key, value]) => !['invite_code', 'code', 'invite_url', 'url', 'invite_link', 'link'].includes(key) && !summaryItems.value.some(item => item.key === key) && (typeof value !== 'object' || value === null)).slice(0, 12))
 const pageInfo = computed(() => unwrap(details.value) || {})
 const rows = computed(() => extractList(details.value))
-const can{{ t('common.previous') }} = computed(() => page.value > 1)
-const can{{ t('common.next') }} = computed(() => hasMore.value)
+const canPrevious = computed(() => page.value > 1)
+const canNext = computed(() => hasMore.value)
 
 async function loadAll() {
   loading.value = true
