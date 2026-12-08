@@ -125,9 +125,9 @@ onMounted(loadRecords)
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground">Network</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.traffic') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Review traffic records returned by your XiaoV2Board account.</p>
+        <p class="text-sm text-muted-foreground">{{ t('traffic.network') }}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.traffic') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('traffic.subtitle') }}</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadRecords">
         <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
@@ -140,15 +140,15 @@ onMounted(loadRecords)
 
     <div class="grid gap-3 sm:grid-cols-3">
       <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Activity :size="16" />Records</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Activity :size="16" />{{ t('traffic.records') }}</div>
         <p class="mt-3 text-2xl font-semibold tabular-nums">{{ records.length }}</p>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><ArrowUpFromLine :size="16" />Upload in records</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><ArrowUpFromLine :size="16" />{{ t('traffic.uploadRecords') }}</div>
         <p class="mt-3 text-2xl font-semibold tabular-nums">{{ totalUpload }}</p>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><ArrowDownToLine :size="16" />Download in records</div>
+        <div class="flex items-center gap-2 text-sm text-muted-foreground"><ArrowDownToLine :size="16" />{{ t('traffic.downloadRecords') }}</div>
         <p class="mt-3 text-2xl font-semibold tabular-nums">{{ totalDownload }}</p>
       </div>
     </div>
@@ -156,20 +156,20 @@ onMounted(loadRecords)
     <section class="overflow-hidden rounded-xl border bg-card">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
         <div>
-          <h2 class="font-semibold tracking-tight">Traffic records</h2>
-          <p class="mt-1 text-xs text-muted-foreground">{{ filteredRecords.length }} of {{ records.length }} records</p>
+          <h2 class="font-semibold tracking-tight">{{ t('traffic.recordsTitle') }}</h2>
+          <p class="mt-1 text-xs text-muted-foreground">{{ t('traffic.countSummary', { shown: filteredRecords.length, total: records.length }) }}</p>
         </div>
         <div class="relative w-full sm:w-64">
           <Search :size="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input v-model="search" type="search" placeholder="{{ t('traffic.search') }}" class="h-9 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring" />
+          <input v-model="search" type="search" :placeholder="t('traffic.search')" class="h-9 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring" />
         </div>
       </div>
 
       <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('common.loading') }}</div>
       <div v-else-if="!filteredRecords.length" class="py-16 text-center">
         <CalendarClock :size="27" class="mx-auto text-muted-foreground" />
-        <p class="mt-3 text-sm font-medium">{{ records.length ? 'No matching records' : 'No traffic records returned' }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">{{ records.length ? 'Try another search term.' : 'There are no records to display, or the response did not contain a record list.' }}</p>
+        <p class="mt-3 text-sm font-medium">{{ records.length ? t('traffic.noMatch') : t('traffic.noRecords') }}</p>
+        <p class="mt-1 text-xs text-muted-foreground">{{ records.length ? t('traffic.trySearch') : t('traffic.emptyHint') }}</p>
       </div>
       <div v-else class="overflow-x-auto">
         <table class="w-full min-w-[680px] text-left text-sm">
@@ -184,6 +184,6 @@ onMounted(loadRecords)
         </table>
       </div>
     </section>
-    <p class="text-xs text-muted-foreground">Fields and values are rendered from the API response. Upload/download totals are shown only when matching numeric fields are present in the returned records.</p>
+    <p class="text-xs text-muted-foreground">{{ t('traffic.apiNote') }}</p>
   </div>
 </template>
