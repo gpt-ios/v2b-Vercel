@@ -182,9 +182,9 @@ onMounted(loadOrders)
   <div class="space-y-7">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground">Billing</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.orders') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">View order history, payment status and order details.</p>
+        <p class="text-sm text-muted-foreground">{{ t('orders.billing') }}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.orders') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('orders.subtitle') }}</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadOrders">
         <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
@@ -196,7 +196,7 @@ onMounted(loadOrders)
 
     <section class="rounded-xl border bg-card">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-        <div><h2 class="font-semibold tracking-tight">Order history</h2><p class="mt-1 text-xs text-muted-foreground">{{ orders.length }} orders · {{ pendingCount }} awaiting payment</p></div>
+        <div><h2 class="font-semibold tracking-tight">{{ t('orders.history') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ t('orders.countSummary', { count: orders.length, pending: pendingCount }) }}</p></div>
         <div class="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
           <button v-for="tab in [{ value: 'all', label: 'All' }, { value: 'pending', label: 'Pending' }, { value: 'paid', label: 'Paid' }, { value: 'cancelled', label: 'Cancelled' }]" :key="tab.value" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="filter === tab.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
         </div>
@@ -206,7 +206,7 @@ onMounted(loadOrders)
       <div v-else-if="!filteredOrders.length" class="py-16 text-center">
         <Clock3 :size="27" class="mx-auto text-muted-foreground" />
         <p class="mt-3 text-sm font-medium">{{ t('orders.empty') }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">{{ filter === 'all' ? 'Your order history will appear here.' : 'There are no orders in this status.' }}</p>
+        <p class="mt-1 text-xs text-muted-foreground">{{ filter === 'all' ? t('orders.emptyAll') : t('orders.emptyFiltered') }}</p>
       </div>
       <div v-else class="divide-y">
         <article v-for="(order, index) in filteredOrders" :key="tradeNo(order) || index" class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -215,12 +215,12 @@ onMounted(loadOrders)
               <span class="font-mono text-sm font-medium">{{ tradeNo(order) || 'Order' }}</span>
               <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" :class="statusClass(order)">{{ statusLabel(order) }}</span>
             </div>
-            <p class="truncate text-sm">{{ field(order, ['plan_name', 'name', '商品名称', 'subject'], 'Subscription order') }}</p>
+            <p class="truncate text-sm">{{ field(order, ['plan_name', 'name', '商品名称', 'subject'], t('orders.defaultOrder')) }}</p>
             <p class="text-xs text-muted-foreground">{{ formatDate(field(order, ['created_at', 'createdAt', 'create_time', 'created'], '')) }}</p>
           </div>
           <div class="flex items-center justify-between gap-4 sm:justify-end">
             <span class="text-base font-semibold tabular-nums">{{ field(order, ['total_amount', 'amount', 'total', 'price'], '—') }}</span>
-            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary" @click="openDetail(order)"><Eye :size="14" />Details</button>
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary" @click="openDetail(order)"><Eye :size="14" />{{ t('orders.detailsAction') }}</button>
           </div>
         </article>
       </div>
@@ -233,7 +233,7 @@ onMounted(loadOrders)
           <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" aria-label="Close" @click="closeDetail"><X :size="17" /></button>
         </div>
 
-        <div v-if="detailLoading" class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />Loading details…</div>
+        <div v-if="detailLoading" class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('orders.loadingDetails') }}</div>
         <div v-else class="mt-5 space-y-4">
           <div class="grid grid-cols-2 gap-3 rounded-lg border bg-secondary/30 p-4">
             <div><p class="text-xs text-muted-foreground">Status</p><p class="mt-1 text-sm font-medium">{{ statusLabel(detail && field(detail, ['status', 'status_text', 'state'], '') !== '' ? detail : activeOrder) }}</p></div>
@@ -250,26 +250,26 @@ onMounted(loadOrders)
             <div>
               <label class="mb-2 block text-sm font-medium">{{ t('orders.paymentMethod') }}</label>
               <select v-model="selectedMethod" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
-                <option v-for="(method, index) in paymentMethods" :key="field(method, ['id', 'method'], index)" :value="String(field(method, ['id', 'method', 'value'], ''))">{{ field(method, ['name', 'title', 'payment_name'], '{{ t('orders.paymentMethod') }}') }}</option>
+                <option v-for="(method, index) in paymentMethods" :key="field(method, ['id', 'method'], index)" :value="String(field(method, ['id', 'method', 'value'], ''))">{{ field(method, ['name', 'title', 'payment_name'], t('orders.paymentMethod')) }}</option>
               </select>
-              <p v-if="!paymentMethods.length" class="mt-1 text-xs text-muted-foreground">No payment methods available.</p>
+              <p v-if="!paymentMethods.length" class="mt-1 text-xs text-muted-foreground">{{ t('orders.noMethods') }}</p>
             </div>
-            <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="busy || !selectedMethod" @click="startPayment"><CreditCard :size="15" />{{ busy ? 'Please wait…' : 'Pay now' }}</button>
+            <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="busy || !selectedMethod" @click="startPayment"><CreditCard :size="15" />{{ busy ? t('common.pleaseWait') : t('orders.payNow') }}</button>
             <button class="h-9 w-full rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="cancelPendingOrder()">{{ t('orders.cancelOrder') }}</button>
           </div>
 
           <div v-if="paymentResult" class="rounded-lg border p-4">
-            <p class="mb-3 flex items-center gap-2 text-sm font-medium"><CheckCircle2 :size="15" />Payment result</p>
+            <p class="mb-3 flex items-center gap-2 text-sm font-medium"><CheckCircle2 :size="15" />{{ t('orders.paymentResult') }}</p>
             <div class="space-y-3">
               <div v-for="item in paymentFields" :key="item.key" class="space-y-1">
                 <p class="text-xs text-muted-foreground">{{ item.key }}</p>
-                <a v-if="isHttpUrl(item.value)" :href="item.value" target="_blank" rel="noopener noreferrer" class="break-all text-sm font-medium text-primary underline underline-offset-4">Open payment link</a>
+                <a v-if="isHttpUrl(item.value)" :href="item.value" target="_blank" rel="noopener noreferrer" class="break-all text-sm font-medium text-primary underline underline-offset-4">{{ t('orders.openPayment') }}</a>
                 <p v-else class="break-all text-sm">{{ item.value }}</p>
               </div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button class="h-9 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="refreshStatus()">{{ busy ? 'Checking…' : 'Check status' }}</button>
+            <button class="h-9 rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="refreshStatus()">{{ busy ? t('common.checking') : t('orders.checkStatus') }}</button>
             <button class="h-9 rounded-md border text-sm hover:bg-secondary" @click="closeDetail">Close</button>
           </div>
         </div>
