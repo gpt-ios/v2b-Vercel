@@ -255,7 +255,7 @@ onMounted(loadOrders)
               <p v-if="!paymentMethods.length" class="mt-1 text-xs text-muted-foreground">No payment methods available.</p>
             </div>
             <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="busy || !selectedMethod" @click="startPayment"><CreditCard :size="15" />{{ busy ? 'Please wait…' : 'Pay now' }}</button>
-            <button class="h-9 w-full rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="cancel{{ t('orders.pending') }}Order()">{{ t('orders.cancelOrder') }}</button>
+            <button class="h-9 w-full rounded-md border text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="cancelPendingOrder()">{{ t('orders.cancelOrder') }}</button>
           </div>
 
           <div v-if="paymentResult" class="rounded-lg border p-4">
