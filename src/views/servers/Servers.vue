@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { AlertCircle, Cpu, LoaderCircle, RefreshCw, Server, Wifi } from 'lucide-vue-next'
 import { fetchServerNodes } from '@/api/servers'
 
@@ -70,7 +72,7 @@ onMounted(loadNodes)
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-sm text-muted-foreground">Network</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">Servers</h1>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight"{{ t('nav.servers') }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">Browse the server nodes returned by your XiaoV2Board account.</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadNodes">
