@@ -50,10 +50,12 @@ function priceOptions(plan) {
   }
   return Object.entries(plan)
     .filter(([key, value]) => /_price$/.test(key) && value !== null && value !== undefined && value !== '')
-    .map(([key, price]) => {
-      const value = key.replace(/_price$/, '')
-      return { value, label: value.replace(/_/g, ' '), price }
-    })
+    .map(([key, price]) => ({
+      // The API example uses the complete field name as the period value (e.g. month_price).
+      value: key,
+      label: key.replace(/_price$/, '').replace(/_/g, ' '),
+      price,
+    }))
 }
 function formatPrice(value) {
   if (value === null || value === undefined || value === '') return '—'
