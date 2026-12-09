@@ -209,7 +209,7 @@ async function submit() {
           <div class="h-10 w-full animate-pulse rounded-md bg-muted"></div>
         </div>
         <p class="mt-5 text-center text-sm text-muted-foreground">
-          <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.login }}</RouterLink><span class="mx-2">|</span><span>{{ copy.forgotPassword }}</span>
+          <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.login }}</RouterLink><span class="mx-2">|</span><RouterLink to="/forgot-password" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.forgotPassword }}</RouterLink>
         </p>
       </div>
     </div>
