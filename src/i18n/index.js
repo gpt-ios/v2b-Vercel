@@ -6,9 +6,12 @@ import { appConfig } from '@/config'
 const messages = { 'zh-CN': zhCN, 'en-US': enUS }
 
 const savedLocale = localStorage.getItem('locale')
+const initialLocale = messages[savedLocale] ? savedLocale : appConfig.defaultLanguage
+if (!messages[savedLocale]) localStorage.setItem('locale', initialLocale)
+
 const i18n = createI18n({
   legacy: false,
-  locale: messages[savedLocale] ? savedLocale : appConfig.defaultLanguage,
+  locale: initialLocale,
   fallbackLocale: 'en-US',
   messages,
 })
