@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 import { AlertCircle, ArrowLeft, Check, ChevronRight, ImagePlus, LoaderCircle, MessageSquare, Plus, Send, X } from 'lucide-vue-next'
 import { fetchTicketList, createTicket, getTicketDetail, replyTicket, closeTicket } from '@/api/ticket'
 
@@ -53,8 +54,8 @@ function titleOf(ticket) {
 function statusOf(ticket) {
   const value = pick(ticket, ['status', 'ticket_status'], t('tickets.unknown'))
   // XiaoV2Board 工单状态：0 = 处理中，1 = 已关闭
-  if (String(value) === '0') return '处理中'
-  if (String(value) === '1') return '已关闭'
+  if (String(value) === '0' || /^(open|pending|processing)$/i.test(String(value))) return tr('处理中', 'In progress')
+  if (String(value) === '1' || /^(closed|close|resolved)$/i.test(String(value))) return tr('已关闭', 'Closed')
   return String(value)
 }
 function priorityOf(ticket) {
