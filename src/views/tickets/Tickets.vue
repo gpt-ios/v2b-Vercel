@@ -91,8 +91,22 @@ function isStaffMessage(item) {
   if (item?.is_admin === true || item?.is_staff === true || item?.admin_id) return true
   return false
 }
+function messageValueToText(value, depth = 0) {
+  if (value === null || value === undefined || depth > 5) return ''
+  if (typeof value === 'string' || typeof value === 'number') return String(value)
+  if (Array.isArray(value)) return value.map(item => messageValueToText(item, depth + 1)).filter(Boolean).join('\n')
+  if (typeof value === 'object') {
+    for (const key of ['message', 'content', 'text', 'body', 'description', 'url', 'link']) {
+      if (value[key] !== undefined && value[key] !== null) {
+        const result = messageValueToText(value[key], depth + 1)
+        if (result) return result
+      }
+    }
+  }
+  return ''
+}
 function messageParts(value) {
-  const raw = String(value ?? '')
+  const raw = messageValueToText(value)
   const urls = raw.match(/https?:\/\/[^\s]+/g) || []
   const images = urls.filter(url => /\.(png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(url) || /(^|\.)i\.ibb\.co\//i.test(url))
   let text = raw
@@ -101,7 +115,8 @@ function messageParts(value) {
   return { text: text.trim(), images }
 }
 function messageText(item) {
-  return pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.value.subject ? ticketData.value : selected.value))
+  const value = pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.value.subject ? ticketData.value : selected.value))
+  return messageValueToText(value)
 }
 
 async function loadTickets() {
