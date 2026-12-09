@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { AlertCircle, CheckCircle2, Clock3, CreditCard, Eye, LoaderCircle, RefreshCw, X } from 'lucide-vue-next'
+import { AlertCircle, Clock3, CreditCard, Eye, LoaderCircle, X } from 'lucide-vue-next'
 import PaymentResult from '@/components/common/PaymentResult.vue'
 import {
   cancelOrder, checkOrderStatus, checkoutOrder, fetchOrderList,
@@ -205,17 +205,6 @@ onMounted(loadOrders)
 
 <template>
   <div class="space-y-7">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="text-sm text-muted-foreground">{{ t('orders.billing') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.orders') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">{{ t('orders.subtitle') }}</p>
-      </div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadOrders">
-        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
-      </button>
-    </div>
-
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
