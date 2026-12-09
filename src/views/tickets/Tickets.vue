@@ -272,7 +272,7 @@ onMounted(loadTickets)
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
     <Teleport to="body">
-    <div v-if="showCreate && !selected" class="fixed inset-0 z-[150] m-0 h-[100dvh] w-screen flex items-center justify-center bg-black/50 p-4" @click.self="showCreate = false"> style="top: 0; right: 0; bottom: 0; left: 0"
+    <div v-if="showCreate && !selected" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" @click.self="showCreate = false">
       <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border bg-card p-5 shadow-xl sm:p-6">
         <div class="mb-5 flex items-center justify-between"><h2 class="text-lg font-semibold tracking-tight">{{ t('tickets.createTitle') }}</h2><button type="button" class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary" @click="showCreate = false"><X :size="18" /></button></div>
         <form class="space-y-4" @submit.prevent="submitTicket">
