@@ -81,7 +81,7 @@ function toggleLocale() {
 async function sendCode() {
   error.value = ''
   notice.value = ''
-  if (!email.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+  if (!emailAddress.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress.value)) {
     error.value = isChinese.value ? '请先输入有效的邮箱地址。' : 'Enter a valid email address first.'
     return
   }
