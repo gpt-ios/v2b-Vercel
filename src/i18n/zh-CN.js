@@ -199,6 +199,18 @@ export default {
       loginFailed: '登录失败', missingCredential: '登录响应中未包含身份验证凭据。',
       switchLanguage: '切换语言', switchTheme: '切换主题',
     },
+    forgot: {
+      title: '重置密码', subtitle: '通过邮箱验证码重设您的账户密码。',
+      email: '邮箱', emailPlaceholder: '请输入邮箱', emailUsername: '邮箱用户名',
+      code: '邮箱验证码', codePlaceholder: '请输入邮箱验证码', sendCode: '获取验证码',
+      password: '新密码', passwordPlaceholder: '请输入新密码',
+      confirmPassword: '确认新密码', confirmPasswordPlaceholder: '请再次输入新密码',
+      passwordMismatch: '两次输入的密码不一致。', passwordLength: '密码至少需要 8 个字符。',
+      submit: '重置密码', submitting: '正在重置…', sending: '发送中…',
+      sent: '验证码已发送，请检查邮箱。', wait: '秒后重新发送',
+      success: '密码重置成功，请使用新密码登录。', failed: '密码重置失败。', sendFailed: '验证码发送失败。',
+      backLogin: '返回登录', switchLanguage: '切换语言', switchTheme: '切换主题',
+    },
     app: { name: 'XiaoV2Board' },
     nav: {
       overview: '概览', workspace: '工作空间', account: '账户管理',
