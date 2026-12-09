@@ -87,20 +87,25 @@ async function load() {
       getPaymentMethods(),
     ])
     detail.value = unwrap(orderResponse)
+    // V2Board order/detail already embeds the selected plan as data.plan.
+    // Use it first so traffic is available even when the route has no planId query.
+    const embeddedPlan = detail.value?.plan
+    plan.value = embeddedPlan && typeof embeddedPlan === 'object' ? embeddedPlan : null
     const methodData = unwrap(methodsResponse)
     methods.value = Array.isArray(methodData) ? methodData : methodData?.payment_methods || methodData?.methods || methodData?.list || []
     selectedMethod.value = methods.value.length ? String(field(methods.value[0], ['id', 'method', 'value'])) : ''
-    if (route.query.planId) {
+    const requestedPlanId = route.query.planId || field(detail.value, ['plan_id'], '')
+    if (!plan.value && requestedPlanId) {
       try {
-        const planData = unwrap(await fetchPlanById(route.query.planId))
+        const planData = unwrap(await fetchPlanById(requestedPlanId))
         const planSource = planData?.plan || planData?.item || planData?.plans || planData?.list || planData?.items || planData
         if (Array.isArray(planSource)) {
           plan.value = planSource.find(item =>
-            String(field(item, ['id', 'plan_id'], '')) === String(route.query.planId)
+            String(field(item, ['id', 'plan_id'], '')) === String(requestedPlanId)
           ) || null
         } else if (planSource && typeof planSource === 'object') {
           const returnedId = field(planSource, ['id', 'plan_id'], '')
-          plan.value = returnedId === '' || String(returnedId) === String(route.query.planId)
+          plan.value = returnedId === '' || String(returnedId) === String(requestedPlanId)
             ? planSource
             : null
         } else {
