@@ -61,7 +61,7 @@ async function loadEmailSuffixes() {
       emailSuffixes.value = suffixes
         .map((item) => String(item).trim().replace(/^@/, '').toLowerCase())
         .filter(Boolean)
-      selectedEmailSuffix.value = emailSuffixes.value[0] || ''
+      selectedEmailSuffix.value = emailSuffixes.value.includes('gmail.com') ? 'gmail.com' : (emailSuffixes.value[0] || '')
     }
   } catch (e) {
     // Keep the standard email input available if public configuration cannot be loaded.
