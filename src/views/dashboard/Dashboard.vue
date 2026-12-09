@@ -415,7 +415,7 @@ onMounted(load)
       <div class="grid gap-3 sm:grid-cols-3">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('学习如何使用机场名字', 'Learn how to use the service') }}</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr(`学习如何使用${appConfig.siteName}`, `Learn how to use ${appConfig.siteName}`) }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goRenew">
@@ -458,7 +458,7 @@ onMounted(load)
       <div class="grid gap-3 sm:grid-cols-3">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('学习如何使用机场名字', 'Learn how to use the service') }}</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr(`学习如何使用${appConfig.siteName}`, `Learn how to use ${appConfig.siteName}`) }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
@@ -482,7 +482,7 @@ onMounted(load)
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('学习如何使用机场名字', 'Learn how to use the service') }}</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr(`学习如何使用${appConfig.siteName}`, `Learn how to use ${appConfig.siteName}`) }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
