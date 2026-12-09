@@ -6,7 +6,7 @@ import { ArrowLeft, Check, LoaderCircle, Tag } from 'lucide-vue-next'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import PaymentResult from '@/components/common/PaymentResult.vue'
-import { cancelOrder, checkoutOrder, fetchPlans, getPaymentMethods, submitOrder, verifyCoupon } from '@/api/shop'
+import { cancelOrder, checkoutOrder, fetchPlanById, getPaymentMethods, submitOrder, verifyCoupon } from '@/api/shop'
 
 const route = useRoute()
 const router = useRouter()
@@ -67,10 +67,19 @@ const orderAmount = computed(() => field(unwrap(createdOrder.value), ['total_amo
 
 async function loadPlan() {
   loading.value = true
+  error.value = ''
   try {
-    const response = unwrap(await fetchPlans())
-    const items = Array.isArray(response) ? response : response?.plans || response?.list || response?.items || []
-    plan.value = items.find(item => String(field(item, ['id', 'plan_id'])) === String(route.params.id)) || null
+    const response = unwrap(await fetchPlanById(route.params.id))
+    let detail = response
+    if (Array.isArray(detail)) {
+      detail = detail.find(item => String(field(item, ['id', 'plan_id'])) === String(route.params.id))
+    } else if (detail && typeof detail === 'object') {
+      detail = detail.plan || detail.item || detail.data || detail
+    }
+    if (Array.isArray(detail)) {
+      detail = detail.find(item => String(field(item, ['id', 'plan_id'])) === String(route.params.id))
+    }
+    plan.value = detail && typeof detail === 'object' && String(field(detail, ['id', 'plan_id'])) === String(route.params.id) ? detail : null
     if (plan.value) selectedPeriod.value = priceOptions(plan.value)[0]?.value || ''
   } catch (e) {
     error.value = e?.message || t('shop.loadError')
