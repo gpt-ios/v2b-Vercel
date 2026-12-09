@@ -19,7 +19,7 @@ export default {
       submit: '提交工单', back: '返回工单列表', createdAt: '创建时间', updatedAt: '更新时间',
       noMessages: '暂无对话内容。', replyTitle: '回复工单', replyPlaceholder: '输入回复内容…',
       sendReply: '发送回复', closeTicket: '关闭工单', closedHint: '此工单已关闭。',
-      yourTickets: '我的工单', requests: '个工单', emptyTitle: '暂无工单', emptyHint: '如需帮助，请创建工单。',
+      yourTickets: '我的工单', history: '工单历史', requests: '个工单', emptyTitle: '暂无工单', emptyHint: '如需帮助，请创建工单。',
     },
     profile: {
       title: '个人设置', subtitle: '管理账户资料、密码和安全偏好。',
