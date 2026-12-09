@@ -69,7 +69,7 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
             <button type="button" class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-expanded="accountMenuOpen" :title="t('layout.account')" @click="accountMenuOpen = !accountMenuOpen">
               <UserRound :size="17" :stroke-width="1.7" />
             </button>
-            <div v-if="accountMenuOpen" class="absolute right-0 top-[calc(100%+8px)] z-[110] w-48 origin-top-right rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl shadow-black/15">
+            <div v-if="accountMenuOpen" class="absolute right-0 top-[calc(100%+8px)] z-[110] w-48 origin-top-right rounded-lg border border-border bg-card p-1.5 text-foreground shadow-xl shadow-black/20" style="background-color: hsl(var(--card)); opacity: 1;">
               <RouterLink to="/profile" class="flex min-h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 text-sm leading-none transition-colors hover:bg-accent hover:text-accent-foreground" @click="accountMenuOpen = false">
                 <UserRound :size="16" :stroke-width="1.7" class="shrink-0 text-muted-foreground" />
                 <span>{{ t('nav.profile') }}</span>
