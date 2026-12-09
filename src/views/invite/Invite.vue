@@ -274,6 +274,27 @@ onMounted(loadAll)
 
 <template>
   <div class="space-y-6">
+    <div v-if="loading" class="space-y-6" aria-label="正在加载邀请信息">
+      <section class="grid grid-cols-2 gap-3">
+        <div v-for="n in 4" :key="'overview-loading-'+n" class="min-h-[112px] animate-pulse rounded-xl bg-secondary/70" />
+      </section>
+      <section class="space-y-3">
+        <div class="h-12 animate-pulse rounded-full bg-secondary/70" />
+        <div class="grid grid-cols-2 gap-3">
+          <div class="h-12 animate-pulse rounded-full bg-secondary/70" />
+          <div class="h-12 animate-pulse rounded-full bg-secondary/70" />
+        </div>
+      </section>
+      <section class="space-y-3">
+        <div class="h-4 w-24 animate-pulse rounded bg-secondary/70" />
+        <div class="h-28 animate-pulse rounded-xl bg-secondary/70" />
+      </section>
+      <section class="space-y-3">
+        <div class="h-4 w-24 animate-pulse rounded bg-secondary/70" />
+        <div class="h-20 animate-pulse rounded-xl bg-secondary/70" />
+      </section>
+    </div>
+    <template v-else>
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
@@ -402,5 +423,6 @@ onMounted(loadAll)
         </div>
       </div>
     </section>
+    </template>
   </div>
 </template>
