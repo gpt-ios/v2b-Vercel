@@ -86,7 +86,7 @@ function displayPrice(plan) {
   const recurring = recurringPrices(plan)
   if (recurring.length) {
     const monthly = recurring.find((item) => item.value === 'month_price')
-    return { price: (monthly || recurring[0]).price, label: t('shop.monthly') }
+    return { price: (monthly || recurring[0]).price, label: monthly ? t('shop.monthly') : t('shop.periodicPay') }
   }
   const oneTime = options.find((item) => item.value === 'onetime_price' || /one.?time/i.test(String(item.value)))
   return oneTime ? { price: oneTime.price, label: t('shop.oneTime') } : { price: '', label: '' }
