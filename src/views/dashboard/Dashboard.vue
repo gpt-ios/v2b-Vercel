@@ -378,7 +378,7 @@ onMounted(load)
   </div>
   <div v-else class="space-y-7">
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
-    <section class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="{ backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice) || '/images/background.jpg') + ')' }">
+    <section v-if="notices.length > 0" class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="{ backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice) || '/images/background.jpg') + ')' }">
       <div class="relative z-10 flex items-center justify-between gap-3 px-5 pt-4">
         <h2 class="text-sm font-semibold tracking-wide drop-shadow">{{ tr('网站公告', 'Announcements') }}</h2>
         <span v-if="notices.length" class="rounded-full border border-white/25 bg-black/20 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">{{ tr(`第 ${activeNoticeIndex + 1} 条，共 ${notices.length} 条`, `${activeNoticeIndex + 1} of ${notices.length}`) }}</span>
