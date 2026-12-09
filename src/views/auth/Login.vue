@@ -45,7 +45,7 @@ async function submit() {
 
 <template>
   <main class="relative grid min-h-screen place-items-center bg-background px-4 py-10 text-foreground">
-    <div class="absolute right-4 top-4 flex items-center gap-1 sm:right-6 sm:top-6">
+    <div class="absolute right-4 top-4 flex h-9 items-center gap-1 sm:right-6 sm:top-6">
       <button
         class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         type="button"
@@ -69,7 +69,7 @@ async function submit() {
     </div>
 
     <div class="w-full max-w-[380px]">
-      <div class="mb-8 flex flex-col items-start justify-start text-left"><span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span></div>
+      <div class="absolute left-4 top-4 flex h-9 items-center text-left sm:left-6 sm:top-6"><span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span></div>
       <div class="rounded-xl border bg-card p-7 shadow-sm">
         <h1 class="text-xl font-semibold tracking-tight">{{ t('auth.welcome') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('auth.subtitle') }}</p>
         <form class="mt-6 space-y-4" @submit.prevent="submit">
