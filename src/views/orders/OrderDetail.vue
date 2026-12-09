@@ -38,11 +38,12 @@ function formatDate(value) {
   const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value)
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString()
 }
-function trafficLabel(value) {
+function trafficLabel(value, unit = 'bytes') {
   if (value === '' || value === null || value === undefined) return t('orders.unknownValue')
-  const bytes = Number(value)
-  if (!Number.isFinite(bytes)) return String(value)
-  const gb = bytes / (1024 ** 3)
+  const amount = Number(value)
+  if (!Number.isFinite(amount)) return String(value)
+  // Plan.transfer_enable is stored in GB; user-level transfer_enable is stored in bytes.
+  const gb = unit === 'gb' ? amount : amount / (1024 ** 3)
   return `${Number(gb.toFixed(2))} GB`
 }
 const tradeNo = computed(() => String(route.params.tradeNo || ''))
@@ -162,7 +163,7 @@ onMounted(load)
         <div class="space-y-4 text-sm">
           <div class="flex justify-between gap-4"><span class="text-muted-foreground">{{ t('orders.productName') }}</span><span class="text-right font-medium">{{ productName || t('orders.unknownValue') }}</span></div>
           <div class="flex justify-between gap-4"><span class="text-muted-foreground">{{ t('orders.productTypePeriod') }}</span><span class="text-right font-medium">{{ periodLabel }}</span></div>
-          <div class="flex justify-between gap-4"><span class="text-muted-foreground">{{ t('orders.productTraffic') }}</span><span class="text-right font-medium">{{ trafficLabel(trafficValue) }}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-muted-foreground">{{ t('orders.productTraffic') }}</span><span class="text-right font-medium">{{ trafficLabel(trafficValue, plan?.transfer_enable !== undefined ? 'gb' : 'bytes') }}</span></div>
         </div>
       </section>
 
