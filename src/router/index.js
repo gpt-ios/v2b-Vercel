@@ -26,7 +26,14 @@ const routes = [
   },
 ]
 
-const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes })
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior() {
+    // 每次路由切换都从页面顶部开始，避免沿用上一个页面的滚动位置
+    return { left: 0, top: 0 }
+  },
+})
 router.beforeEach((to) => {
   const authData = localStorage.getItem('auth_data')
   if (!to.meta.guest && !authData) return { name: 'Login' }
