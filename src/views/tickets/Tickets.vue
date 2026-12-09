@@ -61,9 +61,11 @@ function priorityOf(ticket) {
   const value = pick(ticket, ['level', 'priority'], null)
   if (value === null) return '—'
   const normalized = String(value).toLowerCase()
-  if (['1', 'low', '低'].includes(normalized)) return t('tickets.low')
-  if (['2', 'medium', '中'].includes(normalized)) return t('tickets.medium')
-  if (['3', 'high', '高'].includes(normalized)) return t('tickets.high')
+  // 工单详情接口返回 0/1/2 时分别对应低/中/高；
+  // 同时兼容创建工单时使用的 1/2/3 编码及文字值。
+  if (['0', 'low', '低'].includes(normalized)) return t('tickets.low')
+  if (['1', 'medium', '中'].includes(normalized)) return t('tickets.medium')
+  if (['2', '3', 'high', '高'].includes(normalized)) return t('tickets.high')
   return String(value)
 }
 function statusClass(ticket) {
