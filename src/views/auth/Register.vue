@@ -14,6 +14,7 @@ const emailLocal = ref('')
 const emailSuffixes = ref([])
 const selectedEmailSuffix = ref('')
 const emailVerifyRequired = ref(true)
+const configLoaded = ref(false)
 const whitelistEnabled = computed(() => emailSuffixes.value.length > 0)
 const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value.trim()}@${selectedEmailSuffix.value}` : email.value.trim())
 const password = ref('')
@@ -70,6 +71,8 @@ async function loadEmailSuffixes() {
     }
   } catch (e) {
     // Keep the standard email input available if public configuration cannot be loaded.
+  } finally {
+    configLoaded.value = true
   }
 }
 
@@ -155,7 +158,7 @@ async function submit() {
       <div class="min-w-0 rounded-xl border bg-card p-5 shadow-sm sm:p-7">
         <h1 class="text-xl font-semibold tracking-tight">{{ copy.title }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ copy.subtitle }}</p>
-        <form class="mt-6 space-y-4" @submit.prevent="submit">
+        <form v-if="configLoaded" class="mt-6 space-y-4" @submit.prevent="submit">
           <div class="space-y-2">
             <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
             <div v-if="whitelistEnabled" class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
@@ -196,6 +199,13 @@ async function submit() {
             {{ busy ? copy.submitting : copy.submit }}
           </button>
         </form>
+        <div v-else class="mt-6 space-y-4" aria-hidden="true">
+          <div v-for="item in 5" :key="item" class="space-y-2">
+            <div class="h-4 w-24 animate-pulse rounded bg-muted"></div>
+            <div class="h-10 w-full animate-pulse rounded-md border bg-muted/60"></div>
+          </div>
+          <div class="h-10 w-full animate-pulse rounded-md bg-muted"></div>
+        </div>
         <p class="mt-5 text-center text-sm text-muted-foreground">
           <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.login }}</RouterLink>
         </p>
