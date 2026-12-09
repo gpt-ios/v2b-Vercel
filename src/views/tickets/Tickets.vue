@@ -137,24 +137,30 @@ onMounted(loadTickets)
 
 <template>
   <div class="space-y-7">
-    <div v-if="!selected" class="flex justify-end">
-      <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90" @click="showCreate = !showCreate"><Plus :size="16" />{{ t('tickets.newTicket') }}</button>
+    <div v-if="!selected" class="flex items-center justify-between gap-3">
+      <h1 class="text-xl font-semibold tracking-tight">{{ t('tickets.history') }}</h1>
+      <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90" @click="showCreate = true"><Plus :size="16" />{{ t('tickets.newTicket') }}</button>
     </div>
 
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
-    <section v-if="showCreate && !selected" class="rounded-xl border bg-card p-5 sm:p-6">
-      <div class="mb-4 flex items-center justify-between"><h2 class="font-semibold tracking-tight">{{ t('tickets.createTitle') }}</h2><button class="rounded-md p-1 text-muted-foreground hover:bg-secondary" @click="showCreate = false"><X :size="17" /></button></div>
-      <form class="space-y-4" @submit.prevent="submitTicket">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.subject') }}</label><input v-model="subject" required maxlength="160" :placeholder="t('tickets.subjectPlaceholder')" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.priority') }}</label><select v-model="level" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="1">{{ t('tickets.low') }}</option><option value="2">{{ t('tickets.medium') }}</option><option value="3">{{ t('tickets.high') }}</option></select></div>
-        </div>
-        <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" :placeholder="t('tickets.messagePlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-        <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />{{ t('tickets.submit') }}</button>
-      </form>
-    </section>
+    <div v-if="showCreate && !selected" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" @click.self="showCreate = false">
+      <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border bg-card p-5 shadow-xl sm:p-6">
+        <div class="mb-5 flex items-center justify-between"><h2 class="text-lg font-semibold tracking-tight">{{ t('tickets.createTitle') }}</h2><button type="button" class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary" @click="showCreate = false"><X :size="18" /></button></div>
+        <form class="space-y-4" @submit.prevent="submitTicket">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.subject') }}</label><input v-model="subject" required maxlength="160" :placeholder="t('tickets.subjectPlaceholder')" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+            <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.priority') }}</label><select v-model="level" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="1">{{ t('tickets.low') }}</option><option value="2">{{ t('tickets.medium') }}</option><option value="3">{{ t('tickets.high') }}</option></select></div>
+          </div>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" :placeholder="t('tickets.messagePlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" class="inline-flex h-10 items-center rounded-md border px-4 text-sm hover:bg-secondary" @click="showCreate = false">{{ t('common.close') }}</button>
+            <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />{{ t('tickets.submit') }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
 
     <section v-if="selected" class="space-y-4">
       <button class="inline-flex h-8 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" @click="backToList"><ArrowLeft :size="15" />{{ t('tickets.back') }}</button>
