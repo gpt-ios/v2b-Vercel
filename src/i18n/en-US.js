@@ -56,6 +56,7 @@ export default {
       filterTraffic: "By traffic",
       periodicPay: "Recurring",
       monthly: "Monthly",
+      resetPackage: "Reset package",
       quarterly: "Quarterly",
       halfYear: "Half-year",
       yearly: "Yearly",
