@@ -17,7 +17,7 @@ export default {
       newTicket: '新建工单', createTitle: '创建工单', subject: '主题', subjectPlaceholder: '您需要什么帮助？',
       priority: '优先级', low: '低', medium: '中', high: '高', message: '内容', messagePlaceholder: '请描述您遇到的问题…',
       submit: '提交工单', back: '返回工单列表', createdAt: '创建时间', updatedAt: '更新时间',
-      noMessages: '暂无对话内容。', replyTitle: '回复工单', replyPlaceholder: '输入回复内容…',
+      noMessages: '暂无对话内容。', me: '我', replyTitle: '回复工单', replyPlaceholder: '输入回复内容…',
       sendReply: '发送回复', closeTicket: '关闭工单', closedHint: '此工单已关闭。',
       yourTickets: '我的工单', history: '工单历史', requests: '个工单', emptyTitle: '暂无工单', emptyHint: '如需帮助，请创建工单。',
       imageDropHint: '拖拽图片到此处或点击上传', imageFormatHint: '支持 JPG、PNG、GIF 格式，单张不超过 5 MB', imageFormatError: '仅支持 JPG、PNG、GIF 格式图片。', imageSizeError: '单张图片不能超过 5 MB。', imageLimitError: '最多上传 5 张图片。', imageApiKeyMissing: '请先在环境变量 VITE_IMGBB_API_KEY 中配置 ImgBB API Key。', imageUploadError: '图片上传失败，请稍后重试。', imageUploading: '图片上传中…',
