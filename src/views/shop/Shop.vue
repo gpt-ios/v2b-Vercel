@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+const router = useRouter()
 import { Check, ChevronRight, LoaderCircle, Package, Tag, X } from 'lucide-vue-next'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
@@ -250,7 +252,7 @@ onMounted(loadPlans)
             <div v-if="field(plan, ['content', 'description', 'desc'])" class="plan-description mt-3 text-sm leading-5 text-muted-foreground" v-html="renderDescription(field(plan, ['content', 'description', 'desc']))" />
           </div>
           <div class="mt-auto pt-6">
-            <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="choosePlan(plan)">
+            <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="router.push(`/shop/${field(plan, ['id', 'plan_id'])}`)">
               {{ t('shop.subscribeNow') }} <ChevronRight :size="15" />
             </button>
           </div>
