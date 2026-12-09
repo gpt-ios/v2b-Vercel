@@ -177,9 +177,9 @@ async function submit() {
           </div>
           <div class="space-y-2">
             <label for="email-code" class="text-sm font-medium">{{ copy.code }}</label>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.codePlaceholder" />
-              <button type="button" class="h-10 w-full rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
+            <div class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
+              <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="copy.codePlaceholder" />
+              <button type="button" class="h-full shrink-0 border-l bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
                 {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
               </button>
             </div>
