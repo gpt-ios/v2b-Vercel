@@ -59,7 +59,7 @@ async function loadProfile() {
     user.value = data && typeof data === 'object' ? data : {}
     const expire = pick(user.value, ['remind_expire', 'remindExpire'])
     const traffic = pick(user.value, ['remind_traffic', 'remindTraffic'])
-    const renew = pick(user.value, ['auto_renew', 'is_auto_renew', 'autoRenew'])
+    const renew = pick(user.value, ['auto_renewal', 'auto_renew', 'is_auto_renew', 'autoRenew'])
     hasRemindExpire.value = expire !== undefined
     hasRemindTraffic.value = traffic !== undefined
     hasAutoRenew.value = renew !== undefined
@@ -72,7 +72,8 @@ async function loadProfile() {
 async function saveSetting(key, value, previous) {
   busy.value = true; error.value = ''; notice.value = ''
   try {
-    await updateRemindSettings({ [key]: Number(value) })
+    const field = key === 'auto_renew' ? 'auto_renewal' : key
+    await updateRemindSettings({ [field]: Number(value) })
     notice.value = t('profile.remindersSaved')
     await loadProfile()
   } catch (e) {
