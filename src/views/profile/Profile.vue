@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { AlertCircle, Check, KeyRound, LoaderCircle, RefreshCw, Shield, UserRound, Wallet, Gift, Repeat2 } from 'lucide-vue-next'
 import { getUserInfo, changePassword, resetSecurity, updateRemindSettings, redeemGiftCard } from '@/api/user'
+import { createOrderDeposit } from '@/api/wallet'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -13,6 +14,9 @@ const error = ref('')
 const notice = ref('')
 const user = ref({})
 const giftCard = ref('')
+const showRechargeModal = ref(false)
+const rechargeAmount = ref('6')
+const rechargePresets = [6, 30, 68, 128, 256, 328, 648, 1280]
 const showPasswordForm = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')
@@ -83,6 +87,30 @@ async function saveSetting(key, value, previous) {
     error.value = e?.message || t('profile.remindersError')
   } finally { busy.value = false }
 }
+async function submitRecharge() {
+  const value = Number(rechargeAmount.value)
+  if (!Number.isFinite(value) || value <= 0) {
+    error.value = '请输入有效的充值金额。'
+    return
+  }
+  busy.value = true
+  error.value = ''
+  notice.value = ''
+  try {
+    const response = unwrap(await createOrderDeposit(value))
+    const tradeNo = typeof response === 'string' ? response : pick(response, ['trade_no', 'tradeNo', 'order_no'], '')
+    if (!tradeNo) {
+      notice.value = '充值订单已创建，请前往充值页面继续完成支付。'
+      showRechargeModal.value = false
+      router.push({ path: '/wallet', query: { amount: String(value) } })
+      return
+    }
+    showRechargeModal.value = false
+    router.push({ path: '/wallet', query: { trade_no: String(tradeNo) } })
+  } catch (e) {
+    error.value = e?.message || '无法创建充值订单。'
+  } finally { busy.value = false }
+}
 async function redeemCard() {
   if (!giftCard.value.trim()) return
   busy.value = true; error.value = ''; notice.value = ''
@@ -139,7 +167,7 @@ onMounted(loadProfile)
         <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div><div class="text-3xl font-semibold tracking-tight tabular-nums">{{ balance }} <span class="text-base font-medium text-muted-foreground">CNY</span></div><p class="mt-1 text-xs text-muted-foreground">账户余额（仅消费）</p></div>
           <div class="flex items-center gap-2">
-            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="router.push('/wallet')">充值</button>
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="showRechargeModal = true">充值</button>
           </div>
         </div>
         <div class="mt-4 flex items-center justify-between border-t pt-4">
@@ -193,4 +221,28 @@ onMounted(loadProfile)
       </section>
     </template>
   </div>
+    <div v-if="showRechargeModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" @click.self="showRechargeModal = false">
+      <section role="dialog" aria-modal="true" aria-labelledby="recharge-title" class="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 id="recharge-title" class="text-lg font-semibold">充值余额</h2>
+          <button type="button" class="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary" aria-label="关闭" @click="showRechargeModal = false">×</button>
+        </div>
+        <div class="mt-4 flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
+          <AlertCircle :size="17" class="mt-0.5 shrink-0" />
+          <span>充值后的余额仅限消费，无法提现</span>
+        </div>
+        <div class="mt-5 grid grid-cols-3 gap-2">
+          <button v-for="preset in rechargePresets" :key="preset" type="button" class="h-11 rounded-lg border text-sm font-medium transition-colors" :class="Number(rechargeAmount) === preset ? 'border-primary bg-primary/10 text-primary' : 'hover:bg-secondary'" @click="rechargeAmount = String(preset)">￥{{ preset }}</button>
+        </div>
+        <div class="mt-5">
+          <label class="mb-2 block text-sm font-medium">自定义余额</label>
+          <div class="flex h-11 items-center rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring">
+            <span class="pl-3 text-sm text-muted-foreground">￥</span>
+            <input v-model="rechargeAmount" type="number" min="0.01" step="0.01" placeholder="请输入自定义充值余额" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
+          </div>
+        </div>
+        <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number(rechargeAmount) || Number(rechargeAmount) <= 0" @click="submitRecharge">{{ busy ? '正在创建订单…' : '立即充值' }}</button>
+      </section>
+    </div>
+
 </template>
