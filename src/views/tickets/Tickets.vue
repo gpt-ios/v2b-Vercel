@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { AlertCircle, ArrowLeft, Check, ChevronRight, LoaderCircle, MessageSquare, Plus, Send, X } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, Check, ChevronRight, ImagePlus, LoaderCircle, MessageSquare, Plus, Send, X } from 'lucide-vue-next'
 import { fetchTicketList, createTicket, getTicketDetail, replyTicket, closeTicket } from '@/api/ticket'
 
 const loading = ref(true)
@@ -17,6 +17,13 @@ const subject = ref('')
 const level = ref('1')
 const message = ref('')
 const replyMessage = ref('')
+const imageInput = ref(null)
+const imageFiles = ref([])
+const imagePreviews = ref([])
+const draggingImage = ref(false)
+const uploadingImages = ref(false)
+const imageHostingEnabled = import.meta.env.VITE_TICKET_IMAGE_HOSTING !== 'false'
+const imgbbApiKey = import.meta.env.VITE_IMGBB_API_KEY || ''
 
 function unwrap(value) {
   let current = value
@@ -100,16 +107,64 @@ function backToList() {
   replyMessage.value = ''
   error.value = ''
 }
+
+function openImagePicker() {
+  if (imageHostingEnabled) imageInput.value?.click()
+}
+function addImageFiles(fileList) {
+  if (!imageHostingEnabled) return
+  const allowed = ['image/jpeg', 'image/png', 'image/gif']
+  for (const file of Array.from(fileList || [])) {
+    if (!allowed.includes(file.type)) { error.value = t('tickets.imageFormatError'); continue }
+    if (file.size > 5 * 1024 * 1024) { error.value = t('tickets.imageSizeError'); continue }
+    if (imageFiles.value.length >= 5) { error.value = t('tickets.imageLimitError'); break }
+    imageFiles.value.push(file)
+    imagePreviews.value.push({ name: file.name, url: URL.createObjectURL(file) })
+  }
+  if (imageInput.value) imageInput.value.value = ''
+}
+function removeImage(index) {
+  const preview = imagePreviews.value[index]
+  if (preview?.url) URL.revokeObjectURL(preview.url)
+  imageFiles.value.splice(index, 1)
+  imagePreviews.value.splice(index, 1)
+}
+async function uploadTicketImages() {
+  if (!imageFiles.value.length) return []
+  if (!imgbbApiKey) throw new Error(t('tickets.imageApiKeyMissing'))
+  const urls = []
+  for (const file of imageFiles.value) {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result).split(',')[1])
+      reader.onerror = reject
+      reader.readAsDataURL(file)
+    })
+    const form = new FormData()
+    form.append('image', base64)
+    const response = await fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(imgbbApiKey), { method: 'POST', body: form })
+    const result = await response.json()
+    if (!response.ok || !result?.success || !result?.data?.url) throw new Error(result?.error?.message || t('tickets.imageUploadError'))
+    urls.push(result.data.url)
+  }
+  return urls
+}
+
 async function submitTicket() {
   if (!subject.value.trim() || !message.value.trim()) { error.value = t('tickets.required'); return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
-    await createTicket({ subject: subject.value.trim(), level: Number(level.value), message: message.value.trim() })
+    uploadingImages.value = true
+    const imageUrls = await uploadTicketImages()
+    const messageContent = [message.value.trim(), ...imageUrls.map(url => '![image](' + url + ')')].filter(Boolean).join('\n\n')
+    await createTicket({ subject: subject.value.trim(), level: Number(level.value), message: messageContent })
+    imagePreviews.value.forEach(item => URL.revokeObjectURL(item.url))
+    imageFiles.value = []; imagePreviews.value = []
     subject.value = ''; message.value = ''; level.value = '1'; showCreate.value = false
     notice.value = t('tickets.created')
     await loadTickets()
   } catch (e) { error.value = e?.message || t('tickets.createError') }
-  finally { busy.value = false }
+  finally { busy.value = false; uploadingImages.value = false }
 }
 async function submitReply() {
   if (!ticketId.value || !replyMessage.value.trim()) return
@@ -154,6 +209,21 @@ onMounted(loadTickets)
             <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.priority') }}</label><div class="grid grid-cols-3 gap-2"><button v-for="option in [{ value: '1', label: t('tickets.low') }, { value: '2', label: t('tickets.medium') }, { value: '3', label: t('tickets.high') }]" :key="option.value" type="button" :aria-pressed="level === option.value" class="h-10 rounded-md border text-sm font-medium transition-colors" :class="level === option.value ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground hover:bg-secondary'" @click="level = option.value">{{ option.label }}</button></div></div>
           </div>
           <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" :placeholder="t('tickets.messagePlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <div v-if="imageHostingEnabled" class="space-y-3">
+            <input ref="imageInput" type="file" accept="image/jpeg,image/png,image/gif" multiple class="hidden" @change="addImageFiles($event.target.files)" />
+            <button type="button" class="flex min-h-36 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-500/70 bg-blue-500/[0.03] px-4 py-6 text-center transition-colors hover:bg-blue-500/[0.07]" :class="draggingImage ? 'border-blue-600 bg-blue-500/10' : ''" @click="openImagePicker" @dragover.prevent="draggingImage = true" @dragleave.prevent="draggingImage = false" @drop.prevent="draggingImage = false; addImageFiles($event.dataTransfer.files)">
+              <ImagePlus :size="30" class="mb-3 text-blue-500" />
+              <span class="text-sm font-medium">{{ t('tickets.imageDropHint') }}</span>
+              <span class="mt-1 text-xs text-muted-foreground">{{ t('tickets.imageFormatHint') }}</span>
+            </button>
+            <div v-if="imagePreviews.length" class="flex flex-wrap gap-3">
+              <div v-for="(item, index) in imagePreviews" :key="item.url" class="relative">
+                <img :src="item.url" :alt="item.name" class="h-16 w-16 rounded-md border object-cover" />
+                <button type="button" class="absolute -right-2 -top-2 rounded-full border bg-card p-1 shadow" :aria-label="t('common.close')" @click="removeImage(index)"><X :size="12" /></button>
+              </div>
+            </div>
+            <p v-if="uploadingImages" class="text-xs text-blue-600">{{ t('tickets.imageUploading') }}</p>
+          </div>
           <div class="flex justify-end gap-2 pt-1">
             <button type="button" class="inline-flex h-10 items-center rounded-md border px-4 text-sm hover:bg-secondary" @click="showCreate = false">{{ t('common.close') }}</button>
             <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />{{ t('tickets.submit') }}</button>
