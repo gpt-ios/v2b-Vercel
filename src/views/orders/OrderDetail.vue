@@ -93,7 +93,19 @@ async function load() {
     if (route.query.planId) {
       try {
         const planData = unwrap(await fetchPlanById(route.query.planId))
-        plan.value = Array.isArray(planData) ? planData[0] : planData?.plan || planData?.item || planData
+        const planSource = planData?.plan || planData?.item || planData?.plans || planData?.list || planData?.items || planData
+        if (Array.isArray(planSource)) {
+          plan.value = planSource.find(item =>
+            String(field(item, ['id', 'plan_id'], '')) === String(route.query.planId)
+          ) || null
+        } else if (planSource && typeof planSource === 'object') {
+          const returnedId = field(planSource, ['id', 'plan_id'], '')
+          plan.value = returnedId === '' || String(returnedId) === String(route.query.planId)
+            ? planSource
+            : null
+        } else {
+          plan.value = null
+        }
       } catch { /* Order detail remains usable when plan lookup is unavailable. */ }
     }
   } catch (e) {
