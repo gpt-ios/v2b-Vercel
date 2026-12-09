@@ -208,7 +208,7 @@ onMounted(loadOrders)
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
-    <section class="rounded-xl border bg-card">
+    <section class="bg-transparent">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
         <div><h2 class="font-semibold tracking-tight">{{ t('orders.history') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ t('orders.countSummary', { count: orders.length, pending: pendingCount }) }}</p></div>
         <div class="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
