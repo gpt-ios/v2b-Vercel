@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { AlertCircle, ArrowLeft, Check, ChevronRight, LoaderCircle, MessageSquare, Plus, RefreshCw, Send, X } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, Check, ChevronRight, LoaderCircle, MessageSquare, Plus, Send, X } from 'lucide-vue-next'
 import { fetchTicketList, createTicket, getTicketDetail, replyTicket, closeTicket } from '@/api/ticket'
 
 const loading = ref(true)
@@ -44,6 +44,15 @@ function titleOf(ticket) {
 }
 function statusOf(ticket) {
   return String(pick(ticket, ['status', 'ticket_status'], t('tickets.unknown')))
+}
+function priorityOf(ticket) {
+  const value = pick(ticket, ['level', 'priority'], null)
+  if (value === null) return '—'
+  const normalized = String(value).toLowerCase()
+  if (['1', 'low', '低'].includes(normalized)) return t('tickets.low')
+  if (['2', 'medium', '中'].includes(normalized)) return t('tickets.medium')
+  if (['3', 'high', '高'].includes(normalized)) return t('tickets.high')
+  return String(value)
 }
 function statusClass(ticket) {
   const status = statusOf(ticket).toLowerCase()
@@ -128,16 +137,8 @@ onMounted(loadTickets)
 
 <template>
   <div class="space-y-7">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="text-sm text-muted-foreground">{{ t('tickets.helpCenter') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('tickets.title') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">{{ t('tickets.subtitle') }}</p>
-      </div>
-      <div class="flex gap-2">
-        <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadTickets"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
-        <button v-if="!selected" class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-3 text-sm font-medium text-background hover:opacity-90" @click="showCreate = !showCreate"><Plus :size="15" />{{ t('tickets.newTicket') }}</button>
-      </div>
+    <div v-if="!selected" class="flex justify-end">
+      <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90" @click="showCreate = !showCreate"><Plus :size="16" />{{ t('tickets.newTicket') }}</button>
     </div>
 
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
@@ -147,10 +148,10 @@ onMounted(loadTickets)
       <div class="mb-4 flex items-center justify-between"><h2 class="font-semibold tracking-tight">{{ t('tickets.createTitle') }}</h2><button class="rounded-md p-1 text-muted-foreground hover:bg-secondary" @click="showCreate = false"><X :size="17" /></button></div>
       <form class="space-y-4" @submit.prevent="submitTicket">
         <div class="grid gap-4 sm:grid-cols-2">
-          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.subject') }}</label><input v-model="subject" required maxlength="160" placeholder="{{ t('tickets.subjectPlaceholder') }}" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+          <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.subject') }}</label><input v-model="subject" required maxlength="160" :placeholder="t('tickets.subjectPlaceholder')" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
           <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.priority') }}</label><select v-model="level" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="1">{{ t('tickets.low') }}</option><option value="2">{{ t('tickets.medium') }}</option><option value="3">{{ t('tickets.high') }}</option></select></div>
         </div>
-        <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" placeholder="{{ t('tickets.messagePlaceholder') }}" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
+        <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" :placeholder="t('tickets.messagePlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
         <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />{{ t('tickets.submit') }}</button>
       </form>
     </section>
@@ -181,23 +182,29 @@ onMounted(loadTickets)
       <section v-if="!isClosed" class="rounded-xl border bg-card p-5">
         <h3 class="font-semibold">{{ t('tickets.replyTitle') }}</h3>
         <form class="mt-3 space-y-3" @submit.prevent="submitReply">
-          <textarea v-model="replyMessage" rows="4" required placeholder="{{ t('tickets.replyPlaceholder') }}" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <textarea v-model="replyMessage" rows="4" required :placeholder="t('tickets.replyPlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
           <div class="flex flex-wrap gap-2"><button class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !replyMessage.trim()"><Send :size="14" />{{ t('tickets.sendReply') }}</button><button type="button" class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="resolveTicket"><Check :size="14" />{{ t('tickets.closeTicket') }}</button></div>
         </form>
       </section>
       <div v-else class="rounded-lg border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">{{ t('tickets.closedHint') }}</div>
     </section>
 
-    <section v-else class="overflow-hidden rounded-xl border bg-card">
-      <div class="border-b p-4"><div class="flex items-center gap-2"><MessageSquare :size="17" /><h2 class="font-semibold tracking-tight">>{{ t('tickets.yourTickets') }}</h2></div><p class="mt-1 text-xs text-muted-foreground">{{ tickets.length }} {{ t('tickets.requests') }}</p></div>
+    <section v-else class="space-y-3">
       <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />{{ t('common.loading') }}</div>
       <div v-else-if="!tickets.length" class="py-16 text-center"><MessageSquare :size="26" class="mx-auto text-muted-foreground" /><p class="mt-3 text-sm font-medium">{{ t('tickets.emptyTitle') }}</p><p class="mt-1 text-xs text-muted-foreground">{{ t('tickets.emptyHint') }}</p></div>
-      <div v-else class="divide-y">
-        <button v-for="(ticket, index) in tickets" :key="idOf(ticket) ?? index" class="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-secondary/40" @click="openTicket(ticket)">
-          <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><p class="truncate text-sm font-medium">{{ titleOf(ticket) }}</p><span class="rounded-full border px-2 py-0.5 text-[11px]" :class="statusClass(ticket)">{{ statusOf(ticket) }}</span></div><p class="mt-1 text-xs text-muted-foreground">#{{ idOf(ticket) ?? '—' }} · {{ dateOf(pick(ticket, ['updated_at', 'created_at', 'createdAt'])) }}</p></div>
-          <ChevronRight :size="17" class="shrink-0 text-muted-foreground" />
-        </button>
-      </div>
+      <button v-else v-for="(ticket, index) in tickets" :key="idOf(ticket) ?? index" class="flex w-full items-center justify-between gap-4 rounded-xl border bg-card p-4 text-left transition-colors hover:bg-secondary/40" @click="openTicket(ticket)">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span>{{ dateOf(pick(ticket, ['created_at', 'createdAt', 'created_time'])) }}</span>
+            <span>{{ t('tickets.priority') }}：{{ priorityOf(ticket) }}</span>
+          </div>
+          <p class="mt-2 truncate text-sm font-semibold text-foreground">{{ titleOf(ticket) }}</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="rounded-full border px-2.5 py-1 text-xs" :class="statusClass(ticket)">{{ statusOf(ticket) }}</span>
+          <ChevronRight :size="16" class="text-muted-foreground" />
+        </div>
+      </button>
     </section>
   </div>
 </template>
