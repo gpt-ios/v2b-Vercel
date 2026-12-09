@@ -78,7 +78,7 @@ async function submit() {
           <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
           <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy">{{ busy ? t('auth.signingIn') : t('auth.signIn') }}</button>
         </form>
-        <p class="mt-5 text-center text-sm text-muted-foreground"><RouterLink to="/register" class="font-medium text-foreground underline-offset-4 hover:underline">{{ isChinese ? '没有账户？立即注册' : 'Don’t have an account? Sign up' }}</RouterLink></p>
+        <p class="mt-5 text-center text-sm text-muted-foreground"><RouterLink to="/register" class="font-medium text-foreground underline-offset-4 hover:underline">{{ isChinese ? '注册' : 'Sign up' }}</RouterLink><span class="mx-2">|</span><span>{{ isChinese ? '忘记密码' : 'Forgot password' }}</span></p>
       </div>
     </div>
   </main>
