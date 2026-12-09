@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
+import { appConfig } from '@/config'
 import {
   BookOpen, CreditCard, Gift, LayoutDashboard, LogOut,
   Menu, Moon, Package, Server, Sun, Ticket,
@@ -46,7 +47,7 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
     <div v-if="mobileOpen" class="fixed inset-0 z-[104] bg-black/40 lg:hidden" @click="mobileOpen = false" />
     <aside :class="['fixed left-0 inset-y-0 z-[105] flex w-[248px] flex-col border-r bg-card transition-transform lg:inset-y-0 lg:z-50 lg:translate-x-0', mobileOpen ? 'translate-x-0' : '-translate-x-full']">
       <div class="flex h-16 items-center border-b px-5">
-        <span class="font-semibold tracking-tight">XiaoV2Board</span>
+        <div class="flex min-w-0 items-center gap-2"><img v-if="appConfig.showLogo" src="/images/logo.png" :alt="appConfig.siteName" class="size-8 shrink-0 rounded-md object-contain" /><span class="truncate font-semibold tracking-tight">{{ appConfig.siteName }}</span></div>
       </div>
       <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
         <div v-for="item in nav" :key="item.key">
