@@ -153,10 +153,12 @@ function startPaymentPolling() {
         stopPaymentPolling()
         paymentNotice.value = '支付成功，正在更新订单'
         await load()
+        showPaymentModal.value = false
       } else if (status === 2 || status === 4) {
         stopPaymentPolling()
         paymentNotice.value = status === 2 ? '订单已取消' : '订单已折抵'
         await load()
+        showPaymentModal.value = false
       }
     } catch { /* Keep waiting; the status endpoint may be temporarily unavailable. */ }
   }, 3000)
