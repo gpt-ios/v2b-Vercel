@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 import { Activity, AlertCircle, ArrowDownToLine, ArrowUpFromLine, CalendarClock, LoaderCircle, RefreshCw, Search } from 'lucide-vue-next'
 import { getTrafficLog } from '@/api/trafficLog'
 
@@ -38,7 +39,7 @@ function humanize(key) {
     created_at: 'Date', record_at: 'Date', timestamp: 'Date', time: 'Date',
     u: 'Upload', upload: 'Upload', upload_traffic: 'Upload',
     d: 'Download', download: 'Download', download_traffic: 'Download',
-    total: 'Total', total_traffic: 'Total', rate: '倍率', server_name: 'Server',
+    total: 'Total', total_traffic: 'Total', rate: tr('倍率', 'Rate'), server_name: 'Server',
     server: 'Server', node_name: 'Node', node: 'Node', record_type: 'Type',
   }
   return labels[String(key).toLowerCase()] || String(key).replace(/[_-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
