@@ -17,7 +17,7 @@ export default {
       newTicket: 'New ticket', createTitle: 'Create support ticket', subject: 'Subject', subjectPlaceholder: 'What do you need help with?',
       priority: 'Priority', low: 'Low', medium: 'Medium', high: 'High', message: 'Message', messagePlaceholder: 'Describe your issue…',
       submit: 'Submit ticket', back: 'Back to tickets', createdAt: 'Created', updatedAt: 'Updated',
-      noMessages: 'No conversation messages were returned.', replyTitle: 'Reply to ticket', replyPlaceholder: 'Write your reply…',
+      noMessages: 'No conversation messages were returned.', me: 'Me', replyTitle: 'Reply to ticket', replyPlaceholder: 'Write your reply…',
       sendReply: 'Send reply', closeTicket: 'Close ticket', closedHint: 'This ticket is closed.',
       yourTickets: 'Your tickets', history: 'Ticket history', requests: 'support requests', emptyTitle: 'No support tickets yet', emptyHint: 'Create a ticket if you need help.',
       imageDropHint: 'Drag images here or click to upload', imageFormatHint: 'JPG, PNG or GIF; max 5 MB per image', imageFormatError: 'Only JPG, PNG and GIF images are supported.', imageSizeError: 'Each image must be no larger than 5 MB.', imageLimitError: 'You can upload up to 5 images.', imageApiKeyMissing: 'Set your ImgBB API key in VITE_IMGBB_API_KEY first.', imageUploadError: 'Image upload failed. Please try again.', imageUploading: 'Uploading images…',
