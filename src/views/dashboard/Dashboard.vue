@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import QrcodeVue from 'qrcode.vue'
 const { t } = useI18n()
 const router = useRouter()
 import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
@@ -17,6 +18,9 @@ const stats = ref(null)
 const notices = ref([])
 const resetConfirmOpen = ref(false)
 const resetSubmitting = ref(false)
+const subscriptionDialogOpen = ref(false)
+const subscriptionTab = ref('IOS')
+const subscriptionCopied = ref(false)
 
 const activeNoticeIndex = ref(0)
 const noticeDialogOpen = ref(false)
@@ -83,6 +87,36 @@ function noticeDate(n) { const raw = pick(n, ['created_at', 'published_at', 'upd
 function openNotice(n) { selectedNotice.value = n; noticeDialogOpen.value = true }
 function changeNotice(step) { if (notices.value.length) activeNoticeIndex.value = (activeNoticeIndex.value + step + notices.value.length) % notices.value.length }
 function goShop() { router.push('/shop') }
+const subscriptionUrl = computed(() => {
+  const seen = new Set()
+  function search(value, key = '') {
+    if (typeof value === 'string') return /^https?:\/\//i.test(value) && /(subscribe|subscription|sub_url|url|link)/i.test(key) ? value : ''
+    if (!value || typeof value !== 'object' || seen.has(value)) return ''
+    seen.add(value)
+    for (const [childKey, child] of Object.entries(value)) {
+      const found = search(child, childKey)
+      if (found) return found
+    }
+    return ''
+  }
+  return search(subscribe.value)
+})
+const clientGroups = {
+  IOS: [{ name: 'Shadowrocket', scheme: 'shadowrocket://add/sub?url=' }, { name: 'Quantumult X', scheme: 'quantumult-x://add-resource?remote-resource=' }, { name: 'Surge', scheme: 'surge:///install-config?url=' }, { name: 'Loon', scheme: 'loon://import?sub=' }],
+  Android: [{ name: 'Clash For Android', scheme: 'clash://install-config?url=' }, { name: 'Clash Meta', scheme: 'clash://install-config?url=' }, { name: 'FlClash', scheme: 'flclash://install-config?url=' }],
+  MacOS: [{ name: 'ClashX', scheme: 'clashx://install-config?url=' }, { name: 'FlClash', scheme: 'flclash://install-config?url=' }, { name: 'Shadowrocket', scheme: 'shadowrocket://add/sub?url=' }, { name: 'Surge', scheme: 'surge:///install-config?url=' }],
+  Windows: [{ name: 'FlClash', scheme: 'flclash://install-config?url=' }, { name: 'Clash For Windows', scheme: 'clash://install-config?url=' }, { name: 'ClashVerge', scheme: 'clash-verge://install-config?url=' }],
+}
+function openSubscriptionDialog() { subscriptionTab.value = 'IOS'; subscriptionCopied.value = false; subscriptionDialogOpen.value = true }
+async function copySubscriptionUrl() {
+  if (!subscriptionUrl.value) return
+  try { await navigator.clipboard.writeText(subscriptionUrl.value); subscriptionCopied.value = true }
+  catch { error.value = '复制订阅链接失败，请检查浏览器剪贴板权限。' }
+}
+function importToClient(client) {
+  if (!subscriptionUrl.value) { error.value = '暂未获取到订阅链接，请刷新页面后重试。'; return }
+  window.location.href = client.scheme + encodeURIComponent(subscriptionUrl.value)
+}
 function findResetPeriod(plan) {
   if (!plan || typeof plan !== 'object') return ''
   const explicit = plan.periods || plan.prices
@@ -199,6 +233,22 @@ onMounted(load)
 
 <template>
   <Teleport to="body">
+    <div v-if="subscriptionDialogOpen" class="fixed inset-0 z-[135] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="subscriptionDialogOpen = false">
+      <section class="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border bg-card p-5 shadow-2xl sm:p-6">
+        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-semibold text-foreground">订阅配置</h2><button type="button" class="rounded-lg p-2 text-muted-foreground hover:bg-secondary" aria-label="关闭" @click="subscriptionDialogOpen = false"><X :size="18" /></button></div>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition" :class="subscriptionTab === 'copy' ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = 'copy'">复制订阅链接</button>
+          <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition" :class="subscriptionTab === 'qr' ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = 'qr'">扫描二维码订阅</button>
+        </div>
+        <div v-if="subscriptionTab === 'copy'" class="mt-5 space-y-3"><p class="text-sm text-muted-foreground">复制订阅链接，在客户端中粘贴导入。</p><div class="break-all rounded-lg border bg-secondary/30 p-3 font-mono text-xs leading-5">{{ subscriptionUrl || '暂未获取到订阅链接' }}</div><button type="button" class="h-10 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="!subscriptionUrl" @click="copySubscriptionUrl">{{ subscriptionCopied ? '已复制' : '复制订阅链接' }}</button></div>
+        <div v-else-if="subscriptionTab === 'qr'" class="mt-5 flex flex-col items-center gap-3"><div v-if="subscriptionUrl" class="rounded-xl bg-white p-3"><QrcodeVue :value="subscriptionUrl" :size="220" level="M" /></div><p v-else class="text-sm text-muted-foreground">暂未获取到订阅链接</p><p class="text-sm text-muted-foreground">使用客户端扫描二维码导入订阅</p></div>
+        <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground">选择客户端</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
+          <div v-if="clientGroups[subscriptionTab]" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-xs font-bold text-foreground">{{ client.name.split(/\s+/).map(part => part[0]).join('').slice(0, 2) }}</span><span class="text-sm font-medium">导入到 {{ client.name }}</span></button></div>
+        </div>
+      </section>
+    </div>
+  </Teleport>
+  <Teleport to="body">
     <div v-if="resetConfirmOpen" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="resetConfirmOpen = false">
       <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
         <h2 class="text-lg font-semibold text-foreground">确定重置当前已用流量？</h2>
@@ -267,7 +317,7 @@ onMounted(load)
         </div>
         <div class="mt-6">
           <div class="mb-3 flex flex-wrap gap-2">
-            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="goRenew">一键订阅</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="openSubscriptionDialog">一键订阅</button>
             <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="resetConfirmOpen = true">购买流量重置包</button>
           </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
