@@ -209,10 +209,10 @@ onMounted(loadOrders)
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
     <section class="bg-transparent">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-        <div><h2 class="font-semibold tracking-tight">{{ t('orders.history') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ t('orders.countSummary', { count: orders.length, pending: pendingCount }) }}</p></div>
-        <div class="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-          <button v-for="tab in [{ value: 'all', label: t('orders.all') }, { value: 'pending', label: t('orders.pending') }, { value: 'paid', label: t('orders.paid') }, { value: 'cancelled', label: t('orders.cancelled') }]" :key="tab.value" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="filter === tab.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5">
+        <div><h1 class="text-3xl font-semibold tracking-tight">{{ t('orders.history') }}</h1><p class="mt-1 text-xs text-muted-foreground">{{ t('orders.countSummary', { count: orders.length, pending: pendingCount }) }}</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button v-for="tab in [{ value: 'all', label: t('orders.all') }, { value: 'pending', label: t('orders.pending') }, { value: 'paid', label: t('orders.paid') }, { value: 'cancelled', label: t('orders.cancelled') }]" :key="tab.value" class="h-9 rounded-md border px-4 text-sm font-medium transition-colors" :class="filter === tab.value ? 'border-foreground bg-foreground text-background' : 'bg-card text-muted-foreground hover:bg-secondary hover:text-foreground'" @click="filter = tab.value">{{ tab.label }}</button>
         </div>
       </div>
 
@@ -223,7 +223,7 @@ onMounted(loadOrders)
         <p class="mt-1 text-xs text-muted-foreground">{{ filter === 'all' ? t('orders.emptyAll') : t('orders.emptyFiltered') }}</p>
       </div>
       <div v-else class="divide-y">
-        <article v-for="(order, index) in filteredOrders" :key="tradeNo(order) || index" class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <article v-for="(order, index) in filteredOrders" :key="tradeNo(order) || index" class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0 flex-1 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-mono text-sm font-medium">{{ tradeNo(order) || '—' }}</span>
