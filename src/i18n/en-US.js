@@ -54,6 +54,7 @@ export default {
       filterAll: "All",
       filterPeriodic: "By billing period",
       filterTraffic: "By traffic",
+      periodicPay: "Recurring",
       monthly: "Monthly",
       oneTime: "One-time",
       trafficQuota: "Traffic quota",
