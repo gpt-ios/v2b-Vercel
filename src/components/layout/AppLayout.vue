@@ -18,7 +18,7 @@ const accountMenuOpen = ref(false)
 const dark = computed(() => store.state.theme === 'dark')
 const nav = [
   { key: 'nav.dashboard', to: '/dashboard', icon: LayoutDashboard },
-  { key: 'nav.docs', icon: BookOpen, disabled: true },
+  { key: 'nav.docs', to: '/docs', icon: BookOpen },
   { key: 'nav.plans', to: '/shop', icon: Package },
   { key: 'nav.servers', to: '/servers', icon: Server },
   { key: 'nav.orders', to: '/orders', icon: CreditCard },
