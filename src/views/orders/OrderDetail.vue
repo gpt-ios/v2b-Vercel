@@ -58,6 +58,7 @@ const periodRaw = computed(() => field(detail.value, ['period', 'cycle', 'billin
 const periodLabel = computed(() => {
   if (isDepositOrder.value) return '余额充值'
   const labels = { month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
+  if (/^(reset|reset_price)$/i.test(String(periodRaw.value))) return '流量重置包'
   return labels[periodRaw.value] ? t(labels[periodRaw.value]) : (periodRaw.value || t('orders.unknownValue'))
 })
 const trafficValue = computed(() => {
