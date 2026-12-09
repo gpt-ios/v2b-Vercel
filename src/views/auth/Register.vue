@@ -153,10 +153,12 @@ async function submit() {
             <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
             <div v-if="whitelistEnabled" class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
               <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="isChinese ? '邮箱用户名' : 'Email username'" />
-              <span class="flex shrink-0 items-center border-l pl-1.5 pr-0.5 text-sm text-muted-foreground">@</span>
-              <select v-model="selectedEmailSuffix" required class="w-auto max-w-[55%] min-w-0 shrink bg-transparent pl-0 pr-1 text-sm outline-none" aria-label="Email domain">
-                <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">{{ suffix }}</option>
-              </select>
+              <div class="relative flex h-full min-w-[132px] shrink-0 items-center border-l bg-muted px-2.5">
+                <select v-model="selectedEmailSuffix" required class="h-full w-full appearance-none bg-transparent pr-5 text-sm font-medium text-foreground outline-none" aria-label="Email domain">
+                  <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">@{{ suffix }}</option>
+                </select>
+                <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 border-x-[4px] border-t-[5px] border-x-transparent border-t-current text-muted-foreground" aria-hidden="true"></span>
+              </div>
             </div>
             <input v-else id="register-email" v-model.trim="email" type="email" required autocomplete="email" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.emailPlaceholder" />
           </div>
