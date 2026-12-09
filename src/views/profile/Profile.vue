@@ -1,23 +1,28 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
-import { AlertCircle, Check, KeyRound, LoaderCircle, Monitor, RefreshCw, Shield, UserRound } from 'lucide-vue-next'
-import { getUserInfo, changePassword, resetSecurity, updateRemindSettings, getActiveSession } from '@/api/user'
+import { useRouter } from 'vue-router'
+import { AlertCircle, Check, KeyRound, LoaderCircle, RefreshCw, Shield, UserRound, Wallet, Gift, Repeat2 } from 'lucide-vue-next'
+import { getUserInfo, changePassword, resetSecurity, updateRemindSettings, redeemGiftCard } from '@/api/user'
 
+const { t } = useI18n()
+const router = useRouter()
 const loading = ref(true)
 const busy = ref(false)
 const error = ref('')
 const notice = ref('')
 const user = ref({})
-const sessions = ref([])
+const giftCard = ref('')
+const showPasswordForm = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
 const remindExpire = ref(false)
 const remindTraffic = ref(false)
+const autoRenew = ref(false)
 const hasRemindExpire = ref(false)
 const hasRemindTraffic = ref(false)
+const hasAutoRenew = ref(false)
 
 function unwrap(value) {
   let data = value
@@ -27,47 +32,66 @@ function unwrap(value) {
   }
   return data
 }
-function findValue(obj, keys) {
-  for (const key of keys) if (obj?.[key] !== undefined && obj?.[key] !== null) return obj[key]
-  return undefined
-}
-function display(value) {
-  if (value === undefined || value === null || value === '') return '—'
-  if (typeof value === 'boolean') return value ? 'Enabled' : 'Disabled'
-  if (typeof value === 'object') return JSON.stringify(value, null, 2)
-  return String(value)
+function pick(obj, keys, fallback = undefined) {
+  for (const key of keys) if (obj?.[key] !== undefined && obj?.[key] !== null && obj[key] !== '') return obj[key]
+  return fallback
 }
 function enabled(value) {
   return value === true || value === 1 || value === '1' || value === 'true'
 }
-function extractSessions(value) {
-  const data = unwrap(value)
-  if (Array.isArray(data)) return data
-  for (const key of ['list', 'sessions', 'items', 'records']) if (Array.isArray(data?.[key])) return data[key]
-  return []
+function formatDate(value) {
+  if (!value) return '—'
+  const date = new Date(typeof value === 'number' && value < 1e12 ? value * 1000 : value)
+  return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(undefined, { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).format(date).replaceAll('/', '-')
 }
-const accountFields = computed(() => {
-  const hidden = new Set(['password', 'password_hash', 'token', 'auth_data', 'subscribe', 'subscription'])
-  return Object.entries(user.value || {}).filter(([key, value]) => !hidden.has(key.toLowerCase()) && (typeof value !== 'object' || value === null))
+const email = computed(() => pick(user.value, ['email', 'username'], '—'))
+const createdAt = computed(() => formatDate(pick(user.value, ['created_at', 'createdAt', 'register_time'])))
+const balance = computed(() => {
+  const value = pick(user.value, ['balance', 'money', 'wallet_balance'], 0)
+  const amount = Number(value)
+  return Number.isFinite(amount) ? (amount / 100).toFixed(2) : '0.00'
 })
 async function loadProfile() {
   loading.value = true
   error.value = ''
   try {
-    const [userResult, sessionResult] = await Promise.allSettled([getUserInfo(), getActiveSession()])
-    if (userResult.status === 'fulfilled') {
-      const data = unwrap(userResult.value)
-      user.value = data && typeof data === 'object' ? data : {}
-      const expire = findValue(user.value, ['remind_expire', 'remindExpire'])
-      const traffic = findValue(user.value, ['remind_traffic', 'remindTraffic'])
-      hasRemindExpire.value = expire !== undefined
-      hasRemindTraffic.value = traffic !== undefined
-      remindExpire.value = enabled(expire)
-      remindTraffic.value = enabled(traffic)
-    } else throw userResult.reason
-    if (sessionResult.status === 'fulfilled') sessions.value = extractSessions(sessionResult.value)
+    const data = unwrap(await getUserInfo())
+    user.value = data && typeof data === 'object' ? data : {}
+    const expire = pick(user.value, ['remind_expire', 'remindExpire'])
+    const traffic = pick(user.value, ['remind_traffic', 'remindTraffic'])
+    const renew = pick(user.value, ['auto_renew', 'is_auto_renew', 'autoRenew'])
+    hasRemindExpire.value = expire !== undefined
+    hasRemindTraffic.value = traffic !== undefined
+    hasAutoRenew.value = renew !== undefined
+    remindExpire.value = enabled(expire)
+    remindTraffic.value = enabled(traffic)
+    autoRenew.value = enabled(renew)
   } catch (e) { error.value = e?.message || t('profile.loadError') }
   finally { loading.value = false }
+}
+async function saveSetting(key, value, previous) {
+  busy.value = true; error.value = ''; notice.value = ''
+  try {
+    await updateRemindSettings({ [key]: Number(value) })
+    notice.value = t('profile.remindersSaved')
+    await loadProfile()
+  } catch (e) {
+    if (key === 'remind_expire') remindExpire.value = previous
+    if (key === 'remind_traffic') remindTraffic.value = previous
+    if (key === 'auto_renew') autoRenew.value = previous
+    error.value = e?.message || t('profile.remindersError')
+  } finally { busy.value = false }
+}
+async function redeemCard() {
+  if (!giftCard.value.trim()) return
+  busy.value = true; error.value = ''; notice.value = ''
+  try {
+    await redeemGiftCard(giftCard.value.trim())
+    giftCard.value = ''
+    notice.value = '礼品卡兑换请求已提交。'
+    await loadProfile()
+  } catch (e) { error.value = e?.message || '礼品卡兑换失败。' }
+  finally { busy.value = false }
 }
 async function submitPassword() {
   error.value = ''; notice.value = ''
@@ -78,21 +102,9 @@ async function submitPassword() {
   try {
     await changePassword({ old_password: oldPassword.value, new_password: newPassword.value })
     oldPassword.value = ''; newPassword.value = ''; confirmPassword.value = ''
+    showPasswordForm.value = false
     notice.value = t('profile.passwordSaved')
   } catch (e) { error.value = e?.message || t('profile.passwordError') }
-  finally { busy.value = false }
-}
-async function saveReminders() {
-  if (!hasRemindExpire.value && !hasRemindTraffic.value) return
-  busy.value = true; error.value = ''; notice.value = ''
-  const payload = {}
-  if (hasRemindExpire.value) payload.remind_expire = Number(remindExpire.value)
-  if (hasRemindTraffic.value) payload.remind_traffic = Number(remindTraffic.value)
-  try {
-    await updateRemindSettings(payload)
-    notice.value = t('profile.remindersSaved')
-    await loadProfile()
-  } catch (e) { error.value = e?.message || t('profile.remindersError') }
   finally { busy.value = false }
 }
 async function doResetSecurity() {
@@ -109,53 +121,74 @@ onMounted(loadProfile)
 </script>
 
 <template>
-  <div class="space-y-7">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div><p class="text-sm text-muted-foreground">Account</p><h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('profile.title') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('profile.subtitle') }}</p></div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadProfile"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
-    </div>
+  <div class="space-y-6">
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="flex items-center gap-2 rounded-lg border bg-secondary/50 px-4 py-3 text-sm"><Check :size="15" />{{ notice }}</div>
     <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />{{ t('common.loading') }}</div>
     <template v-else>
-      <section class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><UserRound :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.accountInfo') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.accountInfoHint') }}</p></div></div>
-        <div v-if="accountFields.length" class="grid gap-x-8 sm:grid-cols-2">
-          <div v-for="[key, value] in accountFields" :key="key" class="flex items-start justify-between gap-4 border-b px-5 py-3 text-sm last:border-0 sm:even:border-l"><span class="break-all text-muted-foreground">{{ key.replaceAll('_', ' ') }}</span><span class="max-w-[60%] break-all text-right font-medium">{{ display(value) }}</span></div>
+      <section class="rounded-xl border bg-card p-5">
+        <div class="flex items-center gap-3">
+          <div class="grid size-11 place-items-center rounded-full bg-secondary"><UserRound :size="21" /></div>
+          <div class="min-w-0"><h1 class="text-lg font-semibold">你好，{{ email }}</h1><p class="mt-1 text-xs text-muted-foreground">创建时间：{{ createdAt }}</p></div>
         </div>
-        <p v-else class="p-5 text-sm text-muted-foreground">{{ t('profile.noAccountInfo') }}</p>
       </section>
 
-      <section class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><KeyRound :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.changePassword') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.passwordHint') }}</p></div></div>
-        <form class="grid gap-4 p-5 sm:max-w-xl" @submit.prevent="submitPassword">
-          <div><label class="mb-2 block text-sm font-medium">{{ t('profile.currentPassword') }}</label><input v-model="oldPassword" type="password" autocomplete="current-password" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <div><label class="mb-2 block text-sm font-medium">{{ t('profile.newPassword') }}</label><input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <div><label class="mb-2 block text-sm font-medium">{{ t('profile.confirmPassword') }}</label><input v-model="confirmPassword" type="password" autocomplete="new-password" minlength="8" required class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
-          <button class="inline-flex h-10 w-fit items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Check v-else :size="15" />{{ t('profile.updatePassword') }}</button>
+      <section class="rounded-xl border bg-card p-5">
+        <div class="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Wallet :size="17" />钱包余额</div>
+        <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <div><div class="text-3xl font-semibold tracking-tight tabular-nums">{{ balance }} <span class="text-base font-medium text-muted-foreground">CNY</span></div><p class="mt-1 text-xs text-muted-foreground">账户余额（仅消费）</p></div>
+          <div class="flex items-center gap-2">
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="router.push('/wallet')">充值</button>
+          </div>
+        </div>
+        <div v-if="hasAutoRenew" class="mt-4 flex items-center justify-between border-t pt-4">
+          <div><p class="text-sm font-medium">自动续费</p></div>
+          <button type="button" role="switch" :aria-checked="autoRenew" :disabled="busy" class="relative h-6 w-11 rounded-full transition-colors disabled:opacity-50" :class="autoRenew ? 'bg-primary' : 'bg-muted'" @click="saveSetting('auto_renew', !autoRenew, autoRenew)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="autoRenew ? 'left-[22px]' : 'left-0.5'" /></button>
+        </div>
+      </section>
+
+      <section class="rounded-xl border bg-card p-5">
+        <div class="flex items-center gap-2 text-sm font-semibold"><Gift :size="17" />礼品卡</div>
+        <form class="mt-3 flex gap-2" @submit.prevent="redeemCard">
+          <input v-model="giftCard" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" placeholder="请输入礼品卡卡密" />
+          <button class="h-10 shrink-0 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !giftCard.trim()">兑换</button>
         </form>
       </section>
 
-      <section v-if="hasRemindExpire || hasRemindTraffic" class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><Shield :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.reminderPreferences') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.reminderHint') }}</p></div></div>
-        <div class="space-y-4 p-5">
-          <label v-if="hasRemindExpire" class="flex items-center justify-between gap-4 text-sm"><span>{{ t('profile.expiryReminder') }}</span><input v-model="remindExpire" type="checkbox" class="size-4 accent-foreground" /></label>
-          <label v-if="hasRemindTraffic" class="flex items-center justify-between gap-4 text-sm"><span>{{ t('profile.trafficReminder') }}</span><input v-model="remindTraffic" type="checkbox" class="size-4 accent-foreground" /></label>
-          <button class="h-9 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="saveReminders">{{ t('common.save') }}</button>
+      <div class="pt-1"><h2 class="text-base font-semibold">个性化</h2></div>
+      <section class="space-y-3">
+        <div v-if="hasRemindExpire" class="rounded-xl border bg-card p-4">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0"><p class="text-sm font-medium">到期邮件提醒</p><p class="mt-1 text-xs leading-5 text-muted-foreground">订阅即将到期时将会收到邮件提醒</p></div>
+            <button type="button" role="switch" :aria-checked="remindExpire" :disabled="busy" class="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50" :class="remindExpire ? 'bg-primary' : 'bg-muted'" @click="saveSetting('remind_expire', !remindExpire, remindExpire)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="remindExpire ? 'left-[22px]' : 'left-0.5'" /></button>
+          </div>
+        </div>
+        <div v-if="hasRemindTraffic" class="rounded-xl border bg-card p-4">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0"><p class="text-sm font-medium">流量邮件提醒</p><p class="mt-1 text-xs leading-5 text-muted-foreground">当订阅流量即将耗净会收到邮件提醒</p></div>
+            <button type="button" role="switch" :aria-checked="remindTraffic" :disabled="busy" class="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50" :class="remindTraffic ? 'bg-primary' : 'bg-muted'" @click="saveSetting('remind_traffic', !remindTraffic, remindTraffic)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="remindTraffic ? 'left-[22px]' : 'left-0.5'" /></button>
+          </div>
         </div>
       </section>
 
-      <section class="rounded-xl border bg-card">
-        <div class="flex items-center gap-3 border-b p-5"><div class="grid size-9 place-items-center rounded-lg bg-secondary"><Monitor :size="18" /></div><div><h2 class="font-semibold">{{ t('profile.activeSessions') }}</h2><p class="text-xs text-muted-foreground">{{ t('profile.sessionsHint') }}</p></div></div>
-        <div v-if="sessions.length" class="divide-y">
-          <div v-for="(session, index) in sessions" :key="session.id ?? index" class="flex items-start justify-between gap-4 p-4"><div class="min-w-0"><p class="break-all text-sm font-medium">{{ session.device || session.user_agent || session.name || 'Session' }}</p><p class="mt-1 break-all text-xs text-muted-foreground">{{ session.ip || session.ip_address || session.address || '' }}</p></div><p class="shrink-0 text-xs text-muted-foreground">{{ session.last_active || session.created_at || session.updated_at || '' }}</p></div>
+      <section class="rounded-xl border bg-card p-4">
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><KeyRound :size="16" />修改密码</div><p class="mt-1 text-xs leading-5 text-muted-foreground">如果您的密码发生泄漏，可以在此重置密码</p></div>
+          <button class="h-9 shrink-0 rounded-md border px-3 text-sm hover:bg-secondary" @click="showPasswordForm = !showPasswordForm">修改密码</button>
         </div>
-        <p v-else class="p-5 text-sm text-muted-foreground">{{ t('profile.noSessions') }}</p>
+        <form v-if="showPasswordForm" class="mt-4 space-y-3 border-t pt-4" @submit.prevent="submitPassword">
+          <input v-model="oldPassword" type="password" autocomplete="current-password" required placeholder="请输入当前密码" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="请输入新密码（至少8位）" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <input v-model="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="请再次输入新密码" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <button class="h-9 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">确认修改</button>
+        </form>
       </section>
 
-      <section class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-destructive/20 bg-card p-5">
-        <div><h2 class="font-semibold">{{ t('profile.resetSecurity') }}</h2><p class="mt-1 text-sm text-muted-foreground">{{ t('profile.resetHint') }}</p></div>
-        <button class="h-9 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">{{ t('profile.resetSecurity') }}</button>
+      <section class="rounded-xl border bg-card p-4">
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><RefreshCw :size="16" />重置订阅链接</div><p class="mt-1 text-xs leading-5 text-muted-foreground">当你的订阅地址或账户发生泄漏被他人滥用时，可以在此重置订阅信息。避免带来不必要的损失。</p></div>
+          <button class="h-9 shrink-0 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">重置订阅</button>
+        </div>
       </section>
     </template>
   </div>
