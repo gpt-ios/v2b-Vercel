@@ -153,8 +153,8 @@ async function submit() {
             <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
             <div v-if="whitelistEnabled" class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
               <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="isChinese ? '邮箱用户名' : 'Email username'" />
-              <span class="flex shrink-0 items-center border-l px-2 text-sm text-muted-foreground">@</span>
-              <select v-model="selectedEmailSuffix" required class="w-[42%] min-w-0 shrink bg-transparent px-1 text-sm outline-none sm:px-2" aria-label="Email domain">
+              <span class="flex shrink-0 items-center border-l pl-1.5 pr-0.5 text-sm text-muted-foreground">@</span>
+              <select v-model="selectedEmailSuffix" required class="w-auto max-w-[55%] min-w-0 shrink bg-transparent pl-0 pr-1 text-sm outline-none" aria-label="Email domain">
                 <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">{{ suffix }}</option>
               </select>
             </div>
