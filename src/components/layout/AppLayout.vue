@@ -59,7 +59,7 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
     </aside>
 
     <div class="lg:pl-[248px]">
-      <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-xl sm:px-6">
+      <header class="sticky top-0 z-40 flex h-16 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-xl sm:px-6">
         <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('nav.workspace')" @click="mobileOpen = !mobileOpen"><Menu :size="19" /></button>
         <span class="text-sm font-medium">{{ title }}</span>
         <div class="ml-auto flex items-center gap-1">
@@ -69,7 +69,7 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
             <button type="button" class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-expanded="accountMenuOpen" :title="t('layout.account')" @click="accountMenuOpen = !accountMenuOpen">
               <UserRound :size="17" :stroke-width="1.7" />
             </button>
-            <div v-if="accountMenuOpen" class="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/10">
+            <div v-if="accountMenuOpen" class="absolute right-0 top-full z-[60] mt-3 w-44 origin-top-right overflow-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/10">
               <RouterLink to="/profile" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground" @click="accountMenuOpen = false">
                 <UserRound :size="16" :stroke-width="1.7" class="text-muted-foreground" />
                 <span>{{ t('nav.profile') }}</span>
