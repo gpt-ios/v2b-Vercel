@@ -84,8 +84,11 @@ onMounted(load)
       <div v-if="loading" class="px-5 py-8 text-center text-sm text-white/80">{{ t('common.loading') }}</div>
       <div v-else-if="!notices.length" class="px-5 py-8 text-center text-sm text-muted-foreground">{{ t('dashboard.noAnnouncements') }}</div>
       <template v-else>
-        <button type="button" class="group relative mx-4 mt-3 flex min-h-36 w-[calc(100%-2rem)] flex-col items-center justify-center overflow-hidden rounded-xl bg-white/5 px-5 py-6 text-center text-white transition hover:bg-white/10" @click="openNotice(activeNotice)">
-          <span class="text-lg font-semibold drop-shadow">{{ activeNotice?.title || activeNotice?.subject || t('dashboard.announcement') }}<span v-if="noticeDate(activeNotice)" class="ml-2 text-sm font-medium opacity-90">（{{ noticeDate(activeNotice) }}）</span></span>
+        <button type="button" class="group relative mx-4 mt-3 flex min-h-36 w-[calc(100%-2rem)] flex-col items-end justify-end overflow-hidden rounded-xl bg-transparent px-5 py-6 text-left text-white transition" @click="openNotice(activeNotice)">
+          <span class="w-full text-left">
+            <span class="block text-lg font-semibold drop-shadow">{{ activeNotice?.title || activeNotice?.subject || t('dashboard.announcement') }}</span>
+            <span v-if="noticeDate(activeNotice)" class="mt-1 block text-sm font-medium text-white/85 drop-shadow">{{ noticeDate(activeNotice) }}</span>
+          </span>
         </button>
         <div class="flex items-center justify-between gap-3 px-4 py-3">
           <button type="button" class="inline-flex h-9 items-center gap-1 rounded-lg border border-white/35 bg-white/10 px-3 text-sm text-white transition hover:bg-white/20" @click="changeNotice(-1)"><ChevronLeft :size="16" />上一条</button>
