@@ -174,7 +174,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     </section>
 
     <Transition name="doc-fade">
-      <div v-if="selectedDoc" class="fixed inset-0 z-[130] m-0 h-[100dvh] w-screen bg-black/45" @click.self="closeDrawer">
+      <div v-if="selectedDoc" class="fixed inset-0 z-[130] m-0 h-[100dvh] w-screen" style="background-color: rgba(0, 0, 0, 0.48);" @click.self="closeDrawer">
         <Transition name="doc-drawer" appear>
           <aside
             v-if="selectedDoc"
