@@ -36,7 +36,7 @@ function normalizeCategories(payload) {
   if (Array.isArray(data)) {
     const grouped = new Map()
     data.forEach((article) => {
-      const category = String(valueOf(article, ['category'], '未分类'))
+      const category = String(valueOf(article, ['category'], tr('未分类', 'Uncategorized')))
       if (!grouped.has(category)) grouped.set(category, [])
       grouped.get(category).push(article)
     })
@@ -61,7 +61,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : date.toISOString().slice(0, 10)
 }
 function articleTitle(article) {
-  return valueOf(article, ['title', 'name'], '未命名文档')
+  return valueOf(article, ['title', 'name'], tr('未命名文档', 'Untitled document'))
 }
 function articleDate(article) {
   return formatDate(valueOf(article, ['updated_at', 'updatedAt', 'created_at', 'createdAt']))
@@ -91,7 +91,7 @@ async function loadKnowledge(keyword = '') {
     const response = await fetchKnowledge({ language: locale.value, ...(keyword ? { keyword } : {}) })
     categories.value = normalizeCategories(response)
   } catch (err) {
-    error.value = err?.message || '文档加载失败，请稍后重试。'
+    error.value = err?.message || tr('文档加载失败，请稍后重试。', 'Failed to load documentation. Please try again.')
     categories.value = []
   } finally {
     loading.value = false
@@ -109,7 +109,7 @@ async function openArticle(article) {
     selectedDoc.value = { ...article, ...record }
   } catch (err) {
     articleBody.value = ''
-    error.value = err?.message || '文章内容加载失败，请稍后重试。'
+    error.value = err?.message || tr('文章内容加载失败，请稍后重试。', 'Failed to load article. Please try again.')
   } finally {
     detailLoading.value = false
   }
@@ -133,20 +133,20 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
       <input
         v-model="search"
         type="search"
-        placeholder="搜索文档..."
+         :placeholder="tr('搜索文档...', 'Search documentation...')"
         class="h-11 w-full rounded-xl border bg-card pl-10 pr-4 text-sm outline-none transition-shadow placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
       />
     </div>
 
     <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
       <LoaderCircle :size="17" class="animate-spin" />
-      正在加载文档...
+      {{ tr('正在加载文档...', 'Loading documentation...') }}
     </div>
     <div v-else-if="error && !categories.length" class="rounded-xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
       {{ error }}
     </div>
     <div v-else-if="!filteredCategories.length" class="rounded-xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-      没有找到相关文档
+      {{ tr('没有找到相关文档', 'No matching documents found') }}
     </div>
     <section v-for="group in filteredCategories" :key="group.name" class="space-y-4">
       <div class="flex items-center gap-2">
@@ -167,7 +167,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
           </div>
           <div class="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <CalendarDays :size="13" />
-            <span>最后更新：{{ articleDate(item) || '—' }}</span>
+            <span>{{ tr('最后更新：', 'Last updated: ') }}{{ articleDate(item) || '—' }}</span>
           </div>
         </button>
       </div>
@@ -188,7 +188,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
               <h2 class="text-base font-semibold">{{ articleTitle(selectedDoc) }}</h2>
               <button
                 type="button"
-                aria-label="关闭"
+                 :aria-label="tr('关闭', 'Close')"
                 class="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 @click="closeDrawer"
               >
@@ -198,7 +198,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
             <div class="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
               <div v-if="detailLoading" class="flex items-center gap-2 py-8 text-sm text-muted-foreground">
                 <LoaderCircle :size="17" class="animate-spin" />
-                正在加载文章...
+                {{ tr('正在加载文章...', 'Loading article...') }}
               </div>
               <article v-else class="doc-content text-sm leading-7" v-html="renderBody(articleBody)" />
             </div>
