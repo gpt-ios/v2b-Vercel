@@ -84,10 +84,24 @@ const messages = computed(() => normalizeMessages(detail.value))
 const ticketId = computed(() => idOf(unwrap(selected.value) || {}))
 const isClosed = computed(() => /closed|close|关闭|已关闭|resolved|完成/i.test(statusOf(unwrap(selected.value) || {})))
 function isStaffMessage(item) {
+  if (item?.is_me === true || item?.is_me === 1 || item?.is_me === '1') return false
+  if (item?.is_me === false || item?.is_me === 0 || item?.is_me === '0') return true
   const role = String(pick(item, ['role', 'user_type', 'sender_type', 'author_type', 'type'], '')).toLowerCase()
   if (/admin|staff|客服|管理员|support/.test(role)) return true
   if (item?.is_admin === true || item?.is_staff === true || item?.admin_id) return true
   return false
+}
+function messageParts(value) {
+  const raw = String(value ?? '')
+  const urls = raw.match(/https?:\\/\\/[^\\s]+/g) || []
+  const images = urls.filter(url => /\\.(png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(url) || /(^|\\.)i\\.ibb\\.co\\//i.test(url))
+  let text = raw
+  for (const url of images) text = text.replace(url, '')
+  if (images.length) text = text.replace(/^\\s*图片链接：?\\s*$/gm, '')
+  return { text: text.trim(), images }
+}
+function messageText(item) {
+  return pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.value.subject ? ticketData.value : selected.value))
 }
 
 async function loadTickets() {
@@ -266,14 +280,24 @@ onMounted(loadTickets)
           <div v-for="(item, index) in messages" :key="item.id ?? index" class="flex" :class="isStaffMessage(item) ? 'justify-start' : 'justify-end'">
             <div class="max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[75%]" :class="isStaffMessage(item) ? 'rounded-tl-md border bg-card text-foreground' : 'rounded-tr-md bg-sky-100 text-slate-800 dark:bg-slate-700 dark:text-slate-100'">
               <p class="mb-1 text-[11px] opacity-60">{{ isStaffMessage(item) ? pick(item, ['username', 'user_name', 'author'], t('tickets.support')) : t('tickets.me') }} · {{ dateOf(pick(item, ['created_at', 'createdAt', 'time'], pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt'])))) }}</p>
-              <p class="whitespace-pre-wrap break-words text-sm leading-6">{{ pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
+              <p v-if="messageParts(messageText(item)).text" class="whitespace-pre-wrap break-words text-sm leading-6">{{ messageParts(messageText(item)).text }}</p>
+              <div v-if="messageParts(messageText(item)).images.length" class="mt-2 space-y-2">
+                <a v-for="url in messageParts(messageText(item)).images" :key="url" :href="url" target="_blank" rel="noopener noreferrer" class="block">
+                  <img :src="url" alt="Ticket attachment" loading="lazy" class="max-h-72 max-w-full rounded-lg object-contain" />
+                </a>
+              </div>
             </div>
           </div>
         </template>
         <div v-else class="flex justify-end">
           <div class="max-w-[85%] rounded-2xl rounded-tr-md bg-sky-100 px-4 py-3 text-slate-800 dark:bg-slate-700 dark:text-slate-100 sm:max-w-[75%]">
             <p class="mb-1 text-[11px] opacity-60">{{ t('tickets.me') }} · {{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</p>
-            <p class="whitespace-pre-wrap break-words text-sm leading-6">{{ pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
+            <p v-if="messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).text" class="whitespace-pre-wrap break-words text-sm leading-6">{{ messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).text }}</p>
+            <div v-if="messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).images.length" class="mt-2 space-y-2">
+              <a v-for="url in messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).images" :key="url" :href="url" target="_blank" rel="noopener noreferrer" class="block">
+                <img :src="url" alt="Ticket attachment" loading="lazy" class="max-h-72 max-w-full rounded-lg object-contain" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
