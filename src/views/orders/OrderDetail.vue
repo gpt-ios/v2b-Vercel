@@ -65,7 +65,7 @@ const statusText = computed(() => {
 })
 const canPay = computed(() => {
   const raw = field(detail.value, ['status_text', 'status_name', 'status_label', 'status'], '')
-  return /pending|unpaid|待支付|待付款|未支付/i.test(String(raw))
+  return !/paid|complete|success|cancel|expire|已支付|已完成|已取消|已过期/i.test(String(raw))
 })
 async function load() {
   loading.value = true
