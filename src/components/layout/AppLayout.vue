@@ -63,7 +63,7 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
         <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('nav.workspace')" @click="mobileOpen = !mobileOpen"><Menu :size="19" /></button>
         <span class="min-w-0 truncate text-sm font-medium">{{ title }}</span>
         <div class="ml-auto flex items-center gap-1">
-          <button class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span>{{ isChinese ? 'EN' : '中' }}</span></button>
+          <button class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span>{{ isChinese ? 'EN' : 'ZH' }}</span></button>
           <button class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="dark ? t('layout.lightTheme') : t('layout.darkTheme')" @click="toggleTheme"><Sun v-if="dark" :size="17" /><Moon v-else :size="17" /></button>
           <div class="relative ml-1 inline-flex shrink-0">
             <button type="button" class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-expanded="accountMenuOpen" :title="t('layout.account')" @click="accountMenuOpen = !accountMenuOpen">
