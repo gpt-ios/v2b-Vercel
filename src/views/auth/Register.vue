@@ -21,7 +21,7 @@ const notice = ref('')
 const dark = computed(() => store.state.theme === 'dark')
 const isChinese = computed(() => locale.value === 'zh-CN')
 const copy = computed(() => isChinese.value ? {
-  title: '创建账户', subtitle: '注册 XiaoV2Board 账户以开始使用。',
+  title: '创建账户', subtitle: '使用邮箱注册账号并完成验证。',
   email: '邮箱', emailPlaceholder: '请输入邮箱',
   code: '邮箱验证码', codePlaceholder: '请输入邮箱验证码', sendCode: '获取验证码',
   password: '密码', passwordPlaceholder: '请设置登录密码',
