@@ -141,20 +141,20 @@ async function submit() {
       </button>
     </div>
 
-    <div class="w-full max-w-[420px]">
+    <div class="w-full min-w-0 max-w-[420px]">
       <div class="mb-8 flex flex-col items-center justify-center text-center">
         <span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span>
       </div>
-      <div class="rounded-xl border bg-card p-7 shadow-sm">
+      <div class="min-w-0 rounded-xl border bg-card p-5 shadow-sm sm:p-7">
         <h1 class="text-xl font-semibold tracking-tight">{{ copy.title }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ copy.subtitle }}</p>
         <form class="mt-6 space-y-4" @submit.prevent="submit">
           <div class="space-y-2">
             <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
-            <div v-if="whitelistEnabled" class="flex h-10 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
+            <div v-if="whitelistEnabled" class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
               <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="isChinese ? '邮箱用户名' : 'Email username'" />
-              <span class="flex items-center border-l px-2 text-sm text-muted-foreground">@</span>
-              <select v-model="selectedEmailSuffix" required class="max-w-[48%] bg-transparent px-2 text-sm outline-none" aria-label="Email domain">
+              <span class="flex shrink-0 items-center border-l px-2 text-sm text-muted-foreground">@</span>
+              <select v-model="selectedEmailSuffix" required class="w-[42%] min-w-0 shrink bg-transparent px-1 text-sm outline-none sm:px-2" aria-label="Email domain">
                 <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">{{ suffix }}</option>
               </select>
             </div>
@@ -162,9 +162,9 @@ async function submit() {
           </div>
           <div class="space-y-2">
             <label for="email-code" class="text-sm font-medium">{{ copy.code }}</label>
-            <div class="flex gap-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.codePlaceholder" />
-              <button type="button" class="h-10 shrink-0 rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
+              <button type="button" class="h-10 w-full rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
                 {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
               </button>
             </div>
