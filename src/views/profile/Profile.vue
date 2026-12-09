@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { AlertCircle, Check, KeyRound, LoaderCircle, RefreshCw, Shield, UserRound, Wallet, Gift, Repeat2 } from 'lucide-vue-next'
 import { getUserInfo, changePassword, resetSecurity, updateRemindSettings, redeemGiftCard } from '@/api/user'
 import { createOrderDeposit } from '@/api/wallet'
+import { appConfig } from '@/config'
 
 const { t, locale } = useI18n()
 const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
@@ -177,7 +178,7 @@ onMounted(loadProfile)
         </div>
       </section>
 
-      <section class="rounded-xl border bg-card p-5">
+      <section v-if="appConfig.showGiftCardRedeem" class="rounded-xl border bg-card p-5">
         <div class="flex items-center gap-2 text-sm font-semibold"><Gift :size="17" />{{ tr('礼品卡', 'Gift card') }}</div>
         <form class="mt-3 flex gap-2" @submit.prevent="redeemCard">
           <input v-model="giftCard" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"  :placeholder="tr('请输入礼品卡卡密', 'Enter gift card code')" />
