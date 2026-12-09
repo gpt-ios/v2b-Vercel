@@ -25,6 +25,14 @@ function noticeDate(n) { const raw = pick(n, ['created_at', 'published_at', 'upd
 function openNotice(n) { selectedNotice.value = n; noticeDialogOpen.value = true }
 function changeNotice(step) { if (notices.value.length) activeNoticeIndex.value = (activeNoticeIndex.value + step + notices.value.length) % notices.value.length }
 function goShop() { router.push('/shop') }
+function goRenew() {
+  const planId = pick(subscribe.value, ['plan_id', 'planId'])
+  if (planId !== null && String(planId).trim() !== '') {
+    router.push(`/shop/${encodeURIComponent(String(planId))}`)
+    return
+  }
+  router.push('/shop')
+}
 
 function pick(obj, keys) {
   for (const key of keys) {
@@ -98,7 +106,7 @@ onMounted(load)
       <section class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
         <h2 class="text-2xl font-bold tracking-tight">套餐已过期</h2>
         <p class="mt-2 text-sm text-white/75">请先续费后再使用流量与订阅功能</p>
-        <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goShop">立即续费 <ArrowRight class="ml-1 inline" :size="15" /></button>
+        <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goRenew">立即续费 <ArrowRight class="ml-1 inline" :size="15" /></button>
       </section>
       <div class="grid gap-3 sm:grid-cols-3">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
@@ -106,7 +114,7 @@ onMounted(load)
           <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
-        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goRenew">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
           <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">续费订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">对您当前的订阅进行续费</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
