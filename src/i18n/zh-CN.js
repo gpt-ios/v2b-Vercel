@@ -214,9 +214,8 @@ export default {
     app: { name: 'XiaoV2Board' },
     nav: {
       overview: '概览', workspace: '工作空间', account: '账户管理',
-      dashboard: '仪表盘', plans: '套餐购买', subscription: '我的订阅',
-      servers: '节点列表', traffic: '流量记录', orders: '订单管理',
-      wallet: '余额充值', invite: '邀请返利', tickets: '工单系统', profile: '个人中心',
+      dashboard: '仪表盘', docs: '使用文档', plans: '购买订阅',
+      servers: '节点状态', orders: '我的订单', invite: '我的邀请', tickets: '我的工单', profile: '个人中心',
     },
     layout: {
       account: '我的账户', signOut: '退出登录', help: '帮助', notifications: '通知',
