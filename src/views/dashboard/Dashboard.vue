@@ -50,7 +50,7 @@ const planName = computed(() => {
   return pick(subscribe.value, ['plan_name', 'name'])
     || pick(nested, ['name', 'plan_name', 'title'])
     || pick(currentPlan.value, ['name', 'plan_name', 'title'])
-    || '套餐'
+    || tr('套餐', 'Plan')
 })
 function timestamp(value) {
   if (value === null || value === undefined || value === '') return null
