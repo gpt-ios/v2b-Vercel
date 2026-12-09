@@ -149,7 +149,7 @@ async function submit() {
     </div>
 
     <div class="w-full min-w-0 max-w-[380px]">
-      <div class="mb-8 flex flex-col items-center justify-center text-center"><span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span></div>
+      <div class="mb-8 flex flex-col items-start justify-start text-left"><span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span></div>
       <div class="min-w-0 rounded-xl border bg-card p-5 shadow-sm sm:p-7">
         <h1 class="text-xl font-semibold tracking-tight">{{ copy.title }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ copy.subtitle }}</p>
