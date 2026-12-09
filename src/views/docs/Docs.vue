@@ -165,7 +165,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
             <span class="text-sm font-semibold">{{ articleTitle(item) }}</span>
             <ChevronRight :size="17" class="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </div>
-          <div class="mt-auto flex items-center gap-1.5 pt-5 text-xs text-muted-foreground">
+          <div class="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <CalendarDays :size="13" />
             <span>最后更新：{{ articleDate(item) || '—' }}</span>
           </div>
