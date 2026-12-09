@@ -119,16 +119,22 @@ async function createOrder() {
     const payload = { plan_id: field(plan.value, ['id', 'plan_id']), period: selectedPeriod.value }
     if (couponVerified.value && couponCode.value.trim()) payload.coupon_code = couponCode.value.trim()
     createdOrder.value = unwrap(await submitOrder(payload))
-    const response = unwrap(await getPaymentMethods())
-    paymentMethods.value = Array.isArray(response) ? response : response?.payment_methods || response?.methods || response?.list || []
-    selectedMethod.value = paymentMethods.value.length ? String(field(paymentMethods.value[0], ['id', 'method', 'value'])) : ''
-    notice.value = t('shop.orderCreated')
+    if (!orderNo.value) {
+      error.value = t('shop.orderNoMissing')
+      return
+    }
+    await router.push({
+      name: 'OrderDetail',
+      params: { tradeNo: orderNo.value },
+      query: { planId: String(field(plan.value, ['id', 'plan_id'])), period: selectedPeriod.value },
+    })
   } catch (e) {
     error.value = e?.message || t('shop.createError')
   } finally {
     submitting.value = false
   }
 }
+
 async function payOrder() {
   if (!orderNo.value || !selectedMethod.value) return
   submitting.value = true
