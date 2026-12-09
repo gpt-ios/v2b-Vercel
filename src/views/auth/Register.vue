@@ -16,6 +16,7 @@ const selectedEmailSuffix = ref('')
 const whitelistEnabled = computed(() => emailSuffixes.value.length > 0)
 const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value.trim()}@${selectedEmailSuffix.value}` : email.value.trim())
 const password = ref('')
+const confirmPassword = ref('')
 const emailCode = ref('')
 const inviteCode = ref('')
 const busy = ref(false)
@@ -30,6 +31,7 @@ const copy = computed(() => isChinese.value ? {
   email: '邮箱', emailPlaceholder: '请输入邮箱',
   code: '邮箱验证码', codePlaceholder: '请输入邮箱验证码', sendCode: '获取验证码',
   password: '密码', passwordPlaceholder: '请设置登录密码',
+  confirmPassword: '确认密码', confirmPasswordPlaceholder: '请再次输入密码',
   invite: '邀请码（选填）', invitePlaceholder: '请输入邀请码（如有）',
   submit: '注册', submitting: '正在注册…', sending: '发送中…',
   sent: '验证码已发送，请检查邮箱。', wait: '秒后重新发送',
@@ -41,6 +43,7 @@ const copy = computed(() => isChinese.value ? {
   email: 'Email', emailPlaceholder: 'Enter your email',
   code: 'Email verification code', codePlaceholder: 'Enter verification code', sendCode: 'Send code',
   password: 'Password', passwordPlaceholder: 'Create a password',
+  confirmPassword: 'Confirm password', confirmPasswordPlaceholder: 'Enter your password again',
   invite: 'Invitation code (optional)', invitePlaceholder: 'Enter invitation code if you have one',
   submit: 'Create account', submitting: 'Creating account…', sending: 'Sending…',
   sent: 'Verification code sent. Check your inbox.', wait: 's before resending',
@@ -104,6 +107,10 @@ async function sendCode() {
 async function submit() {
   error.value = ''
   notice.value = ''
+  if (password.value !== confirmPassword.value) {
+    error.value = isChinese.value ? '两次输入的密码不一致。' : 'The passwords do not match.'
+    return
+  }
   busy.value = true
   try {
     const payload = {
@@ -131,7 +138,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="relative grid min-h-screen place-items-center bg-background px-4 py-10 text-foreground">
+  <main class="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-background px-5 pb-10 pt-20 text-foreground sm:px-6 sm:py-12">
     <div class="absolute right-4 top-4 flex items-center gap-1 sm:right-6 sm:top-6">
       <button class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" type="button" :aria-label="isChinese ? 'Switch to English' : '切换到简体中文'" :title="copy.switchLanguage" @click="toggleLocale">
         <Languages :size="16" /><span>{{ isChinese ? 'EN' : '中文' }}</span>
@@ -141,52 +148,44 @@ async function submit() {
       </button>
     </div>
 
-    <div class="w-full min-w-0 max-w-[420px]">
-      <div class="mb-8 flex flex-col items-center justify-center text-center">
-        <span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span>
-      </div>
-      <div class="min-w-0 rounded-xl border bg-card p-5 shadow-sm sm:p-7">
-        <h1 class="text-xl font-semibold tracking-tight">{{ copy.title }}</h1>
+    <section class="w-full max-w-[420px] min-w-0">
+      <header class="mb-10 flex flex-col items-center justify-center text-center">
+        <span class="text-3xl font-semibold tracking-tight">XiaoV2Board</span>
+        <h1 class="mt-3 text-xl font-medium">{{ copy.title }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ copy.subtitle }}</p>
-        <form class="mt-6 space-y-4" @submit.prevent="submit">
-          <div class="space-y-2">
-            <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
-            <div v-if="whitelistEnabled" class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
-              <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="isChinese ? '邮箱用户名' : 'Email username'" />
-              <span class="flex shrink-0 items-center border-l px-2 text-sm text-muted-foreground">@</span>
-              <select v-model="selectedEmailSuffix" required class="w-[42%] min-w-0 shrink bg-transparent px-1 text-sm outline-none sm:px-2" aria-label="Email domain">
-                <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">{{ suffix }}</option>
-              </select>
-            </div>
-            <input v-else id="register-email" v-model.trim="email" type="email" required autocomplete="email" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.emailPlaceholder" />
-          </div>
-          <div class="space-y-2">
-            <label for="email-code" class="text-sm font-medium">{{ copy.code }}</label>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.codePlaceholder" />
-              <button type="button" class="h-10 w-full rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
-                {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
-              </button>
-            </div>
-          </div>
-          <div class="space-y-2">
-            <label for="register-password" class="text-sm font-medium">{{ copy.password }}</label>
-            <input id="register-password" v-model="password" type="password" required minlength="8" autocomplete="new-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.passwordPlaceholder" />
-          </div>
-          <div class="space-y-2">
-            <label for="invite-code" class="text-sm font-medium">{{ copy.invite }}</label>
-            <input id="invite-code" v-model.trim="inviteCode" autocomplete="off" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.invitePlaceholder" />
-          </div>
-          <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
-          <p v-if="notice" class="text-sm text-muted-foreground">{{ notice }}</p>
-          <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))">
-            {{ busy ? copy.submitting : copy.submit }}
+      </header>
+
+      <form class="space-y-4" @submit.prevent="submit">
+        <div v-if="whitelistEnabled" class="flex h-12 w-full min-w-0 overflow-hidden rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring">
+          <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-base outline-none" :placeholder="isChinese ? '邮箱' : 'Email'" />
+          <span class="flex shrink-0 items-center text-base text-muted-foreground">@</span>
+          <select v-model="selectedEmailSuffix" required class="w-[40%] min-w-0 shrink bg-transparent px-2 text-base outline-none" aria-label="Email domain">
+            <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">{{ suffix }}</option>
+          </select>
+        </div>
+        <input v-else id="register-email" v-model.trim="email" type="email" required autocomplete="email" class="h-12 w-full rounded-lg border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.emailPlaceholder" />
+
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-12 min-w-0 rounded-lg border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.codePlaceholder" />
+          <button type="button" class="h-12 w-full rounded-lg border bg-background px-4 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
+            {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
           </button>
-        </form>
-        <p class="mt-5 text-center text-sm text-muted-foreground">
-          <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.login }}</RouterLink>
-        </p>
-      </div>
-    </div>
+        </div>
+
+        <input id="register-password" v-model="password" type="password" required minlength="8" autocomplete="new-password" class="h-12 w-full rounded-lg border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.passwordPlaceholder" />
+        <input id="confirm-password" v-model="confirmPassword" type="password" required minlength="8" autocomplete="new-password" class="h-12 w-full rounded-lg border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.confirmPasswordPlaceholder" />
+        <input id="invite-code" v-model.trim="inviteCode" autocomplete="off" class="h-12 w-full rounded-lg border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.invitePlaceholder" />
+
+        <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
+        <p v-if="notice" class="text-sm text-muted-foreground">{{ notice }}</p>
+        <button class="h-12 w-full rounded-lg bg-foreground text-base font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))">
+          {{ busy ? copy.submitting : copy.submit }}
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-muted-foreground">
+        <RouterLink to="/login" class="font-medium text-foreground hover:underline">{{ copy.login }}</RouterLink>
+      </p>
+    </section>
   </main>
 </template>
