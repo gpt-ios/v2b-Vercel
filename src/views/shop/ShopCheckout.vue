@@ -43,9 +43,20 @@ function renderDescription(value) {
 }
 function priceOptions(item) {
   if (!item || typeof item !== 'object') return []
-  const explicit = item.periods || item.prices
-  if (Array.isArray(explicit)) return explicit.map((p) => ({ value: field(p, ['period', 'key', 'value', 'type']), label: field(p, ['label', 'name', 'title', 'period']), price: field(p, ['price', 'amount', 'total_amount']) })).filter(p => p.value !== '')
-  return Object.entries(item).filter(([key, value]) => /_price$/.test(key) && value !== null && value !== undefined && value !== '').map(([key, price]) => ({ value: key, label: key.replace(/_price$/, ''), price }))
+  const explicit = Array.isArray(item.periods) ? item.periods : Array.isArray(item.prices) ? item.prices : []
+  const options = explicit.map((p) => ({
+    value: field(p, ['period', 'key', 'value', 'type']),
+    label: field(p, ['label', 'name', 'title', 'period']),
+    price: field(p, ['price', 'amount', 'total_amount']),
+  })).filter(p => p.value !== '')
+  const known = new Set(options.map(p => String(p.value)))
+  // V2Board returns reset_price as a top-level price field; always include it
+  // even when the API also supplies a periods/prices array.
+  for (const [key, price] of Object.entries(item)) {
+    if (!/_price$/.test(key) || price === null || price === undefined || price === '' || known.has(key)) continue
+    options.push({ value: key, label: key.replace(/_price$/, ''), price })
+  }
+  return options
 }
 function periodLabel(option) {
   const labels = { reset: 'shop.resetPackage', reset_price: 'shop.resetPackage', month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
