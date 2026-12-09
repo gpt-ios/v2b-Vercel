@@ -8,6 +8,8 @@ const router = useRouter()
 import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
 import { getSubscribe, getUserInfo, getUserStats, getNotices, getUserConfig } from '@/api/dashboard'
 import { fetchPlanById, submitOrder } from '@/api/shop'
+import { fetchOrderList } from '@/api/orderlist'
+import { fetchTicketList } from '@/api/ticket'
 
 const loading = ref(true)
 const error = ref('')
@@ -15,6 +17,8 @@ const user = ref(null)
 const subscribe = ref(null)
 const currentPlan = ref(null)
 const stats = ref(null)
+const pendingOrderCount = ref(null)
+const processingTicketCount = ref(null)
 const notices = ref([])
 const siteConfig = ref(null)
 const resetConfirmOpen = ref(false)
@@ -206,6 +210,26 @@ function goRenew() {
   router.push('/shop')
 }
 
+function unwrapList(value, keys = ['list', 'orders', 'items', 'records', 'tickets']) {
+  let data = value
+  for (let i = 0; i < 5; i += 1) {
+    if (data && typeof data === 'object' && !Array.isArray(data) && data.data !== undefined) data = data.data
+    else break
+  }
+  if (Array.isArray(data)) return data
+  for (const key of keys) if (Array.isArray(data?.[key])) return data[key]
+  return []
+}
+function isPendingOrder(order) {
+  const raw = pick(order, ['status', 'status_text', 'state'], '')
+  if (String(raw) === '0') return true
+  return /pending|unpaid|待支付|待付款|未支付/i.test(String(raw))
+}
+function isProcessingTicket(ticket) {
+  const raw = pick(ticket, ['status', 'ticket_status'], '')
+  if (String(raw) === '0') return true
+  return /open|pending|处理中|待处理|进行中/i.test(String(raw))
+}
 function pick(obj, keys) {
   for (const key of keys) {
     if (obj?.[key] !== undefined && obj?.[key] !== null) return obj[key]
@@ -232,7 +256,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const results = await Promise.allSettled([getUserInfo(), getSubscribe(), getUserStats(), getNotices(), getUserConfig()])
+    const results = await Promise.allSettled([getUserInfo(), getSubscribe(), getUserStats(), getNotices(), getUserConfig(), fetchOrderList(), fetchTicketList()])
     if (results[0].status === 'fulfilled') user.value = results[0].value?.data || results[0].value
     if (results[1].status === 'fulfilled') {
       subscribe.value = results[1].value?.data || results[1].value
@@ -256,6 +280,8 @@ async function load() {
       activeNoticeIndex.value = 0
     }
     if (results[4].status === 'fulfilled') siteConfig.value = results[4].value?.data || results[4].value
+    if (results[5].status === 'fulfilled') pendingOrderCount.value = unwrapList(results[5].value, ['list', 'orders', 'items', 'data']).filter(isPendingOrder).length
+    if (results[6].status === 'fulfilled') processingTicketCount.value = unwrapList(results[6].value, ['list', 'tickets', 'items', 'records']).filter(isProcessingTicket).length
     if (results.every((result) => result.status === 'rejected')) {
       throw new Error(t('dashboard.loadError'))
     }
@@ -336,6 +362,16 @@ onMounted(load)
           <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(1)">下一条<ChevronRight :size="16" /></button>
         </div>
       </template>
+    </section>
+    <section v-if="(pendingOrderCount !== null && pendingOrderCount > 0) || (processingTicketCount !== null && processingTicketCount > 0)" class="space-y-2 rounded-2xl bg-white p-2">
+      <button v-if="processingTicketCount !== null && processingTicketCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3 text-left text-sky-800 transition hover:bg-sky-100" @click="router.push('/tickets')">
+        <span class="min-w-0 text-sm font-medium">您有 <strong class="font-bold tabular-nums">{{ processingTicketCount }}</strong> 个处理中工单</span>
+        <span class="shrink-0 text-sm font-medium underline underline-offset-4">查看详情</span>
+      </button>
+      <button v-if="pendingOrderCount !== null && pendingOrderCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-left text-amber-800 transition hover:bg-amber-100" @click="router.push('/orders')">
+        <span class="min-w-0 text-sm font-medium">您有 <strong class="font-bold tabular-nums">{{ pendingOrderCount }}</strong> 笔待支付订单</span>
+        <span class="shrink-0 text-sm font-medium underline underline-offset-4">查看详情</span>
+      </button>
     </section>
     <template v-if="planExpired">
       <section class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
