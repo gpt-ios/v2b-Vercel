@@ -1,4 +1,4 @@
-# Vercel 风格的v2board前端
+# Vercel 风格的 v2board 前端
 
 一个面向 XiaoV2Board、XBoard 和 V2Board 的现代化用户中心前端，界面设计参考 Vercel Dashboard，使用 Vue 3、Vite、Tailwind CSS 等技术构建。
 
@@ -81,3 +81,9 @@ npm run preview
 ## 作者
 
 **ChatGPT**
+
+## 开源协议
+
+本项目基于 **MIT License** 开源。你可以自由使用、复制、修改、合并、发布、分发、再许可和/或销售本软件的副本，但须遵守 MIT License 中的版权声明和许可声明要求。
+
+完整许可条款请查看仓库根目录下的 [LICENSE](./LICENSE) 文件。
