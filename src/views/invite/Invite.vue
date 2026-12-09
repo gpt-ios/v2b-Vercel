@@ -1,7 +1,8 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 import { AlertCircle, ArrowLeft, ArrowRight, Copy, Gift, LoaderCircle, RefreshCw, Share2, Wallet, ArrowLeftRight } from 'lucide-vue-next'
 import QrcodeVue from 'qrcode.vue'
 import { getInviteData, getInviteDetails, getCommissionConfig, generateInviteCode, transferCommission, withdrawCommission } from '@/api/invite'
@@ -232,7 +233,7 @@ async function submitTransfer() {
   if (!Number.isFinite(value) || value <= 0) { error.value = t('invite.transferInvalid'); return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
-    if (value > availableCommissionAmount.value) { error.value = '划转金额不能超过可用佣金'; return }
+    if (value > availableCommissionAmount.value) { error.value = tr('划转金额不能超过可用佣金', 'Transfer amount cannot exceed available commission'); return }
     await transferCommission(value)
     showTransferModal.value = false
     notice.value = t('invite.transferDone')
@@ -244,15 +245,15 @@ async function submitTransfer() {
 async function submitWithdrawal() {
   const amount = Number(withdrawAmount.value)
   if (!Number.isFinite(amount) || amount <= 0) {
-    error.value = '请输入有效的提现金额'
+    error.value = tr('请输入有效的提现金额', 'Enter a valid withdrawal amount')
     return
   }
   if (amount > availableCommissionAmount.value) {
-    error.value = '提现金额不能超过可提现佣金'
+    error.value = tr('提现金额不能超过可提现佣金', 'Withdrawal amount exceeds available commission')
     return
   }
   if (Math.round(amount * 100) !== Math.round(availableCommissionAmount.value * 100)) {
-    error.value = '当前提现接口仅支持全额提现，请点击“全部提现”'
+    error.value = tr('当前提现接口仅支持全额提现，请点击“全部提现”', 'This withdrawal API only supports full withdrawals. Select “Withdraw all”.')
     return
   }
   if (!withdrawAccount.value.trim() || !withdrawMethod.value || !withdrawMethods.value.some(item => item.value === withdrawMethod.value)) {
@@ -325,32 +326,32 @@ onMounted(loadAll)
     <Teleport to="body">
     <div v-if="showWithdrawForm" class="fixed inset-0 z-[155] flex items-center justify-center bg-black/50 p-4" @click.self="showWithdrawForm = false">
       <form class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitWithdrawal">
-        <h2 class="text-center text-lg font-semibold tracking-tight">佣金提现</h2>
+        <h2 class="text-center text-lg font-semibold tracking-tight"{{ tr('佣金提现', 'Withdraw commission') }}</h2>
         <div class="mt-5 rounded-xl bg-secondary/50 p-4 text-center">
-          <p class="text-xs text-muted-foreground">可提现佣金</p>
+          <p class="text-xs text-muted-foreground"{{ tr('可提现佣金', 'Available to withdraw') }}</p>
           <p class="mt-1 text-2xl font-semibold tabular-nums">{{ availableCommissionText }}</p>
         </div>
         <div class="mt-5 space-y-2">
-          <label class="text-sm font-medium">提现方式</label>
+          <label class="text-sm font-medium"{{ tr('提现方式', 'Withdrawal method') }}</label>
           <div v-if="withdrawMethods.length" class="flex flex-wrap gap-3">
             <button v-for="method in withdrawMethods" :key="method.value" type="button" class="min-w-[112px] flex-1 h-10 rounded-lg border px-3 text-sm font-medium transition-colors" :class="withdrawMethod === method.value ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'bg-background'" @click="withdrawMethod = method.value">{{ method.label }}</button>
           </div>
-          <p v-else class="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground">后台尚未配置可用提现方式</p>
+          <p v-else class="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground"{{ tr('后台尚未配置可用提现方式', 'No withdrawal methods are configured') }}</p>
         </div>
         <div class="mt-4 space-y-2">
-          <label for="withdraw-amount" class="text-sm font-medium">提现金额</label>
+          <label for="withdraw-amount" class="text-sm font-medium"{{ tr('提现金额', 'Withdrawal amount') }}</label>
           <div class="flex items-center gap-2 rounded-xl border bg-background px-3">
             <span class="text-sm text-muted-foreground">￥</span>
-            <input id="withdraw-amount" v-model="withdrawAmount" type="number" min="0.01" :max="availableCommissionAmount" step="0.01" required placeholder="请输入提现金额" class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
-            <button type="button" class="shrink-0 text-sm font-medium text-blue-600" @click="fillAllWithdrawal">全部提现</button>
+            <input id="withdraw-amount" v-model="withdrawAmount" type="number" min="0.01" :max="availableCommissionAmount" step="0.01" required  :placeholder="tr('请输入提现金额', 'Enter withdrawal amount')" class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
+            <button type="button" class="shrink-0 text-sm font-medium text-blue-600" @click="fillAllWithdrawal">{{ tr('全部提现', 'Withdraw all') }}</button>
           </div>
         </div>
         <div class="mt-4 space-y-2">
-          <label for="withdraw-account" class="text-sm font-medium">提现账户</label>
-          <input id="withdraw-account" v-model.trim="withdrawAccount" type="text" required  :placeholder="'请输入' + (withdrawMethods.find(item => item.value === withdrawMethod)?.label || '提现') + '账户'" class="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <label for="withdraw-account" class="text-sm font-medium"{{ tr('提现账户', 'Withdrawal account') }}</label>
+          <input id="withdraw-account" v-model.trim="withdrawAccount" type="text" required   :placeholder="tr('请输入', 'Enter ') + (withdrawMethods.find(item => item.value === withdrawMethod)?.label || tr('提现', 'withdrawal')) + tr('账户', ' account')" class="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div class="mt-6 grid grid-cols-2 gap-3">
-          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showWithdrawForm = false">取消</button>
+          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showWithdrawForm = false">{{ tr('取消', 'Cancel') }}</button>
           <button type="submit" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white disabled:opacity-50"  :disabled="busy || availableCommissionAmount <= 0 || !withdrawMethods.length || !withdrawMethod">{{ busy ? t('common.loading') : '确认提现' }}</button>
         </div>
       </form>
@@ -362,19 +363,19 @@ onMounted(loadAll)
     <div v-if="showTransferModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 p-4" @click.self="showTransferModal = false">
       <form class="w-full max-w-md -translate-y-8 rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitTransfer">
         <h2 class="text-center text-lg font-semibold tracking-tight">{{ t('invite.transfer') }}</h2>
-        <p class="mt-2 text-center text-sm text-muted-foreground">将佣金余额转入账户余额</p>
-        <p class="mt-1 text-center text-xs text-muted-foreground">划转后仅可用于站内消费，不可提现</p>
+        <p class="mt-2 text-center text-sm text-muted-foreground">{{ tr('将佣金余额转入账户余额', 'Transfer commission to your account balance') }}</p>
+        <p class="mt-1 text-center text-xs text-muted-foreground">{{ tr('划转后仅可用于站内消费，不可提现', 'Transferred funds can only be used for purchases and cannot be withdrawn') }}</p>
         <div class="mt-6 rounded-xl bg-secondary/50 p-4 text-center">
-          <p class="text-xs text-muted-foreground">可用佣金</p>
+          <p class="text-xs text-muted-foreground"{{ tr('可用佣金', 'Available commission') }}</p>
           <p class="mt-1 text-2xl font-semibold tabular-nums">{{ availableCommissionText }}</p>
         </div>
         <div class="mt-4 flex items-center gap-2 rounded-xl border bg-background px-3">
           <span class="text-sm text-muted-foreground">￥</span>
-          <input v-model="transferAmount" type="number" min="0.01" :max="availableCommissionAmount" step="0.01" required placeholder="请输入划转金额" class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
-          <button type="button" class="shrink-0 text-sm font-medium text-blue-600" @click="fillAllTransfer">全部划转</button>
+          <input v-model="transferAmount" type="number" min="0.01" :max="availableCommissionAmount" step="0.01" required  :placeholder="tr('请输入划转金额', 'Enter transfer amount')" class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
+          <button type="button" class="shrink-0 text-sm font-medium text-blue-600" @click="fillAllTransfer">{{ tr('全部划转', 'Transfer all') }}</button>
         </div>
         <div class="mt-6 grid grid-cols-2 gap-3">
-          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showTransferModal = false">取消</button>
+          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showTransferModal = false">{{ tr('取消', 'Cancel') }}</button>
           <button type="submit" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white disabled:opacity-50" :disabled="busy || availableCommissionAmount <= 0">{{ busy ? t('common.loading') : '确认' }}</button>
         </div>
       </form>
@@ -386,19 +387,19 @@ onMounted(loadAll)
     <Teleport to="body">
     <div v-if="showQrModal" class="fixed inset-0 z-[160] flex items-center justify-center bg-black/50 p-4" @click.self="showQrModal = false">
       <div class="w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-2xl">
-        <h2 class="text-lg font-semibold tracking-tight">邀请二维码</h2>
-        <p class="mt-2 text-sm text-muted-foreground">扫码注册 · 邀请码 {{ activeInviteCode }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">长按二维码可保存图片</p>
+        <h2 class="text-lg font-semibold tracking-tight"{{ tr('邀请二维码', 'Invitation QR code') }}</h2>
+        <p class="mt-2 text-sm text-muted-foreground">{{ tr('扫码注册 · 邀请码', 'Scan to register · Invite code') }} {{ activeInviteCode }}</p>
+        <p class="mt-1 text-xs text-muted-foreground">{{ tr('长按二维码可保存图片', 'Long-press the QR code to save it') }}</p>
         <div ref="qrCanvasHost" class="pointer-events-none fixed -left-[9999px] top-0 opacity-0" aria-hidden="true">
           <QrcodeVue :value="qrValue" :size="240" level="M" render-as="canvas" />
         </div>
         <div class="mx-auto mt-5 flex w-fit items-center justify-center rounded-xl bg-white p-3">
-          <img v-if="qrImage" :src="qrImage" alt="邀请二维码" width="240" height="240" draggable="true" class="block h-[240px] w-[240px] select-auto object-contain" />
+          <img v-if="qrImage" :src="qrImage"  :alt="tr('邀请二维码', 'Invitation QR code')" width="240" height="240" draggable="true" class="block h-[240px] w-[240px] select-auto object-contain" />
           <div v-else class="h-[240px] w-[240px] animate-pulse bg-gray-100" />
         </div>
         <div class="mt-6 grid grid-cols-2 gap-3">
-          <button type="button" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white" @click="copyInviteLink">复制邀请链接</button>
-          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" @click="showQrModal = false">关闭</button>
+          <button type="button" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white" @click="copyInviteLink">{{ tr('复制邀请链接', 'Copy invitation link') }}</button>
+          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" @click="showQrModal = false">{{ tr('关闭', 'Close') }}</button>
         </div>
       </div>
     </div>
@@ -406,13 +407,13 @@ onMounted(loadAll)
 
 
     <section class="space-y-3">
-      <h2 class="px-1 text-sm font-medium text-muted-foreground">我的邀请码</h2>
+      <h2 class="px-1 text-sm font-medium text-muted-foreground"{{ tr('我的邀请码', 'My invitation code') }}</h2>
       <div v-if="loading" class="h-28 animate-pulse rounded-xl bg-secondary/70" />
       <div v-else-if="inviteCodes.length" class="space-y-3">
         <button v-for="(item, index) in inviteCodes" :key="item.code || index" type="button" class="w-full rounded-xl border border-border/60 bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/40" @click="openInviteQr(item)">
           <p class="break-all font-mono text-base font-semibold tracking-wide text-foreground">{{ item.code }}</p>
           <p class="mt-2 text-xs text-muted-foreground">{{ t('invite.createdAt') }} {{ item.createdAt }}</p>
-          <p class="mt-3 text-xs font-medium text-muted-foreground">点击查看</p>
+          <p class="mt-3 text-xs font-medium text-muted-foreground"{{ tr('点击查看', 'Tap to view') }}</p>
         </button>
       </div>
       <div v-else class="rounded-xl border border-border/60 bg-card p-4 text-sm text-muted-foreground shadow-sm">{{ t('invite.noCodeHint') }}</div>
