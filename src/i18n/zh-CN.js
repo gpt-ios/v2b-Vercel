@@ -262,7 +262,7 @@ export default {
     app: { name: 'XiaoV2Board' },
     nav: {
       overview: '概览', workspace: '工作空间', account: '账户管理',
-      dashboard: '仪表盘', docs: '使用文档', plans: '购买订阅',
+      dashboard: '仪表盘', docs: '使用文档', plans: '购买订阅', traffic: '流量记录',
       servers: '节点状态', orders: '我的订单', invite: '我的邀请', tickets: '我的工单', profile: '个人中心',
     },
     layout: {
