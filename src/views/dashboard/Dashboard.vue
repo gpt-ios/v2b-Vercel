@@ -76,23 +76,21 @@ onMounted(load)
 <template>
   <div class="space-y-7">
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
-    <section class="overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-sm" :style="noticeImage(activeNotice) ? { backgroundImage: 'linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.42)),url(' + JSON.stringify(noticeImage(activeNotice)) + ')' } : { backgroundImage: 'linear-gradient(120deg,#202938,#475569)' }">
-      <div class="flex items-center justify-between gap-3 px-5 pt-4">
-        <h2 class="font-semibold tracking-tight drop-shadow">网站公告</h2>
-        <span v-if="notices.length" class="text-xs text-white/85 drop-shadow">第 {{ activeNoticeIndex + 1 }} 条，共 {{ notices.length }} 条</span>
+    <section class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="noticeImage(activeNotice) ? { backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice)) + ')' } : { backgroundImage: 'linear-gradient(135deg,#202938,#475569)' }">
+      <div class="relative z-10 flex items-center justify-between gap-3 px-5 pt-4">
+        <h2 class="text-sm font-semibold tracking-wide drop-shadow">网站公告</h2>
+        <span v-if="notices.length" class="rounded-full border border-white/25 bg-black/20 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">第 {{ activeNoticeIndex + 1 }} 条，共 {{ notices.length }} 条</span>
       </div>
-      <div v-if="loading" class="px-5 py-8 text-center text-sm text-white/80">{{ t('common.loading') }}</div>
-      <div v-else-if="!notices.length" class="px-5 py-8 text-center text-sm text-muted-foreground">{{ t('dashboard.noAnnouncements') }}</div>
+      <div v-if="loading" class="relative z-10 flex flex-1 items-center justify-center px-5 py-8 text-sm text-white/85">{{ t('common.loading') }}</div>
+      <div v-else-if="!notices.length" class="relative z-10 flex flex-1 items-center justify-center px-5 py-8 text-sm text-white/85">{{ t('dashboard.noAnnouncements') }}</div>
       <template v-else>
-        <button type="button" class="group relative mx-4 mt-3 flex min-h-36 w-[calc(100%-2rem)] flex-col items-end justify-end overflow-hidden rounded-xl bg-transparent px-5 py-6 text-left text-white transition" @click="openNotice(activeNotice)">
-          <span class="w-full text-left">
-            <span class="block text-lg font-semibold drop-shadow">{{ activeNotice?.title || activeNotice?.subject || t('dashboard.announcement') }}</span>
-            <span v-if="noticeDate(activeNotice)" class="mt-1 block text-sm font-medium text-white/85 drop-shadow">{{ noticeDate(activeNotice) }}</span>
-          </span>
+        <button type="button" class="relative z-10 flex min-h-36 flex-1 flex-col items-start justify-end px-5 pb-5 pt-8 text-left text-white outline-none transition focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80" @click="openNotice(activeNotice)">
+          <span class="block max-w-full text-left text-xl font-bold leading-snug tracking-tight drop-shadow-lg">{{ activeNotice?.title || activeNotice?.subject || t('dashboard.announcement') }}</span>
+          <span v-if="noticeDate(activeNotice)" class="mt-2 block text-sm font-medium text-white/85 drop-shadow">{{ noticeDate(activeNotice) }}</span>
         </button>
-        <div class="flex items-center justify-between gap-3 px-4 py-3">
-          <button type="button" class="inline-flex h-9 items-center gap-1 rounded-lg border border-white/35 bg-white/10 px-3 text-sm text-white transition hover:bg-white/20" @click="changeNotice(-1)"><ChevronLeft :size="16" />上一条</button>
-          <button type="button" class="inline-flex h-9 items-center gap-1 rounded-lg border border-border/70 bg-background/70 px-3 text-sm text-foreground transition hover:bg-secondary" @click="changeNotice(1)">下一条<ChevronRight :size="16" /></button>
+        <div class="relative z-10 flex items-center justify-between gap-3 border-t border-white/15 bg-black/10 px-4 py-3 backdrop-blur-[2px]">
+          <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(-1)"><ChevronLeft :size="16" />上一条</button>
+          <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(1)">下一条<ChevronRight :size="16" /></button>
         </div>
       </template>
     </section>
