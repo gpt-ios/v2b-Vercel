@@ -69,6 +69,7 @@ export default {
       noPlans: "No plans available",
       noPlansHint: "The plan endpoint returned no recognizable plan list.",
       plan: "Plan",
+      checkoutTitle: "Subscription configuration",
       selectPlan: "Select plan",
       selection: "Plan selection",
       selectedPlan: "Selected plan",
