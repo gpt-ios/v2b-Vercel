@@ -86,7 +86,6 @@ onMounted(load)
       <template v-else>
         <button type="button" class="group relative mx-4 mt-3 flex min-h-36 w-[calc(100%-2rem)] flex-col items-center justify-center overflow-hidden rounded-xl bg-slate-800 bg-cover bg-center px-5 py-6 text-center text-white transition hover:brightness-105" :style="noticeImage(activeNotice) ? { backgroundImage: 'linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.28)),url(' + JSON.stringify(noticeImage(activeNotice)) + ')' } : { backgroundImage: 'linear-gradient(120deg,#202938,#475569)' }" @click="openNotice(activeNotice)">
           <span class="text-lg font-semibold drop-shadow">{{ activeNotice?.title || activeNotice?.subject || t('dashboard.announcement') }}<span v-if="noticeDate(activeNotice)" class="ml-2 text-sm font-medium opacity-90">（{{ noticeDate(activeNotice) }}）</span></span>
-          <span class="mt-2 text-xs text-white/75">点击查看公告内容</span>
         </button>
         <div class="flex items-center justify-between gap-3 px-4 py-3">
           <button type="button" class="inline-flex h-9 items-center gap-1 rounded-lg border border-border/70 bg-background/70 px-3 text-sm text-foreground transition hover:bg-secondary" @click="changeNotice(-1)"><ChevronLeft :size="16" />上一条</button>
