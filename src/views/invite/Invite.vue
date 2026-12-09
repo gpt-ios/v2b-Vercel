@@ -81,7 +81,7 @@ const withdrawMethods = computed(() => {
   return source.map(item => {
     if (typeof item === 'string' || typeof item === 'number') {
       const value = String(item)
-      const labels = { usdt: 'USDT', alipay: '支付宝', wechat: '微信', paypal: 'PayPal' }
+      const labels = { usdt: 'USDT', alipay: tr('支付宝', 'Alipay'), wechat: tr('微信', 'WeChat'), paypal: 'PayPal' }
       return { value, label: labels[value.toLowerCase()] || value.toUpperCase() }
     }
     if (item && typeof item === 'object') {
@@ -275,7 +275,7 @@ onMounted(loadAll)
 
 <template>
   <div class="space-y-6">
-    <div v-if="loading" class="space-y-6" aria-label="正在加载邀请信息">
+    <div v-if="loading" class="space-y-6"  :aria-label="tr('正在加载邀请信息', 'Loading invitation information')">
       <section class="grid grid-cols-2 gap-3">
         <div v-for="n in 4" :key="'overview-loading-'+n" class="min-h-[112px] animate-pulse rounded-xl bg-secondary/70" />
       </section>
