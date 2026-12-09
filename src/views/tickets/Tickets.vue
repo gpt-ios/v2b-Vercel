@@ -93,11 +93,11 @@ function isStaffMessage(item) {
 }
 function messageParts(value) {
   const raw = String(value ?? '')
-  const urls = raw.match(/https?:\\/\\/[^\\s]+/g) || []
-  const images = urls.filter(url => /\\.(png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(url) || /(^|\\.)i\\.ibb\\.co\\//i.test(url))
+  const urls = raw.match(/https?:\/\/[^\s]+/g) || []
+  const images = urls.filter(url => /\.(png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(url) || /(^|\.)i\.ibb\.co\//i.test(url))
   let text = raw
   for (const url of images) text = text.replace(url, '')
-  if (images.length) text = text.replace(/^\\s*图片链接：?\\s*$/gm, '')
+  if (images.length) text = text.replace(/^\s*图片链接：?\s*$/gm, '')
   return { text: text.trim(), images }
 }
 function messageText(item) {
@@ -199,7 +199,7 @@ async function submitReply() {
   try {
     uploadingImages.value = true
     const imageUrls = await uploadTicketImages()
-    const content = [replyMessage.value.trim(), ...(imageUrls.length ? ['图片链接：', ...imageUrls] : [])].filter(Boolean).join('\\n\\n')
+    const content = [replyMessage.value.trim(), ...(imageUrls.length ? ['图片链接：', ...imageUrls] : [])].filter(Boolean).join('\n\n')
     await replyTicket(ticketId.value, content)
     replyMessage.value = ''
     imagePreviews.value.forEach(item => URL.revokeObjectURL(item.url))
