@@ -1,12 +1,13 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { Languages, Moon, Sun } from 'lucide-vue-next'
 import { getWebsiteConfig, register, sendEmailVerify } from '@/api/auth'
 
 const router = useRouter()
+const route = useRoute()
 const store = useStore()
 const { locale } = useI18n()
 const email = ref('')
@@ -21,7 +22,7 @@ const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value
 const password = ref('')
 const confirmPassword = ref('')
 const emailCode = ref('')
-const inviteCode = ref('')
+const inviteCode = ref(typeof route.query.code === 'string' ? route.query.code : '')
 const busy = ref(false)
 const sending = ref(false)
 const countdown = ref(0)
