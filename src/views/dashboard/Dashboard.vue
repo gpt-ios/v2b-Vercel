@@ -118,11 +118,30 @@ const subscriptionUrl = computed(() => {
   }
   return search(subscribe.value)
 })
+const appLogo = (name) => 'https://v2raysocks.com/applogo/?img=' + encodeURIComponent(name)
 const clientGroups = {
-  IOS: [{ name: 'Shadowrocket', scheme: 'shadowrocket://add/sub?url=' }, { name: 'Quantumult X', scheme: 'quantumult-x://add-resource?remote-resource=' }, { name: 'Surge', scheme: 'surge:///install-config?url=' }, { name: 'Loon', scheme: 'loon://import?sub=' }],
-  Android: [{ name: 'Clash For Android', scheme: 'clash://install-config?url=' }, { name: 'Clash Meta', scheme: 'clash://install-config?url=' }, { name: 'FlClash', scheme: 'flclash://install-config?url=' }],
-  MacOS: [{ name: 'ClashX', scheme: 'clashx://install-config?url=' }, { name: 'FlClash', scheme: 'flclash://install-config?url=' }, { name: 'Shadowrocket', scheme: 'shadowrocket://add/sub?url=' }, { name: 'Surge', scheme: 'surge:///install-config?url=' }],
-  Windows: [{ name: 'FlClash', scheme: 'flclash://install-config?url=' }, { name: 'Clash For Windows', scheme: 'clash://install-config?url=' }, { name: 'ClashVerge', scheme: 'clash-verge://install-config?url=' }],
+  IOS: [
+    { name: 'Shadowrocket', logo: appLogo('shadowrocket'), scheme: 'shadowrocket://add/sub?url=' },
+    { name: 'Quantumult X', logo: appLogo('quantumultx'), scheme: 'quantumult-x://add-resource?remote-resource=' },
+    { name: 'Surge', logo: appLogo('surge'), scheme: 'surge:///install-config?url=' },
+    { name: 'Loon', logo: appLogo('loon'), scheme: 'loon://import?sub=' },
+  ],
+  Android: [
+    { name: 'Clash For Android', logo: appLogo('clashforandroid'), scheme: 'clash://install-config?url=' },
+    { name: 'Clash Meta', logo: appLogo('clashmeta'), scheme: 'clash://install-config?url=' },
+    { name: 'FlClash', logo: 'https://icon.103516.xyz/App/FlClash.png', scheme: 'flclash://install-config?url=' },
+  ],
+  MacOS: [
+    { name: 'ClashX', logo: 'https://icon.103516.xyz/App/ClashX-01.png', scheme: 'clashx://install-config?url=' },
+    { name: 'FlClash', logo: 'https://icon.103516.xyz/App/FlClash.png', scheme: 'flclash://install-config?url=' },
+    { name: 'Shadowrocket', logo: appLogo('shadowrocket'), scheme: 'shadowrocket://add/sub?url=' },
+    { name: 'Surge', logo: appLogo('surge'), scheme: 'surge:///install-config?url=' },
+  ],
+  Windows: [
+    { name: 'FlClash', logo: 'https://icon.103516.xyz/App/FlClash.png', scheme: 'flclash://install-config?url=' },
+    { name: 'Clash For Windows', logo: appLogo('clashforwindows'), scheme: 'clash://install-config?url=' },
+    { name: 'ClashVerge', logo: appLogo('clashverge'), scheme: 'clash-verge://install-config?url=' },
+  ],
 }
 function openSubscriptionDialog() { subscriptionTab.value = 'IOS'; subscriptionCopied.value = false; subscriptionQrVisible.value = false; subscriptionDialogOpen.value = true }
 async function copySubscriptionUrl() {
@@ -260,7 +279,7 @@ onMounted(load)
         </div>
         
         <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground">选择客户端</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
-          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-xs font-bold text-foreground">{{ client.name.split(/\s+/).map(part => part[0]).join('').slice(0, 2) }}</span><span class="text-sm font-medium">导入到 {{ client.name }}</span></button></div>
+          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><img :src="client.logo" :alt="client.name + ' Logo'" class="size-10 shrink-0 rounded-xl object-contain" loading="lazy" /><span class="text-sm font-medium">导入到 {{ client.name }}</span></button></div>
         </div>
       </section>
     </div>
