@@ -43,8 +43,8 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
 
 <template>
   <div class="min-h-screen bg-background text-foreground">
-    <div v-if="mobileOpen" class="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 lg:hidden" @click="mobileOpen = false" />
-    <aside :class="['fixed left-0 top-16 bottom-0 z-[105] flex w-[248px] flex-col border-r bg-card transition-transform lg:inset-y-0 lg:z-50 lg:translate-x-0', mobileOpen ? 'translate-x-0' : '-translate-x-full']">
+    <div v-if="mobileOpen" class="fixed inset-0 z-[104] bg-black/40 lg:hidden" @click="mobileOpen = false" />
+    <aside :class="['fixed left-0 inset-y-0 z-[105] flex w-[248px] flex-col border-r bg-card transition-transform lg:inset-y-0 lg:z-50 lg:translate-x-0', mobileOpen ? 'translate-x-0' : '-translate-x-full']">
       <div class="flex h-16 items-center border-b px-5">
         <span class="font-semibold tracking-tight">XiaoV2Board</span>
       </div>
