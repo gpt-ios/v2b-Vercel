@@ -246,27 +246,21 @@ onMounted(loadTickets)
     </div>
 
     <section v-if="selected" class="space-y-4">
-      <button class="inline-flex h-8 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" @click="backToList"><ArrowLeft :size="15" />{{ t('tickets.back') }}</button>
-      <div class="rounded-xl border bg-card p-5">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div><p class="text-xs text-muted-foreground">Ticket #{{ ticketId ?? '—' }}</p><h2 class="mt-1 text-lg font-semibold">{{ titleOf(ticketData.subject ? ticketData : selected) }}</h2></div>
-          <span class="rounded-full border px-2.5 py-1 text-xs" :class="statusClass(selected)">{{ statusOf(selected) }}</span>
-        </div>
-        <dl class="mt-4 grid gap-3 border-t pt-4 text-sm sm:grid-cols-3">
-          <div><dt class="text-xs text-muted-foreground">{{ t('tickets.createdAt') }}</dt><dd class="mt-1">{{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">{{ t('tickets.priority') }}</dt><dd class="mt-1">{{ pick(ticketData, ['level', 'priority'], pick(selected, ['level', 'priority'], '—')) }}</dd></div>
-          <div><dt class="text-xs text-muted-foreground">{{ t('tickets.updatedAt') }}</dt><dd class="mt-1">{{ dateOf(pick(ticketData, ['updated_at', 'updatedAt'], pick(selected, ['updated_at', 'updatedAt']))) }}</dd></div>
-        </dl>
+      <div class="flex items-center gap-3">
+        <button class="inline-flex h-8 shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" @click="backToList"><ArrowLeft :size="15" />{{ t('tickets.back') }}</button>
+        <h1 class="min-w-0 truncate text-xl font-semibold tracking-tight">{{ titleOf(ticketData.subject ? ticketData : selected) }}</h1>
       </div>
 
       <div v-if="messages.length" class="space-y-3">
-        <div v-for="(item, index) in messages" :key="item.id ?? index" class="rounded-xl border bg-card p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-medium">{{ pick(item, ['username', 'user_name', 'author', 'role'], t('tickets.message') ) }}</p><p class="text-xs text-muted-foreground">{{ dateOf(pick(item, ['created_at', 'createdAt', 'time'])) }}</p></div>
-          <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{{ pick(item, ['message', 'content', 'reply', 'body'], JSON.stringify(item)) }}</p>
+        <div v-for="(item, index) in messages" :key="item.id ?? index" class="rounded-xl border border-sky-100 bg-sky-50/80 p-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
+          <p class="text-xs text-slate-500 dark:text-slate-400">{{ pick(item, ['username', 'user_name', 'author', 'role'], t('tickets.me')) }} · {{ dateOf(pick(item, ['created_at', 'createdAt', 'time'], pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt'])))) }}</p>
+          <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{{ pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
         </div>
       </div>
-      <div v-else-if="pick(ticketData, ['message', 'content', 'description'])" class="rounded-xl border bg-card p-4"><p class="whitespace-pre-wrap text-sm leading-6">{{ pick(ticketData, ['message', 'content', 'description']) }}</p></div>
-      <div v-else class="rounded-xl border bg-card p-5 text-sm text-muted-foreground">{{ t('tickets.noMessages') }}</div>
+      <div v-else class="rounded-xl border border-sky-100 bg-sky-50/80 p-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
+        <p class="text-xs text-slate-500 dark:text-slate-400">{{ t('tickets.me') }} · {{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</p>
+        <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{{ pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
+      </div>
 
       <section v-if="!isClosed" class="rounded-xl border bg-card p-5">
         <h3 class="font-semibold">{{ t('tickets.replyTitle') }}</h3>
