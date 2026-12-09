@@ -13,6 +13,7 @@ const email = ref('')
 const emailLocal = ref('')
 const emailSuffixes = ref([])
 const selectedEmailSuffix = ref('')
+const emailVerifyRequired = ref(true)
 const whitelistEnabled = computed(() => emailSuffixes.value.length > 0)
 const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value.trim()}@${selectedEmailSuffix.value}` : email.value.trim())
 const password = ref('')
@@ -59,6 +60,7 @@ async function loadEmailSuffixes() {
   try {
     const response = await getWebsiteConfig()
     const config = response?.data || response || {}
+    emailVerifyRequired.value = Number(config?.is_email_verify) === 1
     const suffixes = config?.email_whitelist_suffix
     if (Array.isArray(suffixes)) {
       emailSuffixes.value = suffixes
@@ -116,8 +118,8 @@ async function submit() {
     const payload = {
       email: emailAddress.value,
       password: password.value,
-      email_code: emailCode.value.trim(),
     }
+    if (emailVerifyRequired.value) payload.email_code = emailCode.value.trim()
     if (inviteCode.value.trim()) payload.invite_code = inviteCode.value.trim()
     const result = await register(payload)
     const data = result?.data || result
@@ -175,10 +177,10 @@ async function submit() {
             <label for="confirm-password" class="text-sm font-medium">{{ copy.confirmPassword }}</label>
             <input id="confirm-password" v-model="confirmPassword" type="password" required minlength="8" autocomplete="new-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.confirmPasswordPlaceholder" />
           </div>
-          <div class="space-y-2">
+          <div v-if="emailVerifyRequired" class="space-y-2">
             <label for="email-code" class="text-sm font-medium">{{ copy.code }}</label>
             <div class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
-              <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="copy.codePlaceholder" />
+              <input id="email-code" v-model.trim="emailCode" :required="emailVerifyRequired" autocomplete="one-time-code" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="copy.codePlaceholder" />
               <button type="button" class="h-full shrink-0 border-l bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
                 {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
               </button>
