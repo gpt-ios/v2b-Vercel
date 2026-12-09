@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { AlertCircle, ArrowLeft, ArrowRight, Copy, Gift, LoaderCircle, RefreshCw, Share2, Wallet, ArrowLeftRight } from 'lucide-vue-next'
@@ -23,6 +23,8 @@ const showTransferForm = ref(false)
 const showTransferModal = ref(false)
 const showQrModal = ref(false)
 const activeInviteCode = ref('')
+const qrImage = ref('')
+const qrCanvasHost = ref(null)
 const showWithdrawForm = ref(false)
 
 function unwrap(value) {
@@ -104,6 +106,14 @@ const inviteCodes = computed(() => {
 const inviteCode = computed(() => pick(data.value, ['invite_code', 'code', 'inviteCode'], pick(config.value, ['invite_code', 'code'], data.value?.codes?.[0]?.code)))
 const inviteUrl = computed(() => pick(data.value, ['invite_url', 'url', 'invite_link', 'link'], pick(config.value, ['invite_url', 'invite_link'])))
 const qrValue = computed(() => inviteUrl.value || activeInviteCode.value)
+watch([showQrModal, qrValue], async ([visible]) => {
+  qrImage.value = ''
+  if (!visible) return
+  await nextTick()
+  await nextTick()
+  const canvas = qrCanvasHost.value?.querySelector('canvas')
+  if (canvas) qrImage.value = canvas.toDataURL('image/png')
+})
 function openInviteQr(item) {
   activeInviteCode.value = item.code
   showQrModal.value = true
@@ -276,8 +286,12 @@ onMounted(loadAll)
         <h2 class="text-lg font-semibold tracking-tight">邀请二维码</h2>
         <p class="mt-2 text-sm text-muted-foreground">扫码注册 · 邀请码 {{ activeInviteCode }}</p>
         <p class="mt-1 text-xs text-muted-foreground">长按二维码可保存图片</p>
+        <div ref="qrCanvasHost" class="pointer-events-none fixed -left-[9999px] top-0 opacity-0" aria-hidden="true">
+          <QrcodeVue :value="qrValue" :size="240" level="M" render-as="canvas" />
+        </div>
         <div class="mx-auto mt-5 flex w-fit items-center justify-center rounded-xl bg-white p-3">
-          <QrcodeVue :value="qrValue" :size="200" level="M" render-as="svg" />
+          <img v-if="qrImage" :src="qrImage" alt="邀请二维码" width="240" height="240" draggable="true" class="block h-[240px] w-[240px] select-auto object-contain" />
+          <div v-else class="h-[240px] w-[240px] animate-pulse bg-gray-100" />
         </div>
         <div class="mt-6 grid grid-cols-2 gap-3">
           <button type="button" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white" @click="copyInviteLink">复制邀请链接</button>
