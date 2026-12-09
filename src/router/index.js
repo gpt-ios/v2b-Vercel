@@ -12,6 +12,7 @@ const routes = [
       { path: 'dashboard', name: 'Dashboard', component: () => import('@/views/dashboard/Dashboard.vue') },
       { path: 'shop', name: 'Shop', component: () => import('@/views/shop/Shop.vue') },
       { path: 'shop/:id', name: 'ShopCheckout', component: () => import('@/views/shop/ShopCheckout.vue') },
+      { path: 'order/:tradeNo', name: 'OrderDetail', component: () => import('@/views/orders/OrderDetail.vue') },
       { path: 'subscription', name: 'Subscription', component: () => import('@/views/subscription/Subscription.vue') },
       { path: 'orders', name: 'Orders', component: () => import('@/views/orders/Orders.vue') },
       { path: 'servers', name: 'Servers', component: () => import('@/views/servers/Servers.vue') },
