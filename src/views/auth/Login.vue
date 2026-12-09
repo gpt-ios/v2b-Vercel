@@ -68,7 +68,7 @@ async function submit() {
     </div>
 
     <div class="w-full max-w-[380px]">
-      <div class="mb-8 flex flex-col items-center justify-center text-center"><div class="mb-3 grid size-12 place-items-center rounded-xl bg-foreground text-background text-xl font-bold shadow-sm">V</div><span class="text-xl font-semibold tracking-tight">XiaoV2Board</span></div>
+      <div class="mb-8 flex flex-col items-center justify-center text-center"><div class="mb-3 grid size-16 place-items-center rounded-xl bg-foreground text-background text-2xl font-bold shadow-sm">V</div><span class="text-xl font-semibold tracking-tight">XiaoV2Board</span></div>
       <div class="rounded-xl border bg-card p-7 shadow-sm">
         <h1 class="text-xl font-semibold tracking-tight">{{ t('auth.welcome') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('auth.subtitle') }}</p>
         <form class="mt-6 space-y-4" @submit.prevent="submit">
