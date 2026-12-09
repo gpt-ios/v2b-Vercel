@@ -11,22 +11,22 @@ request.interceptors.request.use((config) => {
   const authData = localStorage.getItem('auth_data') || localStorage.getItem('token')
   if (authData) config.headers.Authorization = authData
 
-  // XBoard, V2Board and XiaoV2Board share the Laravel form-urlencoded
-  // request format used by the existing user API modules.
+  // V2Board 使用 JSON；XBoard 和 XiaoV2Board 使用表单格式。
+  const useFormUrlEncoded = ['xboard', 'xiaov2board'].includes(appConfig.panelType)
   if (
-    config.method?.toLowerCase() === 'post'
+    useFormUrlEncoded
+    && config.method?.toLowerCase() === 'post'
     && config.data
     && typeof FormData !== 'undefined'
     && !(config.data instanceof FormData)
   ) {
-    config.data = new URLSearchParams(
-      Object.entries(config.data).reduce((result, [key, value]) => {
-        if (value !== undefined && value !== null) {
-          result[key] = Array.isArray(value) ? value.join(',') : String(value)
-        }
-        return result
-      }, {}),
-    )
+    const formData = new URLSearchParams()
+    for (const [key, value] of Object.entries(config.data)) {
+      if (value !== undefined && value !== null) {
+        formData.append(key, Array.isArray(value) ? value.join(',') : String(value))
+      }
+    }
+    config.data = formData
     config.headers['Content-Type'] = 'application/x-www-form-urlencoded'
   }
 
