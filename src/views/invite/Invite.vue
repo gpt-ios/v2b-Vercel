@@ -322,6 +322,7 @@ onMounted(loadAll)
       
     </section>
 
+    <Teleport to="body">
     <div v-if="showWithdrawForm" class="fixed inset-0 z-[155] flex items-center justify-center bg-black/50 p-4" @click.self="showWithdrawForm = false">
       <form class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitWithdrawal">
         <h2 class="text-center text-lg font-semibold tracking-tight">佣金提现</h2>
@@ -354,7 +355,10 @@ onMounted(loadAll)
         </div>
       </form>
     </div>
+    </Teleport>
 
+
+    <Teleport to="body">
     <div v-if="showTransferModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 p-4" @click.self="showTransferModal = false">
       <form class="w-full max-w-md -translate-y-8 rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitTransfer">
         <h2 class="text-center text-lg font-semibold tracking-tight">{{ t('invite.transfer') }}</h2>
@@ -375,8 +379,11 @@ onMounted(loadAll)
         </div>
       </form>
     </div>
+    </Teleport>
+
 
     
+    <Teleport to="body">
     <div v-if="showQrModal" class="fixed inset-0 z-[160] flex items-center justify-center bg-black/50 p-4" @click.self="showQrModal = false">
       <div class="w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-2xl">
         <h2 class="text-lg font-semibold tracking-tight">邀请二维码</h2>
@@ -395,6 +402,8 @@ onMounted(loadAll)
         </div>
       </div>
     </div>
+    </Teleport>
+
 
     <section class="space-y-3">
       <h2 class="px-1 text-sm font-medium text-muted-foreground">我的邀请码</h2>
