@@ -75,6 +75,9 @@ onMounted(loadNodes)
 
 <template>
   <div class="space-y-6">
+    <div>
+      <h1 class="text-3xl font-semibold tracking-tight">{{ t('nav.servers') }}</h1>
+    </div>
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
 
     <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('servers.loading') }}</div>
