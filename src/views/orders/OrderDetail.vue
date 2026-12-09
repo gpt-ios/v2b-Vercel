@@ -263,12 +263,9 @@ onBeforeUnmount(stopPaymentPolling)
     <Teleport to="body">
       <div v-if="showPaymentModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4" @click.self="closePaymentModal">
         <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <h2 class="text-lg font-semibold">完成支付</h2>
-              <p class="mt-2 text-sm text-muted-foreground">{{ paymentNotice }}</p>
-            </div>
-            <button class="rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label="关闭" @click="closePaymentModal">✕</button>
+          <div class="text-center">
+            <h2 class="text-lg font-semibold">完成支付</h2>
+            <p class="mt-2 text-sm text-muted-foreground">{{ paymentNotice }}</p>
           </div>
           <div v-if="paymentLoading" class="flex flex-col items-center gap-3 py-8 text-sm text-muted-foreground">
             <LoaderCircle :size="28" class="animate-spin" />
@@ -276,7 +273,6 @@ onBeforeUnmount(stopPaymentPolling)
           </div>
           <template v-else>
             <div v-if="paymentUrl" class="mt-5 space-y-4">
-              <p class="text-center text-sm text-muted-foreground">已在新标签页中打开支付页面</p>
               <button class="h-10 w-full rounded-md border bg-background text-sm font-medium hover:bg-muted" @click="reopenPayment">重新打开支付页面</button>
             </div>
             <PaymentResult v-else-if="paymentResult && Number(normalizedPayment?.type) === 0" class="mt-5" :result="paymentResult" :qr-label="t('orders.paymentResult')" :open-label="t('orders.openPayment')" :response-label="t('orders.paymentResult')" />
@@ -285,8 +281,8 @@ onBeforeUnmount(stopPaymentPolling)
               正在等待支付结果
             </div>
           </template>
-          <div class="mt-6 flex justify-end">
-            <button class="h-10 rounded-md bg-foreground px-5 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal">关闭</button>
+          <div class="mt-6 flex justify-center">
+            <button class="h-10 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal">关闭</button>
           </div>
         </section>
       </div>
