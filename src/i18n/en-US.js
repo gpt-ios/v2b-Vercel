@@ -198,6 +198,18 @@ export default {
       loginFailed: 'Login failed', missingCredential: 'The login response did not include authentication credentials.',
       switchLanguage: 'Switch language', switchTheme: 'Switch theme',
     },
+    forgot: {
+      title: 'Reset password', subtitle: 'Reset your account password using an email verification code.',
+      email: 'Email', emailPlaceholder: 'Enter your email', emailUsername: 'Email username',
+      code: 'Email verification code', codePlaceholder: 'Enter verification code', sendCode: 'Send code',
+      password: 'New password', passwordPlaceholder: 'Enter a new password',
+      confirmPassword: 'Confirm new password', confirmPasswordPlaceholder: 'Re-enter your new password',
+      passwordMismatch: 'The passwords do not match.', passwordLength: 'Password must be at least 8 characters.',
+      submit: 'Reset password', submitting: 'Resetting…', sending: 'Sending…',
+      sent: 'Verification code sent. Check your inbox.', wait: 's before resending',
+      success: 'Password reset successfully. Sign in with your new password.', failed: 'Unable to reset password.', sendFailed: 'Unable to send verification code.',
+      backLogin: 'Back to sign in', switchLanguage: 'Switch language', switchTheme: 'Switch theme',
+    },
     app: { name: 'XiaoV2Board' },
     nav: {
       overview: 'Overview', workspace: 'Workspace', account: 'Account',
