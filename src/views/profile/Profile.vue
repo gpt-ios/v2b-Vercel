@@ -6,7 +6,8 @@ import { AlertCircle, Check, KeyRound, LoaderCircle, RefreshCw, Shield, UserRoun
 import { getUserInfo, changePassword, resetSecurity, updateRemindSettings, redeemGiftCard } from '@/api/user'
 import { createOrderDeposit } from '@/api/wallet'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 const router = useRouter()
 const loading = ref(true)
 const busy = ref(false)
@@ -91,7 +92,7 @@ async function saveSetting(key, value, previous) {
 async function submitRecharge() {
   const value = Number(rechargeAmount.value)
   if (!Number.isFinite(value) || value < 1) {
-    error.value = '自定义充值金额最低为 1 元。'
+    error.value = tr('自定义充值金额最低为 1 元。', 'The minimum custom top-up amount is CNY 1.')
     return
   }
   busy.value = true
@@ -102,13 +103,13 @@ async function submitRecharge() {
     const tradeNo = typeof response === 'string' ? response : pick(response, ['trade_no', 'tradeNo', 'order_no'], '')
     if (!tradeNo) {
       showRechargeModal.value = false
-      error.value = '充值订单已创建，但接口没有返回订单号，暂时无法打开订单详情。'
+      error.value = tr('充值订单已创建，但接口没有返回订单号，暂时无法打开订单详情。', 'The top-up order was created, but no order number was returned.')
       return
     }
     showRechargeModal.value = false
     router.push({ path: `/order/${encodeURIComponent(String(tradeNo))}` })
   } catch (e) {
-    error.value = e?.message || '无法创建充值订单。'
+    error.value = e?.message || tr('无法创建充值订单。', 'Unable to create the top-up order.')
   } finally { busy.value = false }
 }
 async function redeemCard() {
@@ -117,9 +118,9 @@ async function redeemCard() {
   try {
     await redeemGiftCard(giftCard.value.trim())
     giftCard.value = ''
-    notice.value = '礼品卡兑换请求已提交。'
+    notice.value = tr('礼品卡兑换请求已提交。', 'Gift card redemption request submitted.')
     await loadProfile()
-  } catch (e) { error.value = e?.message || '礼品卡兑换失败。' }
+  } catch (e) { error.value = e?.message || tr('礼品卡兑换失败。', 'Gift card redemption failed.') }
   finally { busy.value = false }
 }
 async function submitPassword() {
@@ -158,43 +159,43 @@ onMounted(loadProfile)
       <section class="rounded-xl border bg-card p-5">
         <div class="flex items-center gap-3">
           <div class="grid size-11 place-items-center rounded-full bg-secondary"><UserRound :size="21" /></div>
-          <div class="min-w-0"><h1 class="text-lg font-semibold">你好，{{ email }}</h1><p class="mt-1 text-xs text-muted-foreground">创建时间：{{ createdAt }}</p></div>
+          <div class="min-w-0"><h1 class="text-lg font-semibold">{{ tr('你好，', 'Hello, ') }}{{ email }}</h1><p class="mt-1 text-xs text-muted-foreground">{{ tr('创建时间：', 'Created: ') }}{{ createdAt }}</p></div>
         </div>
       </section>
 
       <section class="rounded-xl border bg-card p-5">
-        <div class="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Wallet :size="17" />钱包余额</div>
+        <div class="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Wallet :size="17" />{{ tr('钱包余额', 'Wallet balance') }}</div>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
-          <div><div class="text-3xl font-semibold tracking-tight tabular-nums">{{ balance }} <span class="text-base font-medium text-muted-foreground">CNY</span></div><p class="mt-1 text-xs text-muted-foreground">账户余额（仅消费）</p></div>
+          <div><div class="text-3xl font-semibold tracking-tight tabular-nums">{{ balance }} <span class="text-base font-medium text-muted-foreground">CNY</span></div><p class="mt-1 text-xs text-muted-foreground">{{ tr('账户余额（仅消费）', 'Balance for purchases only') }}</p></div>
           <div class="flex items-center gap-2">
-            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="showRechargeModal = true">充值</button>
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="showRechargeModal = true">{{ tr('充值', 'Top up') }}</button>
           </div>
         </div>
         <div class="mt-4 flex items-center justify-between border-t pt-4">
-          <div><p class="text-sm font-medium">自动续费</p></div>
+          <div><p class="text-sm font-medium">{{ tr('自动续费', 'Auto-renewal') }}</p></div>
           <button type="button" role="switch" :aria-checked="autoRenew" :disabled="busy" class="relative h-6 w-11 rounded-full transition-colors disabled:opacity-50" :class="autoRenew ? 'bg-primary' : 'bg-muted'" @click="saveSetting('auto_renew', !autoRenew, autoRenew)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="autoRenew ? 'left-[22px]' : 'left-0.5'" /></button>
         </div>
       </section>
 
       <section class="rounded-xl border bg-card p-5">
-        <div class="flex items-center gap-2 text-sm font-semibold"><Gift :size="17" />礼品卡</div>
+        <div class="flex items-center gap-2 text-sm font-semibold"><Gift :size="17" />{{ tr('礼品卡', 'Gift card') }}</div>
         <form class="mt-3 flex gap-2" @submit.prevent="redeemCard">
-          <input v-model="giftCard" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" placeholder="请输入礼品卡卡密" />
-          <button class="h-10 shrink-0 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !giftCard.trim()">兑换</button>
+          <input v-model="giftCard" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"  :placeholder="tr('请输入礼品卡卡密', 'Enter gift card code')" />
+          <button class="h-10 shrink-0 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !giftCard.trim()">{{ tr('兑换', 'Redeem') }}</button>
         </form>
       </section>
 
-      <div class="pt-1"><h2 class="text-base font-semibold">个性化</h2></div>
+      <div class="pt-1"><h2 class="text-base font-semibold">{{ tr('个性化', 'Preferences') }}</h2></div>
       <section class="space-y-3">
         <div v-if="hasRemindExpire" class="rounded-xl border bg-card p-4">
           <div class="flex items-center justify-between gap-4">
-            <div class="min-w-0"><p class="text-sm font-medium">到期邮件提醒</p><p class="mt-1 text-xs leading-5 text-muted-foreground">订阅即将到期时将会收到邮件提醒</p></div>
+            <div class="min-w-0"><p class="text-sm font-medium">{{ tr('到期邮件提醒', 'Expiry email reminder') }}</p><p class="mt-1 text-xs leading-5 text-muted-foreground">{{ tr('订阅即将到期时将会收到邮件提醒', 'Receive an email when your subscription is about to expire') }}</p></div>
             <button type="button" role="switch" :aria-checked="remindExpire" :disabled="busy" class="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50" :class="remindExpire ? 'bg-primary' : 'bg-muted'" @click="saveSetting('remind_expire', !remindExpire, remindExpire)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="remindExpire ? 'left-[22px]' : 'left-0.5'" /></button>
           </div>
         </div>
         <div v-if="hasRemindTraffic" class="rounded-xl border bg-card p-4">
           <div class="flex items-center justify-between gap-4">
-            <div class="min-w-0"><p class="text-sm font-medium">流量邮件提醒</p><p class="mt-1 text-xs leading-5 text-muted-foreground">当订阅流量即将耗净会收到邮件提醒</p></div>
+            <div class="min-w-0"><p class="text-sm font-medium">{{ tr('流量邮件提醒', 'Traffic email reminder') }}</p><p class="mt-1 text-xs leading-5 text-muted-foreground">{{ tr('当订阅流量即将耗净会收到邮件提醒', 'Receive an email when your traffic is nearly used up') }}</p></div>
             <button type="button" role="switch" :aria-checked="remindTraffic" :disabled="busy" class="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50" :class="remindTraffic ? 'bg-primary' : 'bg-muted'" @click="saveSetting('remind_traffic', !remindTraffic, remindTraffic)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="remindTraffic ? 'left-[22px]' : 'left-0.5'" /></button>
           </div>
         </div>
@@ -202,21 +203,21 @@ onMounted(loadProfile)
 
       <section class="rounded-xl border bg-card p-4">
         <div class="flex items-start justify-between gap-4">
-          <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><KeyRound :size="16" />修改密码</div><p class="mt-1 text-xs leading-5 text-muted-foreground">如果您的密码发生泄漏，可以在此重置密码</p></div>
-          <button class="h-9 shrink-0 rounded-md border px-3 text-sm hover:bg-secondary" @click="showPasswordForm = !showPasswordForm">修改密码</button>
+          <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><KeyRound :size="16" />{{ tr('修改密码', 'Change password') }}</div><p class="mt-1 text-xs leading-5 text-muted-foreground">{{ tr('如果您的密码发生泄漏，可以在此重置密码', 'Reset your password here if it has been compromised') }}</p></div>
+          <button class="h-9 shrink-0 rounded-md border px-3 text-sm hover:bg-secondary" @click="showPasswordForm = !showPasswordForm">{{ tr('修改密码', 'Change password') }}</button>
         </div>
         <form v-if="showPasswordForm" class="mt-4 space-y-3 border-t pt-4" @submit.prevent="submitPassword">
-          <input v-model="oldPassword" type="password" autocomplete="current-password" required placeholder="请输入当前密码" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          <input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="请输入新密码（至少8位）" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          <input v-model="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="请再次输入新密码" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          <button class="h-9 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">确认修改</button>
+          <input v-model="oldPassword" type="password" autocomplete="current-password" required  :placeholder="tr('请输入当前密码', 'Enter current password')" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required  :placeholder="tr('请输入新密码（至少8位）', 'Enter new password (at least 8 characters)')" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <input v-model="confirmPassword" type="password" autocomplete="new-password" minlength="8" required  :placeholder="tr('请再次输入新密码', 'Confirm new password')" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <button class="h-9 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ tr('确认修改', 'Save changes') }}</button>
         </form>
       </section>
 
       <section class="rounded-xl border bg-card p-4">
         <div class="flex items-start justify-between gap-4">
-          <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><RefreshCw :size="16" />重置订阅链接</div><p class="mt-1 text-xs leading-5 text-muted-foreground">当你的订阅地址或账户发生泄漏被他人滥用时，可以在此重置订阅信息。避免带来不必要的损失。</p></div>
-          <button class="h-9 shrink-0 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="showResetConfirm = true">重置订阅</button>
+          <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><RefreshCw :size="16" />{{ tr('重置订阅链接', 'Reset subscription') }}</div><p class="mt-1 text-xs leading-5 text-muted-foreground">{{ tr('当你的订阅地址或账户发生泄漏被他人滥用时，可以在此重置订阅信息。避免带来不必要的损失。', 'If your subscription link or account has been exposed or abused, reset your subscription information here to prevent further loss.') }}</p></div>
+          <button class="h-9 shrink-0 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="showResetConfirm = true">{{ tr('重置订阅', 'Reset subscription') }}</button>
         </div>
       </section>
     </template>
@@ -225,33 +226,33 @@ onMounted(loadProfile)
     <div v-if="showRechargeModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" @click.self="showRechargeModal = false">
       <section role="dialog" aria-modal="true" aria-labelledby="recharge-title" class="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
         <div class="flex items-center justify-between">
-          <h2 id="recharge-title" class="text-lg font-semibold">充值余额</h2>
-          <button type="button" class="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary" aria-label="关闭" @click="showRechargeModal = false">×</button>
+          <h2 id="recharge-title" class="text-lg font-semibold">{{ tr('充值余额', 'Add balance') }}</h2>
+          <button type="button" class="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭', 'Close')" @click="showRechargeModal = false">×</button>
         </div>
         <div class="mt-4 flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
           <AlertCircle :size="17" class="mt-0.5 shrink-0" />
-          <span>充值后的余额仅限消费，无法提现</span>
+          <span>{{ tr('充值后的余额仅限消费，无法提现', 'Added balance is for purchases only and cannot be withdrawn.') }}</span>
         </div>
         <div class="mt-5 grid grid-cols-3 gap-2">
           <button v-for="preset in rechargePresets" :key="preset" type="button" class="h-11 rounded-lg border text-sm font-medium transition-colors" :class="Number(rechargeAmount) === preset ? 'border-primary bg-primary/10 text-primary' : 'hover:bg-secondary'" @click="rechargeAmount = String(preset)">￥{{ preset }}</button>
         </div>
         <div class="mt-5">
-          <label class="mb-2 block text-sm font-medium">自定义余额</label>
+          <label class="mb-2 block text-sm font-medium">{{ tr('自定义余额', 'Custom amount') }}</label>
           <div class="flex h-11 items-center rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring">
             <span class="pl-3 text-sm text-muted-foreground">￥</span>
-            <input v-model="rechargeAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="请输入自定义充值余额" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
+            <input v-model="rechargeAmount" type="number" min="1" step="0.01" inputmode="decimal"  :placeholder="tr('请输入自定义充值余额', 'Enter a custom top-up amount')" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
           </div>
         </div>
-        <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number.isFinite(Number(rechargeAmount)) || Number(rechargeAmount) < 1" @click="submitRecharge">{{ busy ? '正在创建订单…' : '立即充值' }}</button>
+        <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number.isFinite(Number(rechargeAmount)) || Number(rechargeAmount) < 1" @click="submitRecharge">{{ busy ? tr('正在创建订单…', 'Creating order…') : tr('立即充值', 'Top up now') }}</button>
       </section>
     </div>
     <div v-if="showResetConfirm" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 p-4" @click.self="showResetConfirm = false">
       <section role="dialog" aria-modal="true" aria-labelledby="reset-subscription-title" class="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
-        <h2 id="reset-subscription-title" class="text-lg font-semibold">确定要重置订阅信息？</h2>
-        <p class="mt-3 text-sm leading-6 text-muted-foreground">如果您的订阅地址或信息发生泄露可以执行此操作。重置后您的 UUID 及订阅将会变更，需要重新导入订阅。</p>
+        <h2 id="reset-subscription-title" class="text-lg font-semibold">{{ tr('确定要重置订阅信息？', 'Are you sure you want to reset your subscription?') }}</h2>
+        <p class="mt-3 text-sm leading-6 text-muted-foreground">{{ tr('如果您的订阅地址或信息发生泄露可以执行此操作。重置后您的 UUID 及订阅将会变更，需要重新导入订阅。', 'Use this if your subscription link or information has been exposed. Your UUID and subscription link will change, and you will need to import the subscription again.') }}</p>
         <div class="mt-6 flex justify-end gap-2">
-          <button type="button" class="h-9 rounded-lg border px-4 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="showResetConfirm = false">取消</button>
-          <button type="button" class="h-9 rounded-lg bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">{{ busy ? '正在重置…' : '确认' }}</button>
+          <button type="button" class="h-9 rounded-lg border px-4 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="showResetConfirm = false">{{ tr('取消', 'Cancel') }}</button>
+          <button type="button" class="h-9 rounded-lg bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">{{ busy ? tr('正在重置…', 'Resetting…') : tr('确认', 'Confirm') }}</button>
         </div>
       </section>
     </div>
