@@ -10,6 +10,7 @@ const routes = [
     children: [
       { path: '', redirect: '/dashboard' },
       { path: 'dashboard', name: 'Dashboard', component: () => import('@/views/dashboard/Dashboard.vue') },
+      { path: 'docs', name: 'Docs', component: () => import('@/views/docs/Docs.vue') },
       { path: 'shop', name: 'Shop', component: () => import('@/views/shop/Shop.vue') },
       { path: 'shop/:id', name: 'ShopCheckout', component: () => import('@/views/shop/ShopCheckout.vue') },
       { path: 'order/:tradeNo', name: 'OrderDetail', component: () => import('@/views/orders/OrderDetail.vue') },
