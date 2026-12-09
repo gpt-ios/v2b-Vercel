@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 const { t } = useI18n()
 const router = useRouter()
-import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package } from 'lucide-vue-next'
+import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
 import { getSubscribe, getUserInfo, getUserStats, getNotices } from '@/api/dashboard'
 
 const loading = ref(true)
@@ -99,11 +99,30 @@ onMounted(load)
       <p class="mt-2 text-sm text-white/75">请先续费后再使用流量与订阅功能</p>
       <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goShop">立即续费 <ArrowRight class="ml-1 inline" :size="15" /></button>
     </section>
-    <button v-else-if="!hasPlan" type="button" class="flex w-full items-center gap-4 rounded-2xl border border-slate-200/80 bg-card px-4 py-5 text-left shadow-sm shadow-black/[0.03] transition hover:shadow-md" @click="goShop">
-      <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Package :size="23" /></span>
-      <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">尚未订阅套餐</span><span class="mt-1 block text-sm text-muted-foreground">选购套餐后即可使用加速服务</span></span>
-      <ArrowRight :size="20" class="shrink-0 text-muted-foreground" />
-    </button>
+    <template v-else-if="!hasPlan">
+      <button type="button" class="flex w-full items-center gap-4 rounded-2xl border border-slate-200/80 bg-card px-4 py-5 text-left shadow-sm shadow-black/[0.03] transition hover:shadow-md" @click="goShop">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Package :size="23" /></span>
+        <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">尚未订阅套餐</span><span class="mt-1 block text-sm text-muted-foreground">选购套餐后即可使用加速服务</span></span>
+        <ArrowRight :size="20" class="shrink-0 text-muted-foreground" />
+      </button>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <button type="button" class="flex min-h-[104px] items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+        <button type="button" class="flex min-h-[104px] items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">购买订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">购买新的订阅</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+        <button type="button" class="flex min-h-[104px] items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Headset :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">遇到问题</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">通过工单与我们取得联系</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+      </div>
+    </template>
   </div>
   <Teleport to="body">
     <div v-if="noticeDialogOpen && selectedNotice" class="fixed inset-0 z-[160] flex items-center justify-center bg-black/50 p-4" @click.self="noticeDialogOpen = false">
