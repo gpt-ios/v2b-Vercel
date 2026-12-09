@@ -76,7 +76,10 @@ function dateOf(value) {
 function normalizeMessages(value) {
   const data = unwrap(value)
   if (Array.isArray(data)) return data
-  for (const key of ['messages', 'replies', 'records', 'conversation']) if (Array.isArray(data?.[key])) return data[key]
+  // XiaoV2Board / EZ-Theme 返回的工单消息字段是 data.message
+  for (const key of ['message', 'messages', 'replies', 'records', 'conversation']) {
+    if (Array.isArray(data?.[key])) return data[key]
+  }
   return []
 }
 const ticketData = computed(() => unwrap(detail.value) || {})
@@ -107,10 +110,21 @@ function messageValueToText(value, depth = 0) {
 }
 function messageParts(value) {
   const raw = messageValueToText(value)
-  const urls = raw.match(/https?:\/\/[^\s]+/g) || []
-  const images = urls.filter(url => /\.(png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(url) || /(^|\.)i\.ibb\.co\//i.test(url))
+  const images = []
   let text = raw
-  for (const url of images) text = text.replace(url, '')
+  // 同时兼容 EZ-Theme 使用的 Markdown 图片语法和旧消息中的纯图片 URL
+  text = text.replace(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g, (match, url) => {
+    if (!images.includes(url)) images.push(url)
+    return ''
+  })
+  const urls = text.match(/https?:\/\/[^\s]+/g) || []
+  for (const rawUrl of urls) {
+    const url = rawUrl.replace(/[),.;]+$/, '')
+    if (/\.(png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(url) || /(^|\.)i\.ibb\.co\//i.test(url)) {
+      if (!images.includes(url)) images.push(url)
+      text = text.replace(rawUrl, '')
+    }
+  }
   if (images.length) text = text.replace(/^\s*图片链接：?\s*$/gm, '')
   return { text: text.trim(), images }
 }
