@@ -130,8 +130,6 @@ async function submit() {
             {{ busy ? t('forgot.submitting') : t('forgot.submit') }}
           </button>
         </form>
-        <div class="h-10 w-full animate-pulse rounded-md bg-muted"></div>
-        </div>
         <p class="mt-5 text-center text-sm text-muted-foreground">
           <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ t('forgot.backLogin') }}</RouterLink>
         </p>
