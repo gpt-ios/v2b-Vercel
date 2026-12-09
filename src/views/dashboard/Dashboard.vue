@@ -6,7 +6,7 @@ const { t } = useI18n()
 const router = useRouter()
 import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
 import { getSubscribe, getUserInfo, getUserStats, getNotices } from '@/api/dashboard'
-import { fetchPlanById } from '@/api/shop'
+import { fetchPlanById, submitOrder } from '@/api/shop'
 
 const loading = ref(true)
 const error = ref('')
@@ -15,6 +15,8 @@ const subscribe = ref(null)
 const currentPlan = ref(null)
 const stats = ref(null)
 const notices = ref([])
+const resetConfirmOpen = ref(false)
+const resetSubmitting = ref(false)
 
 const activeNoticeIndex = ref(0)
 const noticeDialogOpen = ref(false)
@@ -81,6 +83,50 @@ function noticeDate(n) { const raw = pick(n, ['created_at', 'published_at', 'upd
 function openNotice(n) { selectedNotice.value = n; noticeDialogOpen.value = true }
 function changeNotice(step) { if (notices.value.length) activeNoticeIndex.value = (activeNoticeIndex.value + step + notices.value.length) % notices.value.length }
 function goShop() { router.push('/shop') }
+function findResetPeriod(plan) {
+  if (!plan || typeof plan !== 'object') return ''
+  const explicit = plan.periods || plan.prices
+  if (Array.isArray(explicit)) {
+    const option = explicit.find(item => {
+      const value = pick(item, ['period', 'key', 'value', 'type'])
+      const label = pick(item, ['label', 'name', 'title'])
+      return /(reset|重置)/i.test(String(value ?? '')) || /(reset|重置)/i.test(String(label ?? ''))
+    })
+    return option ? pick(option, ['period', 'key', 'value', 'type']) : ''
+  }
+  const key = Object.keys(plan).find(name => /(reset|重置)/i.test(name) && /price$|reset/i.test(name) && plan[name] !== null && plan[name] !== undefined && plan[name] !== '')
+  return key || ''
+}
+function unwrapOrder(value) {
+  let current = value
+  for (let i = 0; i < 3; i += 1) {
+    if (current && typeof current === 'object' && !Array.isArray(current) && current.data !== undefined) current = current.data
+    else break
+  }
+  return current
+}
+async function confirmTrafficReset() {
+  const planId = pick(subscribe.value, ['plan_id', 'planId'])
+  const period = findResetPeriod(currentPlan.value)
+  if (!planId || !period) {
+    error.value = '当前套餐未返回可用的流量重置包选项，暂时无法创建订单。'
+    resetConfirmOpen.value = false
+    return
+  }
+  resetSubmitting.value = true
+  error.value = ''
+  try {
+    const result = unwrapOrder(await submitOrder({ plan_id: planId, period }))
+    const tradeNo = typeof result === 'string' ? result : pick(result, ['trade_no', 'tradeNo', 'order_no'])
+    if (!tradeNo) throw new Error('订单创建成功，但未获取到订单号。')
+    resetConfirmOpen.value = false
+    await router.push({ name: 'OrderDetail', params: { tradeNo: String(tradeNo) }, query: { planId: String(planId), period: String(period) } })
+  } catch (e) {
+    error.value = e?.message || '创建流量重置包订单失败，请稍后重试。'
+  } finally {
+    resetSubmitting.value = false
+  }
+}
 function goRenew() {
   const planId = pick(subscribe.value, ['plan_id', 'planId'])
   if (planId !== null && String(planId).trim() !== '') {
@@ -152,6 +198,18 @@ onMounted(load)
 </script>
 
 <template>
+  <Teleport to="body">
+    <div v-if="resetConfirmOpen" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="resetConfirmOpen = false">
+      <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
+        <h2 class="text-lg font-semibold text-foreground">确定重置当前已用流量？</h2>
+        <p class="mt-3 text-sm leading-6 text-muted-foreground">点击「确定」将会跳转到收银台，支付订单后系统将会清空您当月已使用流量。并不会添加有效期</p>
+        <div class="mt-6 flex justify-end gap-2">
+          <button type="button" class="h-10 rounded-lg border px-5 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="resetSubmitting" @click="resetConfirmOpen = false">取消</button>
+          <button type="button" class="h-10 rounded-lg bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90 disabled:opacity-50" :disabled="resetSubmitting" @click="confirmTrafficReset">{{ resetSubmitting ? '处理中…' : '确认' }}</button>
+        </div>
+      </section>
+    </div>
+  </Teleport>
   <div class="space-y-7">
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
     <section class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="noticeImage(activeNotice) ? { backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice)) + ')' } : { backgroundImage: 'linear-gradient(135deg,#202938,#475569)' }">
@@ -210,7 +268,7 @@ onMounted(load)
         <div class="mt-6">
           <div class="mb-3 flex flex-wrap gap-2">
             <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="goRenew">一键订阅</button>
-            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="goRenew">购买流量重置包</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="resetConfirmOpen = true">购买流量重置包</button>
           </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
