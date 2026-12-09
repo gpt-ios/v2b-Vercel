@@ -106,7 +106,7 @@ const inviteCodes = computed(() => {
 const inviteCode = computed(() => pick(data.value, ['invite_code', 'code', 'inviteCode'], pick(config.value, ['invite_code', 'code'], data.value?.codes?.[0]?.code)))
 const inviteUrl = computed(() => {
   const code = activeInviteCode.value || inviteCode.value || ''
-  return code ? `https://m5js.top/#/register?code=${encodeURIComponent(code)}` : ''
+  return code ? `${window.location.origin}/register?code=${encodeURIComponent(code)}` : ''
 })
 const qrValue = computed(() => inviteUrl.value)
 watch([showQrModal, qrValue], async ([visible]) => {
