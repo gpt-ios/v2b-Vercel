@@ -487,7 +487,6 @@ onMounted(load)
           <button type="button" class="rounded-full p-1.5 text-muted-foreground hover:bg-secondary" aria-label="关闭公告" @click="noticeDialogOpen = false"><X :size="20" /></button>
         </header>
         <div class="max-h-[calc(85dvh-4rem)] overflow-y-auto px-5 py-5">
-          <p v-if="noticeDate(selectedNotice)" class="mb-4 text-xs text-muted-foreground">{{ noticeDate(selectedNotice) }}</p>
           <div class="whitespace-pre-wrap break-words text-sm leading-7 text-foreground">{{ selectedNotice.content || selectedNotice.message || selectedNotice.body || '' }}</div>
         </div>
       </section>
