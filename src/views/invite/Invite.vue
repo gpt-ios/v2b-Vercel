@@ -19,6 +19,7 @@ const transferAmount = ref('')
 const withdrawAccount = ref('')
 const withdrawMethod = ref('')
 const showTransferForm = ref(false)
+const showTransferModal = ref(false)
 const showWithdrawForm = ref(false)
 
 function unwrap(value) {
@@ -79,6 +80,15 @@ const inviteOverview = computed(() => {
     { key: 'pending', label: t('invite.pendingCommission'), value: money(get(['pending_commission'], 2)) },
   ]
 })
+const availableCommissionRaw = computed(() => {
+  const stat = Array.isArray(data.value?.stat) ? data.value.stat : null
+  return pick({ ...config.value, ...data.value }, ['available_commission', 'commission_balance', 'balance'], stat?.[4] ?? 0)
+})
+const availableCommissionAmount = computed(() => Math.max(0, Number(availableCommissionRaw.value || 0) / 100))
+const availableCommissionText = computed(() => `¥${availableCommissionAmount.value.toFixed(2)}`)
+function fillAllTransfer() {
+  transferAmount.value = availableCommissionAmount.value.toFixed(2)
+}
 const inviteCodes = computed(() => {
   const source = pick(data.value, ['codes', 'invite_codes', 'list'], null)
   const list = Array.isArray(source) ? source : (inviteCode.value ? [{ code: inviteCode.value, created_at: pick(data.value, ['created_at', 'createdAt']) }] : [])
@@ -168,7 +178,9 @@ async function submitTransfer() {
   if (!Number.isFinite(value) || value <= 0) { error.value = t('invite.transferInvalid'); return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
+    if (value > availableCommissionAmount.value) { error.value = '划转金额不能超过可用佣金'; return }
     await transferCommission(value)
+    showTransferModal.value = false
     notice.value = t('invite.transferDone')
     transferAmount.value = ''
     await loadAll()
@@ -212,17 +224,11 @@ onMounted(loadAll)
     <section class="space-y-3">
       <button class="flex h-12 w-full items-center justify-center rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="createCode">+ {{ t('invite.generate') }}</button>
       <div class="grid grid-cols-2 gap-3">
-        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary" @click="showTransferForm = !showTransferForm; showWithdrawForm = false"><ArrowLeftRight :size="17" />{{ t('invite.transfer') }}</button>
+        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary" @click="showTransferModal = true; showTransferForm = false; showWithdrawForm = false"><ArrowLeftRight :size="17" />{{ t('invite.transfer') }}</button>
         <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-emerald-600 shadow-sm transition-colors hover:bg-secondary" @click="showWithdrawForm = !showWithdrawForm; showTransferForm = false"><Wallet :size="17" />{{ t('invite.withdraw') }}</button>
       </div>
 
-      <form v-if="showTransferForm" class="rounded-xl border bg-card p-4 shadow-sm" @submit.prevent="submitTransfer">
-        <p class="mb-3 text-sm font-medium">{{ t('invite.transferHint') }}</p>
-        <div class="flex gap-2">
-          <input v-model="transferAmount" type="number" min="0.01" step="0.01" required :placeholder="t('invite.transferAmount')" class="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          <button class="h-10 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.transferAction') }}</button>
-        </div>
-      </form>
+
 
       <form v-if="showWithdrawForm" class="grid gap-3 rounded-xl border bg-card p-4 shadow-sm" @submit.prevent="submitWithdrawal">
         <p class="text-sm font-medium">{{ t('invite.withdrawHint') }}</p>
@@ -231,6 +237,27 @@ onMounted(loadAll)
         <button class="h-10 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.submitWithdrawal') }}</button>
       </form>
     </section>
+
+    <div v-if="showTransferModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 p-4" @click.self="showTransferModal = false">
+      <form class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitTransfer">
+        <h2 class="text-center text-lg font-semibold tracking-tight">{{ t('invite.transfer') }}</h2>
+        <p class="mt-2 text-center text-sm text-muted-foreground">将佣金余额转入账户余额</p>
+        <p class="mt-1 text-center text-xs text-muted-foreground">划转后仅可用于站内消费，不可提现</p>
+        <div class="mt-6 rounded-xl bg-secondary/50 p-4 text-center">
+          <p class="text-xs text-muted-foreground">可用佣金</p>
+          <p class="mt-1 text-2xl font-semibold tabular-nums">{{ availableCommissionText }}</p>
+        </div>
+        <div class="mt-4 flex items-center gap-2 rounded-xl border bg-background px-3">
+          <span class="text-sm text-muted-foreground">￥</span>
+          <input v-model="transferAmount" type="number" min="0.01" :max="availableCommissionAmount" step="0.01" required placeholder="请输入划转金额" class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
+          <button type="button" class="shrink-0 text-sm font-medium text-blue-600" @click="fillAllTransfer">全部划转</button>
+        </div>
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showTransferModal = false">取消</button>
+          <button type="submit" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white disabled:opacity-50" :disabled="busy || availableCommissionAmount <= 0">{{ busy ? t('common.loading') : '确认' }}</button>
+        </div>
+      </form>
+    </div>
 
     <section class="space-y-3">
       <h2 class="px-1 text-sm font-medium text-muted-foreground">{{ t('invite.yourInvitation') }}</h2>
