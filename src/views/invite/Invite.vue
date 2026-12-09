@@ -17,8 +17,9 @@ const page = ref(1)
 const pageSize = 10
 const hasMore = ref(false)
 const transferAmount = ref('')
+const withdrawAmount = ref('')
 const withdrawAccount = ref('')
-const withdrawMethod = ref('')
+const withdrawMethod = ref('usdt')
 const showTransferForm = ref(false)
 const showTransferModal = ref(false)
 const showQrModal = ref(false)
@@ -93,6 +94,9 @@ const availableCommissionAmount = computed(() => Math.max(0, Number(availableCom
 const availableCommissionText = computed(() => `¥${availableCommissionAmount.value.toFixed(2)}`)
 function fillAllTransfer() {
   transferAmount.value = availableCommissionAmount.value.toFixed(2)
+}
+function fillAllWithdrawal() {
+  withdrawAmount.value = availableCommissionAmount.value.toFixed(2)
 }
 const inviteCodes = computed(() => {
   const source = pick(data.value, ['codes', 'invite_codes', 'list'], null)
@@ -212,15 +216,29 @@ async function submitTransfer() {
   finally { busy.value = false }
 }
 async function submitWithdrawal() {
-  if (!withdrawAccount.value.trim() || !withdrawMethod.value.trim()) {
+  const amount = Number(withdrawAmount.value)
+  if (!Number.isFinite(amount) || amount <= 0) {
+    error.value = '请输入有效的提现金额'
+    return
+  }
+  if (amount > availableCommissionAmount.value) {
+    error.value = '提现金额不能超过可提现佣金'
+    return
+  }
+  if (Math.round(amount * 100) !== Math.round(availableCommissionAmount.value * 100)) {
+    error.value = '当前提现接口仅支持全额提现，请点击“全部提现”'
+    return
+  }
+  if (!withdrawAccount.value.trim() || !withdrawMethod.value) {
     error.value = t('invite.withdrawInvalid')
     return
   }
   busy.value = true; error.value = ''; notice.value = ''
   try {
-    await withdrawCommission(withdrawAccount.value.trim(), withdrawMethod.value.trim())
+    await withdrawCommission(withdrawAccount.value.trim(), withdrawMethod.value)
+    showWithdrawForm.value = false
     notice.value = t('invite.withdrawDone')
-    withdrawAccount.value = ''; withdrawMethod.value = ''
+    withdrawAmount.value = ''; withdrawAccount.value = ''; withdrawMethod.value = 'usdt'
     await loadAll()
   } catch (e) { error.value = e?.message || t('invite.withdrawError') }
   finally { busy.value = false }
@@ -249,18 +267,46 @@ onMounted(loadAll)
       <button class="flex h-12 w-full items-center justify-center rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="createCode">+ {{ t('invite.generate') }}</button>
       <div class="grid grid-cols-2 gap-3">
         <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary" @click="showTransferModal = true; showTransferForm = false; showWithdrawForm = false"><ArrowLeftRight :size="17" />{{ t('invite.transfer') }}</button>
-        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-emerald-600 shadow-sm transition-colors hover:bg-secondary" @click="showWithdrawForm = !showWithdrawForm; showTransferForm = false"><Wallet :size="17" />{{ t('invite.withdraw') }}</button>
+        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-emerald-600 shadow-sm transition-colors hover:bg-secondary" @click="showWithdrawForm = true; showTransferModal = false; showTransferForm = false; fillAllWithdrawal()"><Wallet :size="17" />{{ t('invite.withdraw') }}</button>
       </div>
 
 
 
-      <form v-if="showWithdrawForm" class="grid gap-3 rounded-xl border bg-card p-4 shadow-sm" @submit.prevent="submitWithdrawal">
-        <p class="text-sm font-medium">{{ t('invite.withdrawHint') }}</p>
-        <input v-model="withdrawMethod" type="text" required :placeholder="t('invite.withdrawMethod')" class="h-10 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-        <input v-model="withdrawAccount" type="text" required :placeholder="t('invite.withdrawAccount')" class="h-10 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-        <button class="h-10 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.submitWithdrawal') }}</button>
-      </form>
+      
     </section>
+
+    <div v-if="showWithdrawForm" class="fixed inset-0 z-[155] flex items-center justify-center bg-black/50 p-4" @click.self="showWithdrawForm = false">
+      <form class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitWithdrawal">
+        <h2 class="text-center text-lg font-semibold tracking-tight">佣金提现</h2>
+        <div class="mt-5 rounded-xl bg-secondary/50 p-4 text-center">
+          <p class="text-xs text-muted-foreground">可提现佣金</p>
+          <p class="mt-1 text-2xl font-semibold tabular-nums">{{ availableCommissionText }}</p>
+        </div>
+        <div class="mt-5 space-y-2">
+          <label class="text-sm font-medium">提现方式</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" class="h-10 rounded-lg border text-sm font-medium transition-colors" :class="withdrawMethod === 'usdt' ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'bg-background'" @click="withdrawMethod = 'usdt'">USDT</button>
+            <button type="button" class="h-10 rounded-lg border text-sm font-medium transition-colors" :class="withdrawMethod === 'wechat' ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'bg-background'" @click="withdrawMethod = 'wechat'">微信</button>
+          </div>
+        </div>
+        <div class="mt-4 space-y-2">
+          <label for="withdraw-amount" class="text-sm font-medium">提现金额</label>
+          <div class="flex items-center gap-2 rounded-xl border bg-background px-3">
+            <span class="text-sm text-muted-foreground">￥</span>
+            <input id="withdraw-amount" v-model="withdrawAmount" type="number" min="0.01" :max="availableCommissionAmount" step="0.01" required placeholder="请输入提现金额" class="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
+            <button type="button" class="shrink-0 text-sm font-medium text-blue-600" @click="fillAllWithdrawal">全部提现</button>
+          </div>
+        </div>
+        <div class="mt-4 space-y-2">
+          <label for="withdraw-account" class="text-sm font-medium">提现账户</label>
+          <input id="withdraw-account" v-model.trim="withdrawAccount" type="text" required :placeholder="withdrawMethod === 'usdt' ? '请输入 USDT 钱包地址' : '请输入微信收款账户'" class="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+        </div>
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showWithdrawForm = false">取消</button>
+          <button type="submit" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white disabled:opacity-50" :disabled="busy || availableCommissionAmount <= 0">{{ busy ? t('common.loading') : '确认提现' }}</button>
+        </div>
+      </form>
+    </div>
 
     <div v-if="showTransferModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 p-4" @click.self="showTransferModal = false">
       <form class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitTransfer">
