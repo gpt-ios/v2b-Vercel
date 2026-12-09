@@ -23,6 +23,8 @@ const selectedMethod = ref('')
 const createdOrder = ref(null)
 const paymentResult = ref(null)
 
+const activeFilter = ref('all')
+
 function unwrap(value) {
   let current = value
   for (let i = 0; i < 3; i += 1) {
@@ -66,6 +68,35 @@ function formatPrice(value) {
   return Number.isFinite(n) ? n.toFixed(2) : String(value)
 }
 const currentPeriods = computed(() => priceOptions(selectedPlan.value))
+function recurringPrices(plan) {
+  return priceOptions(plan).filter((item) => item.value !== 'onetime_price' && !/one.?time/i.test(String(item.value)))
+}
+function isOneTimeOnly(plan) {
+  const options = priceOptions(plan)
+  return options.some((item) => item.value === 'onetime_price' || /one.?time/i.test(String(item.value)))
+    && recurringPrices(plan).length === 0
+}
+const visiblePlans = computed(() => plans.value.filter((plan) => {
+  if (activeFilter.value === 'periodic') return recurringPrices(plan).length > 0
+  if (activeFilter.value === 'traffic') return isOneTimeOnly(plan)
+  return true
+}))
+function displayPrice(plan) {
+  const options = priceOptions(plan)
+  const recurring = recurringPrices(plan)
+  if (recurring.length) {
+    const monthly = recurring.find((item) => item.value === 'month_price')
+    return { price: (monthly || recurring[0]).price, label: t('shop.monthly') }
+  }
+  const oneTime = options.find((item) => item.value === 'onetime_price' || /one.?time/i.test(String(item.value)))
+  return oneTime ? { price: oneTime.price, label: t('shop.oneTime') } : { price: '', label: '' }
+}
+function formatTraffic(value) {
+  const bytes = Number(value)
+  if (!Number.isFinite(bytes) || bytes <= 0) return ''
+  const gb = bytes / (1024 ** 3)
+  return `${Number.isInteger(gb) ? gb : gb.toFixed(2)} GB`
+}
 const orderNo = computed(() => { const value = unwrap(createdOrder.value); return typeof value === 'string' ? value : field(value, ['trade_no', 'tradeNo', 'order_no'], '') })
 const orderAmount = computed(() => field(unwrap(createdOrder.value), ['total_amount', 'total', 'amount'], selectedPlan.value && selectedPeriod.value ? priceOptions(selectedPlan.value).find(item => item.value === selectedPeriod.value)?.price ?? '' : ''))
 
@@ -198,28 +229,31 @@ onMounted(loadPlans)
       <h2 class="mt-3 font-medium">{{ t('shop.noPlans') }}</h2>
       <p class="mt-1 text-sm text-muted-foreground">{{ t('shop.noPlansHint') }}</p>
     </div>
-    <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <article v-for="(plan, index) in plans" :key="field(plan, ['id', 'plan_id'], index)" class="flex flex-col rounded-xl border bg-card p-5 shadow-sm shadow-black/[0.02]">
-        <div class="flex items-start justify-between gap-3">
+    <div v-else class="space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button v-for="filter in [{ value: 'all', label: t('shop.filterAll') }, { value: 'periodic', label: t('shop.filterPeriodic') }, { value: 'traffic', label: t('shop.filterTraffic') }]" :key="filter.value" class="h-9 rounded-md border px-4 text-sm font-medium transition-colors" :class="activeFilter === filter.value ? 'border-foreground bg-foreground text-background' : 'bg-card text-muted-foreground hover:bg-secondary hover:text-foreground'" @click="activeFilter = filter.value">
+          {{ filter.label }}
+        </button>
+      </div>
+      <div v-if="!visiblePlans.length" class="rounded-xl border bg-card px-6 py-14 text-center text-sm text-muted-foreground">{{ t('shop.noFilteredPlans') }}</div>
+      <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <article v-for="(plan, index) in visiblePlans" :key="field(plan, ['id', 'plan_id'], index)" class="flex flex-col rounded-xl border bg-card p-6 shadow-sm shadow-black/[0.02]">
           <div>
-            <h2 class="font-semibold tracking-tight">{{ field(plan, ['name', 'plan_name', 'title'], t('shop.plan')) }}</h2>
-            <p v-if="field(plan, ['content', 'description', 'desc'])" class="mt-2 line-clamp-3 whitespace-pre-line text-sm text-muted-foreground">{{ field(plan, ['content', 'description', 'desc']) }}</p>
+            <h2 class="text-lg font-semibold tracking-tight">{{ field(plan, ['name', 'plan_name', 'title'], t('shop.plan')) }}</h2>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-semibold tracking-tight tabular-nums">{{ displayPrice(plan).price !== '' ? formatPrice(displayPrice(plan).price) : '—' }}</span>
+              <span v-if="displayPrice(plan).label" class="text-sm text-muted-foreground">{{ displayPrice(plan).label }}</span>
+            </div>
+            <p v-if="field(plan, ['content', 'description', 'desc'])" class="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{{ field(plan, ['content', 'description', 'desc']) }}</p>
+            <p v-if="formatTraffic(plan.transfer_enable)" class="mt-3 text-sm font-medium">{{ t('shop.trafficQuota') }}：{{ formatTraffic(plan.transfer_enable) }}</p>
           </div>
-          <span class="rounded-md bg-secondary p-2 text-muted-foreground"><Package :size="17" /></span>
-        </div>
-        <div class="mt-6 space-y-2">
-          <div v-for="period in priceOptions(plan).slice(0, 3)" :key="period.value" class="flex items-center justify-between text-sm">
-            <span class="capitalize text-muted-foreground">{{ period.label }}</span>
-            <span class="font-medium tabular-nums">{{ formatPrice(period.price) }}</span>
+          <div class="mt-auto pt-6">
+            <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="choosePlan(plan)">
+              {{ t('shop.subscribeNow') }} <ChevronRight :size="15" />
+            </button>
           </div>
-          <p v-if="!priceOptions(plan).length" class="text-sm text-muted-foreground">Price details are provided by the plan API.</p>
-        </div>
-        <div class="mt-auto pt-6">
-          <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="choosePlan(plan)">
-            {{ t('shop.selectPlan') }} <ChevronRight :size="15" />
-          </button>
-        </div>
-      </article>
+        </article>
+      </div>
     </div>
 
     <div v-if="selectedPlan" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" @click.self="closeSelection">
