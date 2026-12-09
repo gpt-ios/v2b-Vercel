@@ -6,7 +6,7 @@ import QrcodeVue from 'qrcode.vue'
 const { t } = useI18n()
 const router = useRouter()
 import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
-import { getSubscribe, getUserInfo, getUserStats, getNotices } from '@/api/dashboard'
+import { getSubscribe, getUserInfo, getUserStats, getNotices, getUserConfig } from '@/api/dashboard'
 import { fetchPlanById, submitOrder } from '@/api/shop'
 
 const loading = ref(true)
@@ -16,6 +16,7 @@ const subscribe = ref(null)
 const currentPlan = ref(null)
 const stats = ref(null)
 const notices = ref([])
+const siteConfig = ref(null)
 const resetConfirmOpen = ref(false)
 const resetSubmitting = ref(false)
 const subscriptionDialogOpen = ref(false)
@@ -88,6 +89,21 @@ function noticeDate(n) { const raw = pick(n, ['created_at', 'published_at', 'upd
 function openNotice(n) { selectedNotice.value = n; noticeDialogOpen.value = true }
 function changeNotice(step) { if (notices.value.length) activeNoticeIndex.value = (activeNoticeIndex.value + step + notices.value.length) % notices.value.length }
 function goShop() { router.push('/shop') }
+const siteLogo = computed(() => {
+  const seen = new Set()
+  function search(value, key = '') {
+    if (typeof value === 'string') return /^https?:\/\//i.test(value) && /(logo|icon)/i.test(key) ? value : ''
+    if (!value || typeof value !== 'object' || seen.has(value)) return ''
+    seen.add(value)
+    for (const [childKey, child] of Object.entries(value)) {
+      const found = search(child, childKey)
+      if (found) return found
+    }
+    return ''
+  }
+  return search(siteConfig.value) || search(user.value) || search(subscribe.value)
+})
+const qrImageSettings = computed(() => siteLogo.value ? { src: siteLogo.value, width: 44, height: 44, excavate: true } : undefined)
 const subscriptionUrl = computed(() => {
   const seen = new Set()
   function search(value, key = '') {
@@ -197,7 +213,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const results = await Promise.allSettled([getUserInfo(), getSubscribe(), getUserStats(), getNotices()])
+    const results = await Promise.allSettled([getUserInfo(), getSubscribe(), getUserStats(), getNotices(), getUserConfig()])
     if (results[0].status === 'fulfilled') user.value = results[0].value?.data || results[0].value
     if (results[1].status === 'fulfilled') {
       subscribe.value = results[1].value?.data || results[1].value
@@ -220,6 +236,7 @@ async function load() {
       notices.value = Array.isArray(data) ? data : (data?.data || data?.list || [])
       activeNoticeIndex.value = 0
     }
+    if (results[4].status === 'fulfilled') siteConfig.value = results[4].value?.data || results[4].value
     if (results.every((result) => result.status === 'rejected')) {
       throw new Error(t('dashboard.loadError'))
     }
@@ -241,10 +258,21 @@ onMounted(load)
           <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition hover:bg-secondary/60 disabled:opacity-50" :disabled="!subscriptionUrl" @click="copySubscriptionUrl">{{ subscriptionCopied ? '已复制订阅链接' : '复制订阅链接' }}</button>
           <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition" :class="subscriptionQrVisible ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionQrVisible = !subscriptionQrVisible">扫描二维码订阅</button>
         </div>
-        <div v-if="subscriptionQrVisible" class="mt-4 flex flex-col items-center gap-2 rounded-xl border bg-background p-4"><div v-if="subscriptionUrl" class="rounded-xl bg-white p-3"><QrcodeVue :value="subscriptionUrl" :size="200" level="M" /></div><p v-else class="text-sm text-muted-foreground">暂未获取到订阅链接</p><p class="text-xs text-muted-foreground">使用客户端扫描二维码导入订阅</p></div>
+        
         <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground">选择客户端</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
           <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-xs font-bold text-foreground">{{ client.name.split(/\s+/).map(part => part[0]).join('').slice(0, 2) }}</span><span class="text-sm font-medium">导入到 {{ client.name }}</span></button></div>
         </div>
+      </section>
+    </div>
+    <div v-if="subscriptionQrVisible" class="fixed inset-0 z-[145] flex items-center justify-center bg-black/55 px-4 py-6" @click.self="subscriptionQrVisible = false">
+      <section class="relative w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-2xl">
+        <button type="button" class="absolute right-3 top-3 rounded-lg p-2 text-muted-foreground hover:bg-secondary" aria-label="关闭二维码" @click="subscriptionQrVisible = false"><X :size="18" /></button>
+        <h3 class="pr-6 text-base font-semibold text-foreground">扫描二维码订阅</h3>
+        <div v-if="subscriptionUrl" class="mx-auto mt-5 inline-flex rounded-xl bg-white p-3">
+          <QrcodeVue :value="subscriptionUrl" :size="220" level="H" :image-settings="qrImageSettings" />
+        </div>
+        <p v-else class="mt-6 text-sm text-muted-foreground">暂未获取到订阅链接</p>
+        <p class="mt-4 text-sm text-muted-foreground">使用支持扫码的客户端进行订阅</p>
       </section>
     </div>
   </Teleport>
