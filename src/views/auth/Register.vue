@@ -38,7 +38,7 @@ const copy = computed(() => isChinese.value ? {
   invite: '邀请码', invitePlaceholder: '请输入邀请码（选填）',
   submit: '注册', submitting: '正在注册…', sending: '发送中…',
   sent: '验证码已发送，请检查邮箱。', wait: '秒后重新发送',
-  login: '已有账户？返回登录', failed: '注册失败', sendFailed: '验证码发送失败',
+  login: '登入', forgotPassword: '忘记密码', failed: '注册失败', sendFailed: '验证码发送失败',
   missingCredential: '注册成功，但响应中未包含登录凭据。请返回登录。',
   switchLanguage: '切换语言', switchTheme: '切换主题',
 } : {
@@ -50,7 +50,7 @@ const copy = computed(() => isChinese.value ? {
   invite: 'Invitation code', invitePlaceholder: 'Enter invitation code (optional)',
   submit: 'Create account', submitting: 'Creating account…', sending: 'Sending…',
   sent: 'Verification code sent. Check your inbox.', wait: 's before resending',
-  login: 'Already have an account? Sign in', failed: 'Registration failed', sendFailed: 'Unable to send verification code',
+  login: 'Sign in', forgotPassword: 'Forgot password', failed: 'Registration failed', sendFailed: 'Unable to send verification code',
   missingCredential: 'Registration succeeded, but no login credentials were returned. Please sign in.',
   switchLanguage: 'Switch language', switchTheme: 'Switch theme',
 })
@@ -209,7 +209,7 @@ async function submit() {
           <div class="h-10 w-full animate-pulse rounded-md bg-muted"></div>
         </div>
         <p class="mt-5 text-center text-sm text-muted-foreground">
-          <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.login }}</RouterLink>
+          <RouterLink to="/login" class="font-medium text-foreground underline-offset-4 hover:underline">{{ copy.login }}</RouterLink><span class="mx-2">|</span><span>{{ copy.forgotPassword }}</span>
         </p>
       </div>
     </div>
