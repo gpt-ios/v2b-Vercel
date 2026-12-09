@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import {
   BookOpen, CreditCard, Gift, LayoutDashboard, LogOut,
-  Menu, Moon, Package, Sun, Ticket,
+  Menu, Moon, Package, Server, Sun, Ticket,
   Languages, UserRound,
 } from 'lucide-vue-next'
 
@@ -20,6 +20,7 @@ const nav = [
   { key: 'nav.dashboard', to: '/dashboard', icon: LayoutDashboard },
   { key: 'nav.docs', icon: BookOpen, disabled: true },
   { key: 'nav.plans', to: '/shop', icon: Package },
+  { key: 'nav.servers', to: '/servers', icon: Server },
   { key: 'nav.orders', to: '/orders', icon: CreditCard },
   { key: 'nav.invite', to: '/invite', icon: Gift },
   { key: 'nav.tickets', to: '/tickets', icon: Ticket },
