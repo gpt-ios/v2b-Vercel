@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router'
 import QrcodeVue from 'qrcode.vue'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 const noticeMarkdown = new MarkdownIt({ html: true, linkify: true, breaks: true })
 function renderNoticeContent(value) {
   if (!value) return ''
@@ -106,9 +107,9 @@ const resetDays = computed(() => {
   return null
 })
 const resetDescription = computed(() => {
-  if (Number(resetMethod.value) === 2) return '流量不重置'
-  if (resetDays.value !== null) return `已用流量将在 ${resetDays.value} 日后重置`
-  return '流量重置时间以套餐规则为准'
+  if (Number(resetMethod.value) === 2) return tr('流量不重置', 'Traffic does not reset')
+  if (resetDays.value !== null) return tr(`已用流量将在 ${resetDays.value} 日后重置`, `Used traffic resets in ${resetDays.value} days`)
+  return tr('流量重置时间以套餐规则为准', 'Traffic reset timing follows your plan rules')
 })
 const onlineDevices = computed(() => pick(subscribe.value, ['online_devices', 'online_count', 'device_online']) ?? 0)
 const deviceLimit = computed(() => pick(subscribe.value, ['device_limit', 'device_limit_count', 'max_devices']) ?? '∞')
@@ -175,10 +176,10 @@ function openSubscriptionDialog() { subscriptionTab.value = 'IOS'; subscriptionC
 async function copySubscriptionUrl() {
   if (!subscriptionUrl.value) return
   try { await navigator.clipboard.writeText(subscriptionUrl.value); subscriptionCopied.value = true }
-  catch { error.value = '复制订阅链接失败，请检查浏览器剪贴板权限。' }
+  catch { error.value = tr('复制订阅链接失败，请检查浏览器剪贴板权限。', 'Failed to copy subscription link. Check browser clipboard permissions.') }
 }
 function importToClient(client) {
-  if (!subscriptionUrl.value) { error.value = '暂未获取到订阅链接，请刷新页面后重试。'; return }
+  if (!subscriptionUrl.value) { error.value = tr('暂未获取到订阅链接，请刷新页面后重试。', 'Subscription link is not available yet. Refresh and try again.'); return }
   window.location.href = client.scheme + encodeURIComponent(subscriptionUrl.value)
 }
 function findResetPeriod(plan) {
@@ -207,7 +208,7 @@ async function confirmTrafficReset() {
   const planId = pick(subscribe.value, ['plan_id', 'planId'])
   const period = findResetPeriod(currentPlan.value)
   if (!planId || !period) {
-    error.value = '当前套餐未返回可用的流量重置包选项，暂时无法创建订单。'
+    error.value = tr('当前套餐未返回可用的流量重置包选项，暂时无法创建订单。', 'No traffic reset package is available for the current plan.')
     resetConfirmOpen.value = false
     return
   }
@@ -216,11 +217,11 @@ async function confirmTrafficReset() {
   try {
     const result = unwrapOrder(await submitOrder({ plan_id: planId, period }))
     const tradeNo = typeof result === 'string' ? result : pick(result, ['trade_no', 'tradeNo', 'order_no'])
-    if (!tradeNo) throw new Error('订单创建成功，但未获取到订单号。')
+    if (!tradeNo) throw new Error(tr('订单创建成功，但未获取到订单号。', 'Order created, but no order number was returned.'))
     resetConfirmOpen.value = false
     await router.push({ name: 'OrderDetail', params: { tradeNo: String(tradeNo) }, query: { planId: String(planId), period: String(period) } })
   } catch (e) {
-    error.value = e?.message || '创建流量重置包订单失败，请稍后重试。'
+    error.value = e?.message || tr('创建流量重置包订单失败，请稍后重试。', 'Failed to create traffic reset order. Please try again.')
   } finally {
     resetSubmitting.value = false
   }
@@ -322,42 +323,42 @@ onMounted(load)
   <Teleport to="body">
     <div v-if="subscriptionDialogOpen" class="fixed inset-0 z-[135] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="subscriptionDialogOpen = false">
       <section class="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border bg-card p-5 shadow-2xl sm:p-6">
-        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-semibold text-foreground">订阅配置</h2><button type="button" class="rounded-lg p-2 text-muted-foreground hover:bg-secondary" aria-label="关闭" @click="subscriptionDialogOpen = false"><X :size="18" /></button></div>
+        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-semibold text-foreground"{{ tr('订阅配置', 'Subscription settings') }}</h2><button type="button" class="rounded-lg p-2 text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭', 'Close')" @click="subscriptionDialogOpen = false"><X :size="18" /></button></div>
         <div class="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition hover:bg-secondary/60 disabled:opacity-50" :disabled="!subscriptionUrl" @click="copySubscriptionUrl">{{ subscriptionCopied ? '已复制订阅链接' : '复制订阅链接' }}</button>
-          <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition" :class="subscriptionQrVisible ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionQrVisible = !subscriptionQrVisible">扫描二维码订阅</button>
+          <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition hover:bg-secondary/60 disabled:opacity-50" :disabled="!subscriptionUrl" @click="copySubscriptionUrl">{{ subscriptionCopied ? tr('已复制订阅链接', 'Subscription link copied') : tr('复制订阅链接', 'Copy subscription link') }}</button>
+          <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition" :class="subscriptionQrVisible ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionQrVisible = !subscriptionQrVisible">{{ tr('扫描二维码订阅', 'Subscribe via QR code') }}</button>
         </div>
         
-        <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground">选择客户端</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
-          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><img :src="client.logo" :alt="client.name + ' Logo'" class="size-10 shrink-0 rounded-xl object-contain" loading="lazy" /><span class="text-sm font-medium">导入到 {{ client.name }}</span></button></div>
+        <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground"{{ tr('选择客户端', 'Choose a client') }}</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
+          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><img :src="client.logo" :alt="client.name + ' Logo'" class="size-10 shrink-0 rounded-xl object-contain" loading="lazy" /><span class="text-sm font-medium">{{ tr('导入到', 'Import to') }} {{ client.name }}</span></button></div>
         </div>
       </section>
     </div>
     <div v-if="subscriptionQrVisible" class="fixed inset-0 z-[145] flex items-center justify-center bg-black/55 px-4 py-6" @click.self="subscriptionQrVisible = false">
       <section class="relative w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-2xl">
-        <button type="button" class="absolute right-3 top-3 rounded-lg p-2 text-muted-foreground hover:bg-secondary" aria-label="关闭二维码" @click="subscriptionQrVisible = false"><X :size="18" /></button>
-        <h3 class="pr-6 text-base font-semibold text-foreground">扫描二维码订阅</h3>
+        <button type="button" class="absolute right-3 top-3 rounded-lg p-2 text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭二维码', 'Close QR code')" @click="subscriptionQrVisible = false"><X :size="18" /></button>
+        <h3 class="pr-6 text-base font-semibold text-foreground"{{ tr('扫描二维码订阅', 'Subscribe via QR code') }}</h3>
         <div v-if="subscriptionUrl" class="mx-auto mt-5 inline-flex rounded-xl bg-white p-3">
           <QrcodeVue :value="subscriptionUrl" :size="220" level="H" :image-settings="qrImageSettings" />
         </div>
-        <p v-else class="mt-6 text-sm text-muted-foreground">暂未获取到订阅链接</p>
-        <p class="mt-4 text-sm text-muted-foreground">使用支持扫码的客户端进行订阅</p>
+        <p v-else class="mt-6 text-sm text-muted-foreground"{{ tr('暂未获取到订阅链接', 'Subscription link is not available') }}</p>
+        <p class="mt-4 text-sm text-muted-foreground"{{ tr('使用支持扫码的客户端进行订阅', 'Scan with a compatible client to subscribe') }}</p>
       </section>
     </div>
   </Teleport>
   <Teleport to="body">
     <div v-if="resetConfirmOpen" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="resetConfirmOpen = false">
       <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
-        <h2 class="text-lg font-semibold text-foreground">确定重置当前已用流量？</h2>
-        <p class="mt-3 text-sm leading-6 text-muted-foreground">点击「确定」将会跳转到收银台，支付订单后系统将会清空您当月已使用流量。并不会添加有效期</p>
+        <h2 class="text-lg font-semibold text-foreground"{{ tr('确定重置当前已用流量？', 'Reset your currently used traffic?') }}</h2>
+        <p class="mt-3 text-sm leading-6 text-muted-foreground">{{ tr('点击「确定」将会跳转到收银台，支付订单后系统将会清空您当月已使用流量。并不会添加有效期', 'Selecting Confirm will take you to checkout. After payment, the system clears your traffic usage for this month. No subscription time will be added.') }}</p>
         <div class="mt-6 flex justify-end gap-2">
-          <button type="button" class="h-10 rounded-lg border px-5 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="resetSubmitting" @click="resetConfirmOpen = false">取消</button>
-          <button type="button" class="h-10 rounded-lg bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90 disabled:opacity-50" :disabled="resetSubmitting" @click="confirmTrafficReset">{{ resetSubmitting ? '处理中…' : '确认' }}</button>
+          <button type="button" class="h-10 rounded-lg border px-5 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="resetSubmitting" @click="resetConfirmOpen = false">{{ tr('取消', 'Cancel') }}</button>
+          <button type="button" class="h-10 rounded-lg bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90 disabled:opacity-50" :disabled="resetSubmitting" @click="confirmTrafficReset">{{ resetSubmitting ? tr('处理中…', 'Processing…') : tr('确认', 'Confirm') }}</button>
         </div>
       </section>
     </div>
   </Teleport>
-  <div v-if="loading" class="space-y-6" aria-label="正在加载仪表盘">
+  <div v-if="loading" class="space-y-6"  :aria-label="tr('正在加载仪表盘', 'Loading dashboard')">
     <section class="min-h-[248px] animate-pulse rounded-2xl bg-secondary/70" />
     <section class="space-y-3">
       <div class="h-5 w-28 animate-pulse rounded bg-secondary/70" />
@@ -371,8 +372,8 @@ onMounted(load)
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
     <section class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="{ backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice) || '/images/background.jpg') + ')' }">
       <div class="relative z-10 flex items-center justify-between gap-3 px-5 pt-4">
-        <h2 class="text-sm font-semibold tracking-wide drop-shadow">网站公告</h2>
-        <span v-if="notices.length" class="rounded-full border border-white/25 bg-black/20 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">第 {{ activeNoticeIndex + 1 }} 条，共 {{ notices.length }} 条</span>
+        <h2 class="text-sm font-semibold tracking-wide drop-shadow"{{ tr('网站公告', 'Announcements') }}</h2>
+        <span v-if="notices.length" class="rounded-full border border-white/25 bg-black/20 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">{{ tr(`第 ${activeNoticeIndex + 1} 条，共 ${notices.length} 条`, `${activeNoticeIndex + 1} of ${notices.length}`) }}</span>
       </div>
       <div v-if="loading" class="relative z-10 flex flex-1 items-center justify-center px-5 py-8 text-sm text-white/85">{{ t('common.loading') }}</div>
       <div v-else-if="!notices.length" class="relative z-10 flex flex-1 items-center justify-center px-5 py-8 text-sm text-white/85">{{ t('dashboard.noAnnouncements') }}</div>
@@ -382,41 +383,41 @@ onMounted(load)
           <span v-if="noticeDate(activeNotice)" class="mt-2 block text-sm font-medium text-white/85 drop-shadow">{{ noticeDate(activeNotice) }}</span>
         </button>
         <div class="relative z-10 flex items-center justify-between gap-3 border-t border-white/15 bg-black/10 px-4 py-3 backdrop-blur-[2px]">
-          <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(-1)"><ChevronLeft :size="16" />上一条</button>
-          <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(1)">下一条<ChevronRight :size="16" /></button>
+          <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(-1)"><ChevronLeft :size="16" />{{ tr('上一条', 'Previous') }}</button>
+          <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition hover:bg-white/20 active:scale-[.98]" @click="changeNotice(1)">{{ tr('下一条', 'Next') }}<ChevronRight :size="16" /></button>
         </div>
       </template>
     </section>
     <section v-if="(pendingOrderCount !== null && pendingOrderCount > 0) || (processingTicketCount !== null && processingTicketCount > 0)" class="space-y-2 rounded-2xl border border-slate-200/70 bg-white p-2 dark:border-white/10 dark:bg-white/[0.04]">
       <button v-if="processingTicketCount !== null && processingTicketCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3 text-left text-sky-800 transition hover:bg-sky-100 dark:bg-sky-950/45 dark:text-sky-200 dark:hover:bg-sky-900/55" @click="router.push('/tickets')">
-        <span class="min-w-0 text-sm font-medium">您有 <strong class="font-bold tabular-nums">{{ processingTicketCount }}</strong> 个处理中工单</span>
-        <span class="shrink-0 text-sm font-medium underline underline-offset-4">查看详情</span>
+        <span class="min-w-0 text-sm font-medium">{{ tr('您有', 'You have') }} <strong class="font-bold tabular-nums">{{ processingTicketCount }}</strong> {{ tr('个处理中工单', 'open support tickets') }}</span>
+        <span class="shrink-0 text-sm font-medium underline underline-offset-4">{{ tr('查看详情', 'View details') }}</span>
       </button>
       <button v-if="pendingOrderCount !== null && pendingOrderCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-left text-amber-800 transition hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50" @click="router.push('/orders')">
-        <span class="min-w-0 text-sm font-medium">您有 <strong class="font-bold tabular-nums">{{ pendingOrderCount }}</strong> 笔待支付订单</span>
-        <span class="shrink-0 text-sm font-medium underline underline-offset-4">查看详情</span>
+        <span class="min-w-0 text-sm font-medium">{{ tr('您有', 'You have') }} <strong class="font-bold tabular-nums">{{ pendingOrderCount }}</strong> {{ tr('笔待支付订单', 'pending orders') }}</span>
+        <span class="shrink-0 text-sm font-medium underline underline-offset-4">{{ tr('查看详情', 'View details') }}</span>
       </button>
     </section>
     <template v-if="planExpired">
       <section class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
-        <h2 class="text-2xl font-bold tracking-tight">套餐已过期</h2>
-        <p class="mt-2 text-sm text-white/75">请先续费后再使用流量与订阅功能</p>
-        <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goRenew">立即续费 <ArrowRight class="ml-1 inline" :size="15" /></button>
+        <h2 class="text-2xl font-bold tracking-tight"{{ tr('套餐已过期', 'Plan expired') }}</h2>
+        <p class="mt-2 text-sm text-white/75"{{ tr('请先续费后再使用流量与订阅功能', 'Renew your plan to use traffic and subscription features') }}</p>
+        <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goRenew">{{ tr('立即续费', 'Renew now') }} <ArrowRight class="ml-1 inline" :size="15" /></button>
       </section>
       <div class="grid gap-3 sm:grid-cols-3">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('学习如何使用机场名字', 'Learn how to use the service') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goRenew">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">续费订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">对您当前的订阅进行续费</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('续费订阅', 'Renew subscription') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('对您当前的订阅进行续费', 'Renew your current subscription') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Headset :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">遇到问题</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">通过工单与我们取得联系</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('遇到问题', 'Need help?') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('通过工单与我们取得联系', 'Contact us through a support ticket') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
       </div>
@@ -425,41 +426,41 @@ onMounted(load)
       <section class="rounded-2xl border border-slate-200/80 bg-card p-5 shadow-sm shadow-black/[0.03] sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-medium tracking-wide text-muted-foreground">我的订阅</p>
+            <p class="text-xs font-medium tracking-wide text-muted-foreground"{{ tr('我的订阅', 'My subscription') }}</p>
             <h2 class="mt-1 text-xl font-bold tracking-tight text-foreground">{{ planName }}</h2>
             <p class="mt-1 text-sm leading-6 text-muted-foreground">
-              于 {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }} 到期<span v-if="expiryDays !== null">，距离到期还有 {{ expiryDays }} 天</span>。<span>{{ resetDescription }}</span>
+              {{ tr('于', 'Expires on') }} {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }}<span v-if="expiryDays !== null">{{ tr('，距离到期还有 ', ', ') }}{{ expiryDays }} {{ tr('天', 'days remaining') }}</span>。<span>{{ resetDescription }}</span>
             </p>
           </div>
         </div>
         <div class="mt-6">
           <div class="mb-3 flex flex-wrap gap-2">
-            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="openSubscriptionDialog">一键订阅</button>
-            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="resetConfirmOpen = true">购买流量重置包</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="openSubscriptionDialog">{{ tr('一键订阅', 'Subscribe') }}</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="resetConfirmOpen = true">{{ tr('购买流量重置包', 'Buy traffic reset package') }}</button>
           </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
           </div>
           <div class="mt-3 flex items-center justify-between gap-3 text-sm">
-            <span class="font-semibold tabular-nums text-foreground">已用 {{ usedTraffic }}</span>
-            <span class="font-semibold tabular-nums text-foreground">总可用 {{ totalTraffic }}</span>
+            <span class="font-semibold tabular-nums text-foreground">{{ tr('已用', 'Used') }} {{ usedTraffic }}</span>
+            <span class="font-semibold tabular-nums text-foreground">{{ tr('总可用', 'Total') }} {{ totalTraffic }}</span>
           </div>
         </div>
       </section>
       <div class="grid gap-3 sm:grid-cols-3">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('学习如何使用机场名字', 'Learn how to use the service') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">续费订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">对您当前的订阅进行续费</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('续费订阅', 'Renew subscription') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('对您当前的订阅进行续费', 'Renew your current subscription') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Headset :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">遇到问题</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">通过工单与我们取得联系</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('遇到问题', 'Need help?') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('通过工单与我们取得联系', 'Contact us through a support ticket') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
       </div>
@@ -468,22 +469,22 @@ onMounted(load)
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Package :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">尚未订阅套餐</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">选购套餐后即可使用加速服务</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('尚未订阅套餐', 'No active plan') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('选购套餐后即可使用加速服务', 'Choose a plan to start using the service') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('查看教程', 'View tutorial') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('学习如何使用机场名字', 'Learn how to use the service') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">购买订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">购买新的订阅</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('购买订阅', 'Purchase subscription') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('购买新的订阅', 'Purchase a new subscription') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Headset :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">遇到问题</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">通过工单与我们取得联系</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">{{ tr('遇到问题', 'Need help?') }}</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">{{ tr('通过工单与我们取得联系', 'Contact us through a support ticket') }}</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
       </div>
@@ -494,7 +495,7 @@ onMounted(load)
       <section class="max-h-[85dvh] w-full max-w-xl overflow-hidden rounded-2xl bg-background shadow-2xl">
         <header class="flex items-center justify-between border-b px-5 py-4">
           <h2 class="pr-4 font-semibold">{{ selectedNotice.title || selectedNotice.subject || t('dashboard.announcement') }}</h2>
-          <button type="button" class="rounded-full p-1.5 text-muted-foreground hover:bg-secondary" aria-label="关闭公告" @click="noticeDialogOpen = false"><X :size="20" /></button>
+          <button type="button" class="rounded-full p-1.5 text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭公告', 'Close announcement')" @click="noticeDialogOpen = false"><X :size="20" /></button>
         </header>
         <div class="max-h-[calc(85dvh-4rem)] overflow-y-auto px-5 py-5">
           <div class="break-words text-sm leading-7 text-foreground [&_h1]:mb-3 [&_h1]:mt-5 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_p]:my-2 [&_a]:text-primary [&_a]:underline [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:p-2 [&_td]:border [&_td]:border-border [&_td]:p-2 [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-lg" v-html="renderNoticeContent(selectedNotice.content || selectedNotice.message || selectedNotice.body || '')"></div>
