@@ -52,13 +52,16 @@ function trafficLabel(value, unit = 'bytes') {
   return `${Number(gb.toFixed(2))} GB`
 }
 const tradeNo = computed(() => String(route.params.tradeNo || ''))
-const productName = computed(() => field(detail.value, ['plan_name', 'name', 'planName'], field(plan.value, ['name', 'plan_name', 'title'], t('shop.plan'))))
+const isDepositOrder = computed(() => String(field(detail.value, ['period', 'cycle', 'billing_period'], '')).toLowerCase() === 'deposit' || Number(field(detail.value, ['plan_id'], -1)) === 0)
+const productName = computed(() => isDepositOrder.value ? '账户余额充值' : field(detail.value, ['plan_name', 'name', 'planName'], field(plan.value, ['name', 'plan_name', 'title'], t('shop.plan'))))
 const periodRaw = computed(() => field(detail.value, ['period', 'cycle', 'billing_period'], String(route.query.period || '')))
 const periodLabel = computed(() => {
+  if (isDepositOrder.value) return '余额充值'
   const labels = { month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
   return labels[periodRaw.value] ? t(labels[periodRaw.value]) : (periodRaw.value || t('orders.unknownValue'))
 })
 const trafficValue = computed(() => {
+  if (isDepositOrder.value) return ''
   const planTraffic = field(plan.value, ['transfer_enable', 'traffic', 'traffic_limit', 'traffic_quota'], '')
   const orderTraffic = field(detail.value, ['transfer_enable', 'traffic', 'traffic_limit', 'traffic_quota'], '')
   // The order detail may return 0 even when the selected plan has a configured quota.
