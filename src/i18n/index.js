@@ -193,6 +193,15 @@ const messages = {
       commissionRate: '佣金比例', totalCommission: '累计佣金', pendingCommission: '待确认佣金', availableCommission: '可用佣金', commission: '佣金', commissionBalance: '佣金余额', invitedUsers: '邀请用户', clicks: '点击次数', registrations: '注册人数', orders: '订单数', createdAt: '创建时间', amount: '金额', status: '状态', user: '用户',
     },
 
+    auth: {
+      welcome: '欢迎回来', subtitle: '登录您的账户以继续。',
+      email: '邮箱', emailPlaceholder: 'name@example.com',
+      password: '密码', passwordPlaceholder: '请输入密码',
+      signIn: '登录', signingIn: '正在登录…',
+      secure: '安全访问您的 XiaoV2Board 账户',
+      loginFailed: '登录失败', missingCredential: '登录响应中未包含身份验证凭据。',
+      switchLanguage: '切换语言', switchTheme: '切换主题',
+    },
     app: { name: 'XiaoV2Board' },
     nav: {
       overview: '概览', workspace: '工作空间', account: '账户管理',
