@@ -19,7 +19,7 @@ export default {
       submit: 'Submit ticket', back: 'Back to tickets', createdAt: 'Created', updatedAt: 'Updated',
       noMessages: 'No conversation messages were returned.', replyTitle: 'Reply to ticket', replyPlaceholder: 'Write your reply…',
       sendReply: 'Send reply', closeTicket: 'Close ticket', closedHint: 'This ticket is closed.',
-      yourTickets: 'Your tickets', requests: 'support requests', emptyTitle: 'No support tickets yet', emptyHint: 'Create a ticket if you need help.',
+      yourTickets: 'Your tickets', history: 'Ticket history', requests: 'support requests', emptyTitle: 'No support tickets yet', emptyHint: 'Create a ticket if you need help.',
     },
     profile: {
       title: 'Personal settings', subtitle: 'Manage your account information, password and security preferences.',
