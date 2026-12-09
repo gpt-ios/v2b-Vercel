@@ -208,12 +208,16 @@ onMounted(load)
           </div>
         </div>
         <div class="mt-6">
+          <div class="mb-3 flex flex-wrap gap-2">
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="goRenew">一键订阅</button>
+            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="goRenew">购买流量重置包</button>
+          </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
           </div>
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span class="font-semibold tabular-nums text-foreground">已用 {{ usedTraffic }} / 总计 {{ totalTraffic }}</span>
-            <span class="text-muted-foreground">在线设备 {{ onlineDevices }}/{{ deviceLimit }}</span>
+          <div class="mt-3 flex items-center justify-between gap-3 text-sm">
+            <span class="font-semibold tabular-nums text-foreground">已用 {{ usedTraffic }}</span>
+            <span class="font-semibold tabular-nums text-foreground">总可用 {{ totalTraffic }}</span>
           </div>
         </div>
       </section>
@@ -225,7 +229,7 @@ onMounted(load)
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
-          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">购买订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">购买新的订阅</span></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">续费订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">对您当前的订阅进行续费</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
