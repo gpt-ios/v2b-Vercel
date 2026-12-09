@@ -8,7 +8,7 @@ import { login } from '@/api/auth'
 
 const router = useRouter()
 const store = useStore()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const email = ref('')
 const password = ref('')
 const busy = ref(false)
@@ -32,10 +32,10 @@ async function submit() {
     const data = result?.data || result
     if (data?.auth_data) localStorage.setItem('auth_data', data.auth_data)
     if (data?.token) localStorage.setItem('token', data.token)
-    if (!data?.auth_data && !data?.token) throw new Error(result?.message || 'Login response did not include an authentication credential.')
+    if (!data?.auth_data && !data?.token) throw new Error(result?.message || t('auth.missingCredential'))
     await router.replace('/dashboard')
   } catch (e) {
-    error.value = e?.message || e?.msg || 'Login failed'
+    error.value = e?.message || e?.msg || t('auth.loginFailed')
   } finally {
     busy.value = false
   }
@@ -49,7 +49,7 @@ async function submit() {
         class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         type="button"
         :aria-label="isChinese ? 'Switch to English' : '切换到简体中文'"
-        :title="isChinese ? 'Switch language' : '切换语言'"
+        :title="t('auth.switchLanguage')"
         @click="toggleLocale"
       >
         <Languages :size="16" />
@@ -59,7 +59,7 @@ async function submit() {
         class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         type="button"
         :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'"
-        :title="dark ? 'Light theme' : 'Dark theme'"
+        :title="t('auth.switchTheme')"
         @click="toggleTheme"
       >
         <Sun v-if="dark" :size="17" />
@@ -70,15 +70,15 @@ async function submit() {
     <div class="w-full max-w-[380px]">
       <div class="mb-8 flex items-center justify-center gap-3"><div class="grid size-9 place-items-center rounded-lg bg-foreground text-background font-bold">V</div><span class="text-lg font-semibold tracking-tight">XiaoV2Board</span></div>
       <div class="rounded-xl border bg-card p-7 shadow-sm">
-        <h1 class="text-xl font-semibold tracking-tight">Welcome back</h1><p class="mt-1 text-sm text-muted-foreground">Sign in to your account to continue.</p>
+        <h1 class="text-xl font-semibold tracking-tight">{{ t('auth.welcome') }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ t('auth.subtitle') }}</p>
         <form class="mt-6 space-y-4" @submit.prevent="submit">
-          <div class="space-y-2"><label for="email" class="text-sm font-medium">Email</label><input id="email" v-model.trim="email" type="email" required autocomplete="username" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" placeholder="name@example.com" /></div>
-          <div class="space-y-2"><label for="password" class="text-sm font-medium">Password</label><input id="password" v-model="password" type="password" required autocomplete="current-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" placeholder="Your password" /></div>
+          <div class="space-y-2"><label for="email" class="text-sm font-medium">{{ t('auth.email') }}</label><input id="email" v-model.trim="email" type="email" required autocomplete="username" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="t('auth.emailPlaceholder')" /></div>
+          <div class="space-y-2"><label for="password" class="text-sm font-medium">{{ t('auth.password') }}</label><input id="password" v-model="password" type="password" required autocomplete="current-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="t('auth.passwordPlaceholder')" /></div>
           <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
-          <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
+          <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy">{{ busy ? t('auth.signingIn') : t('auth.signIn') }}</button>
         </form>
       </div>
-      <p class="mt-6 text-center text-xs text-muted-foreground">Secure access to your XiaoV2Board account</p>
+      <p class="mt-6 text-center text-xs text-muted-foreground">{{ t('auth.secure') }}</p>
     </div>
   </main>
 </template>
