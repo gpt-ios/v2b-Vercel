@@ -3,9 +3,11 @@ import App from './App.vue'
 import router from './router'
 import store from './store'
 import i18n from './i18n'
+import { appConfig } from './config'
 import './assets/styles/index.css'
 
 const app = createApp(App)
+document.title = appConfig.siteName
 
 function showStartupError(error) {
   console.error('[XiaoV2Board startup error]', error)
