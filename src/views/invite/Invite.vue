@@ -356,7 +356,7 @@ onMounted(loadAll)
     </div>
 
     <div v-if="showTransferModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 p-4" @click.self="showTransferModal = false">
-      <form class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitTransfer">
+      <form class="w-full max-w-md -translate-y-8 rounded-2xl border bg-card p-6 shadow-2xl" @submit.prevent="submitTransfer">
         <h2 class="text-center text-lg font-semibold tracking-tight">{{ t('invite.transfer') }}</h2>
         <p class="mt-2 text-center text-sm text-muted-foreground">将佣金余额转入账户余额</p>
         <p class="mt-1 text-center text-xs text-muted-foreground">划转后仅可用于站内消费，不可提现</p>
