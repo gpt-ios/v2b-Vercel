@@ -43,7 +43,12 @@ const usedTraffic = computed(() => {
   const down = Number(pick(subscribe.value, ['d', 'download']) || 0)
   return formatBytes(up + down)
 })
-const totalTraffic = computed(() => formatBytes(pick(subscribe.value, ['transfer_enable', 'traffic_limit', 'total_traffic'])))
+function formatTrafficGB(value) {
+  if (value === null || value === undefined || value === '') return '—'
+  const n = Number(value)
+  return Number.isFinite(n) ? (n / (1024 ** 3)).toFixed(2) + ' GB' : String(value)
+}
+const totalTraffic = computed(() => formatTrafficGB(pick(subscribe.value, ['transfer_enable', 'traffic_limit', 'total_traffic'])))
 const trafficPercent = computed(() => {
   const total = Number(pick(subscribe.value, ['transfer_enable', 'traffic_limit', 'total_traffic']))
   const up = Number(pick(subscribe.value, ['u', 'upload']) || 0)
@@ -202,7 +207,7 @@ onMounted(load)
           <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
-        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goRenew">
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
           <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">购买订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">购买新的订阅</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
