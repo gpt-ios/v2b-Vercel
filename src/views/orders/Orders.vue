@@ -220,14 +220,14 @@ onMounted(loadOrders)
               <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" :class="statusClass(order)">{{ statusLabel(order) }}</span>
             </div>
             <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-              <span>创建时间：{{ formatDate(field(order, ['created_at', 'createdAt', 'create_time', 'created'], '')) }}</span>
-              <span>周期：{{ periodLabel(order) }}</span>
-              <span>订单金额：<strong class="font-medium text-foreground">{{ formatAmount(order) }}</strong></span>
+              <span>{{ tr('创建时间：', 'Created: ') }}{{ formatDate(field(order, ['created_at', 'createdAt', 'create_time', 'created'], '')) }}</span>
+              <span>{{ tr('周期：', 'Period: ') }}{{ periodLabel(order) }}</span>
+              <span>{{ tr('订单金额：', 'Amount: ') }}<strong class="font-medium text-foreground">{{ formatAmount(order) }}</strong></span>
             </div>
           </div>
           <div class="flex shrink-0 items-center gap-2 sm:justify-end">
-            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary" @click="openDetail(order)"><Eye :size="14" />查看详细</button>
-            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40" :disabled="busy || statusValue(order) !== 'pending'" @click="cancelPendingOrder(order)"><X :size="14" />取消</button>
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary" @click="openDetail(order)"><Eye :size="14" />{{ tr('查看详细', 'View details') }}</button>
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40" :disabled="busy || statusValue(order) !== 'pending'" @click="cancelPendingOrder(order)"><X :size="14" />{{ tr('取消', 'Cancel') }}</button>
           </div>
         </article>
       </div>
