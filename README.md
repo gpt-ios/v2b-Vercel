@@ -1,4 +1,4 @@
-# Vercel 风格用户中心前端
+# Vercel 风格的v2board前端
 
 一个面向 XiaoV2Board、XBoard 和 V2Board 的现代化用户中心前端，界面设计参考 Vercel Dashboard，使用 Vue 3、Vite、Tailwind CSS 等技术构建。
 
