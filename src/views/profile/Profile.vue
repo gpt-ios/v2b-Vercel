@@ -220,7 +220,8 @@ onMounted(loadProfile)
       </section>
     </template>
   </div>
-    <div v-if="showRechargeModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" @click.self="showRechargeModal = false">
+    <Teleport to="body">
+    <div v-if="showRechargeModal" class="fixed inset-0 z-[150] m-0 h-[100dvh] w-screen flex items-center justify-center bg-black/50 p-4" @click.self="showRechargeModal = false" style="top: 0; right: 0; bottom: 0; left: 0">
       <section role="dialog" aria-modal="true" aria-labelledby="recharge-title" class="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
         <div class="flex items-center justify-between">
           <h2 id="recharge-title" class="text-lg font-semibold">充值余额</h2>
@@ -243,5 +244,6 @@ onMounted(loadProfile)
         <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number.isFinite(Number(rechargeAmount)) || Number(rechargeAmount) < 1" @click="submitRecharge">{{ busy ? '正在创建订单…' : '立即充值' }}</button>
       </section>
     </div>
+    </Teleport>
 
 </template>
