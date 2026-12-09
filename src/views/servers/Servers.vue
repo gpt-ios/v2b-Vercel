@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 import { AlertCircle, LoaderCircle } from 'lucide-vue-next'
 import { fetchServerNodes } from '@/api/servers'
 
