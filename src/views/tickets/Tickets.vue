@@ -51,7 +51,11 @@ function titleOf(ticket) {
   return pick(ticket, ['subject', 'title', 'name'], t('tickets.defaultSubject'))
 }
 function statusOf(ticket) {
-  return String(pick(ticket, ['status', 'ticket_status'], t('tickets.unknown')))
+  const value = pick(ticket, ['status', 'ticket_status'], t('tickets.unknown'))
+  // XiaoV2Board 工单状态：0 = 处理中，1 = 已关闭
+  if (String(value) === '0') return '处理中'
+  if (String(value) === '1') return '已关闭'
+  return String(value)
 }
 function priorityOf(ticket) {
   const value = pick(ticket, ['level', 'priority'], null)
