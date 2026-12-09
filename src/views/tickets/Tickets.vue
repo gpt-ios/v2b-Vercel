@@ -133,9 +133,13 @@ function messageParts(value) {
   return { text: text.trim(), images }
 }
 function messageText(item) {
-  const value = pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.value.subject ? ticketData.value : selected.value))
+  // 消息内容尚未返回时保持空白，不要把工单主题误当成聊天消息
+  const value = pick(item, ['message', 'content', 'reply', 'body'], '')
   return messageValueToText(value)
 }
+const initialMessageParts = computed(() => messageParts(
+  pick(ticketData.value, ['message', 'content', 'description'], '')
+))
 
 async function loadTickets() {
   loading.value = true
@@ -324,12 +328,12 @@ onMounted(loadTickets)
             </div>
           </div>
         </template>
-        <div v-else class="flex justify-end">
+        <div v-else-if="initialMessageParts.text || initialMessageParts.images.length" class="flex justify-end">
           <div class="max-w-[85%] rounded-2xl rounded-tr-md bg-sky-100 px-4 py-3 text-slate-800 dark:bg-slate-700 dark:text-slate-100 sm:max-w-[75%]">
             <p class="mb-1 text-[11px] opacity-60">{{ t('tickets.me') }} · {{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</p>
-            <p v-if="messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).text" class="whitespace-pre-wrap break-words text-sm leading-6">{{ messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).text }}</p>
-            <div v-if="messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).images.length" class="mt-2 space-y-2">
-              <a v-for="url in messageParts(pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected))).images" :key="url" :href="url" target="_blank" rel="noopener noreferrer" class="block">
+            <p v-if="initialMessageParts.text" class="whitespace-pre-wrap break-words text-sm leading-6">{{ initialMessageParts.text }}</p>
+            <div v-if="initialMessageParts.images.length" class="mt-2 space-y-2">
+              <a v-for="url in initialMessageParts.images" :key="url" :href="url" target="_blank" rel="noopener noreferrer" class="block">
                 <img :src="url" alt="Ticket attachment" loading="lazy" class="max-h-72 max-w-full rounded-lg object-contain" />
               </a>
             </div>
