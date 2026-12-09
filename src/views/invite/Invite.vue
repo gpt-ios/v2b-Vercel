@@ -198,11 +198,15 @@ onMounted(loadAll)
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
     <section class="grid grid-cols-2 gap-3">
-      <div v-for="item in inviteOverview" :key="item.key" class="flex min-h-[112px] flex-col items-center justify-center rounded-xl border border-border/60 bg-card p-4 text-center shadow-sm">
-        <p class="text-2xl font-semibold tracking-tight text-foreground tabular-nums">{{ item.value }}</p>
-        <p class="mt-2 text-xs text-muted-foreground">{{ item.label }}</p>
-      </div>
-      <div v-if="loading" v-for="n in 4" :key="'skeleton-'+n" class="min-h-[112px] animate-pulse rounded-xl bg-secondary/70" />
+      <template v-if="!loading">
+        <div v-for="item in inviteOverview" :key="item.key" class="flex min-h-[112px] flex-col items-center justify-center rounded-xl border border-border/60 bg-card p-4 text-center shadow-sm">
+          <p class="text-2xl font-semibold tracking-tight text-foreground tabular-nums">{{ item.value }}</p>
+          <p class="mt-2 text-xs text-muted-foreground">{{ item.label }}</p>
+        </div>
+      </template>
+      <template v-else>
+        <div v-for="n in 4" :key="'skeleton-'+n" class="min-h-[112px] animate-pulse rounded-xl bg-secondary/70" />
+      </template>
     </section>
 
     <section class="space-y-3">
@@ -232,7 +236,7 @@ onMounted(loadAll)
       <h2 class="px-1 text-sm font-medium text-muted-foreground">{{ t('invite.yourInvitation') }}</h2>
       <div v-if="loading" class="h-28 animate-pulse rounded-xl bg-secondary/70" />
       <div v-else-if="inviteCodes.length" class="space-y-3">
-        <button v-for="(item, index) in inviteCodes" :key="item.code || index" class="w-full rounded-xl border border-border/60 bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/40" @click="copyValue(item.code)">
+        <button v-for="(item, index) in inviteCodes" :key="item.code || index" class="w-full rounded-xl border border-border/60 bg-card p-4 text-left shadow-sm">
           <p class="break-all font-mono text-base font-semibold tracking-wide text-foreground">{{ item.code }}</p>
           <p class="mt-2 text-xs text-muted-foreground">{{ t('invite.createdAt') }} {{ item.createdAt }}</p>
           <p class="mt-3 text-xs font-medium text-muted-foreground">{{ t('invite.details') }}</p>
