@@ -307,7 +307,17 @@ onMounted(load)
       </section>
     </div>
   </Teleport>
-  <div class="space-y-7">
+  <div v-if="loading" class="space-y-6" aria-label="正在加载仪表盘">
+    <section class="min-h-[248px] animate-pulse rounded-2xl bg-secondary/70" />
+    <section class="space-y-3">
+      <div class="h-5 w-28 animate-pulse rounded bg-secondary/70" />
+      <div class="h-40 animate-pulse rounded-2xl bg-secondary/70" />
+    </section>
+    <section class="grid gap-3 sm:grid-cols-3">
+      <div v-for="n in 3" :key="'dashboard-action-loading-' + n" class="min-h-[112px] animate-pulse rounded-2xl bg-secondary/70" />
+    </section>
+  </div>
+  <div v-else class="space-y-7">
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
     <section class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="noticeImage(activeNotice) ? { backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice)) + ')' } : { backgroundImage: 'linear-gradient(135deg,#202938,#475569)' }">
       <div class="relative z-10 flex items-center justify-between gap-3 px-5 pt-4">
