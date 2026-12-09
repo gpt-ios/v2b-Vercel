@@ -7,6 +7,7 @@ import DOMPurify from 'dompurify'
 import { fetchKnowledge, fetchKnowledgeDetail } from '@/api/knowledge'
 
 const { locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 const search = ref('')
 const categories = ref([])
 const selectedDoc = ref(null)
