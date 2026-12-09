@@ -210,7 +210,7 @@ onMounted(loadPlans)
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-sm text-muted-foreground">{{ t('shop.store') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.plans') }}</h1>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('shop.choosePlanTitle') }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('shop.subtitle') }}</p>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary" :disabled="loading" @click="loadPlans">
