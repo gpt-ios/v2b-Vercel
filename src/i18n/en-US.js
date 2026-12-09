@@ -261,7 +261,7 @@ export default {
     app: { name: 'XiaoV2Board' },
     nav: {
       overview: 'Overview', workspace: 'Workspace', account: 'Account',
-      dashboard: 'Dashboard', docs: 'Documentation', plans: 'Purchase subscription',
+      dashboard: 'Dashboard', docs: 'Documentation', plans: 'Purchase subscription', traffic: 'Traffic records',
       servers: 'Node status', orders: 'My orders', invite: 'My invitations', tickets: 'My tickets', profile: 'Personal center',
     },
     layout: {
