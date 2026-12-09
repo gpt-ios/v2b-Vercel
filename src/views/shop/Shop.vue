@@ -64,10 +64,10 @@ function priceOptions(plan) {
       value: field(item, ['period', 'key', 'value', 'type']),
       label: field(item, ['label', 'name', 'title', 'period']),
       price: field(item, ['price', 'amount', 'total_amount']),
-    })).filter((item) => item.value !== '')
+    })).filter((item) => item.value !== '' && !/(reset|重置包)/i.test(String(item.value)) && !/(reset|重置包)/i.test(String(item.label)))
   }
   return Object.entries(plan)
-    .filter(([key, value]) => /_price$/.test(key) && value !== null && value !== undefined && value !== '')
+    .filter(([key, value]) => /_price$/.test(key) && !/(reset|重置包)/i.test(key) && value !== null && value !== undefined && value !== '')
     .map(([key, price]) => ({
       // The API example uses the complete field name as the period value (e.g. month_price).
       value: key,
