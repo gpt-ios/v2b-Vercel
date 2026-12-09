@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import {
-  Activity, Bell, ChevronDown, CircleHelp, CreditCard, Gauge,
-  Gift, LayoutDashboard, LogOut, Menu, Moon, Package, Server,
-  Settings2, Sun, Ticket, Wallet, X, Languages,
+  Activity, CreditCard, Gauge, Gift, LayoutDashboard, LogOut,
+  Menu, Moon, Package, Server, Settings2, Sun, Ticket, Wallet,
+  X, Languages, UserRound,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -70,14 +70,12 @@ function signOut() { store.dispatch('logout'); router.push('/login') }
 
     <div class="lg:pl-[248px]">
       <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-xl sm:px-6">
-        <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary lg:hidden" @click="mobileOpen = true"><Menu :size="18" /></button>
-        <div class="flex items-center gap-2 text-sm"><span class="text-muted-foreground">{{ t('nav.workspace') }}</span><span class="text-muted-foreground">/</span><span class="font-medium">{{ title }}</span></div>
+        <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('nav.workspace')" @click="mobileOpen = !mobileOpen"><Menu :size="19" /></button>
+        <span class="text-sm font-medium">{{ title }}</span>
         <div class="ml-auto flex items-center gap-1">
-          <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('layout.help')"><CircleHelp :size="17" /></button>
-          <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('layout.notifications')"><Bell :size="17" /></button>
-          <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span class="ml-1 text-xs">{{ isChinese ? 'EN' : '中' }}</span></button>
-          <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="dark ? t('layout.lightTheme') : t('layout.darkTheme')" @click="toggleTheme"><Sun v-if="dark" :size="17" /><Moon v-else :size="17" /></button>
-          <div class="ml-2 flex items-center gap-2 border-l pl-3"><div class="grid size-7 place-items-center rounded-full bg-secondary text-[11px] font-semibold">U</div><ChevronDown :size="14" class="text-muted-foreground" /></div>
+          <button class="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span>{{ isChinese ? 'EN' : '中' }}</span></button>
+          <button class="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="dark ? t('layout.lightTheme') : t('layout.darkTheme')" @click="toggleTheme"><Sun v-if="dark" :size="17" /><Moon v-else :size="17" /></button>
+          <RouterLink to="/profile" class="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('nav.profile')"><UserRound :size="17" /><span>{{ t('nav.profile') }}</span></RouterLink>
         </div>
       </header>
       <main class="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8"><RouterView /></main>
