@@ -100,9 +100,8 @@ async function submitRecharge() {
     const response = unwrap(await createOrderDeposit(value))
     const tradeNo = typeof response === 'string' ? response : pick(response, ['trade_no', 'tradeNo', 'order_no'], '')
     if (!tradeNo) {
-      notice.value = '充值订单已创建，请前往充值页面继续完成支付。'
       showRechargeModal.value = false
-      router.push({ path: `/order/${encodeURIComponent(String(tradeNo))}` })
+      error.value = '充值订单已创建，但接口没有返回订单号，暂时无法打开订单详情。'
       return
     }
     showRechargeModal.value = false
