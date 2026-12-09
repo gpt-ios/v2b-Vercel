@@ -76,15 +76,29 @@ const trafficPercent = computed(() => {
   if (!Number.isFinite(total) || total <= 0) return 0
   return Math.min(100, Math.max(0, (up + down) / total * 100))
 })
+const resetMethod = computed(() => {
+  const planInfo = pick(subscribe.value, ['plan', 'plan_info'])
+  return pick(subscribe.value, ['reset_traffic_method'])
+    ?? pick(planInfo, ['reset_traffic_method'])
+    ?? pick(currentPlan.value, ['reset_traffic_method'])
+})
 const resetDays = computed(() => {
+  // V2Board's reset_day is already the API-calculated number of days until reset,
+  // not a calendar day-of-month.
+  if (Number(resetMethod.value) === 2) return null
+  const apiDays = pick(subscribe.value, ['reset_day', 'traffic_reset_day'])
+  if (apiDays !== null && apiDays !== undefined && apiDays !== '') {
+    const days = Number(apiDays)
+    return Number.isFinite(days) && days >= 0 ? Math.ceil(days) : null
+  }
   const direct = timestamp(pick(subscribe.value, ['next_reset_at', 'reset_at', 'traffic_reset_at']))
   if (direct) return Math.max(0, Math.ceil((direct * 1000 - Date.now()) / 86400000))
-  const day = Number(pick(subscribe.value, ['reset_day', 'traffic_reset_day']))
-  if (!Number.isInteger(day) || day < 1 || day > 31) return null
-  const now = new Date()
-  let next = new Date(now.getFullYear(), now.getMonth(), Math.min(day, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()))
-  if (next.getTime() <= now.getTime()) next = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(day, new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate()))
-  return Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 86400000))
+  return null
+})
+const resetDescription = computed(() => {
+  if (Number(resetMethod.value) === 2) return '流量不重置'
+  if (resetDays.value !== null) return `已用流量将在 ${resetDays.value} 日后重置`
+  return '流量重置时间以套餐规则为准'
 })
 const onlineDevices = computed(() => pick(subscribe.value, ['online_devices', 'online_count', 'device_online']) ?? 0)
 const deviceLimit = computed(() => pick(subscribe.value, ['device_limit', 'device_limit_count', 'max_devices']) ?? '∞')
@@ -404,7 +418,7 @@ onMounted(load)
             <p class="text-xs font-medium tracking-wide text-muted-foreground">我的订阅</p>
             <h2 class="mt-1 text-xl font-bold tracking-tight text-foreground">{{ planName }}</h2>
             <p class="mt-1 text-sm leading-6 text-muted-foreground">
-              于 {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }} 到期<span v-if="expiryDays !== null">，距离到期还有 {{ expiryDays }} 天</span>。<span v-if="resetDays !== null">已用流量将在 {{ resetDays }} 日后重置</span><span v-else>流量重置时间以套餐规则为准</span>
+              于 {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }} 到期<span v-if="expiryDays !== null">，距离到期还有 {{ expiryDays }} 天</span>。<span>{{ resetDescription }}</span>
             </p>
           </div>
         </div>
