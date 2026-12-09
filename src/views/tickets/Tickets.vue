@@ -224,8 +224,8 @@ onMounted(loadTickets)
           <div><label class="mb-2 block text-sm font-medium">{{ t('tickets.message') }}</label><textarea v-model="message" required rows="5" :placeholder="t('tickets.messagePlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" /></div>
           <div v-if="imageHostingEnabled" class="space-y-3">
             <input ref="imageInput" type="file" accept="image/jpeg,image/png,image/gif" multiple class="hidden" @change="addImageFiles($event.target.files)" />
-            <button type="button" class="flex min-h-36 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-500/70 bg-blue-500/[0.03] px-4 py-6 text-center transition-colors hover:bg-blue-500/[0.07]" :class="draggingImage ? 'border-blue-600 bg-blue-500/10' : ''" @click="openImagePicker" @dragover.prevent="draggingImage = true" @dragleave.prevent="draggingImage = false" @drop.prevent="draggingImage = false; addImageFiles($event.dataTransfer.files)">
-              <ImagePlus :size="30" class="mb-3 text-blue-500" />
+            <button type="button" class="flex min-h-24 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-500/70 bg-blue-500/[0.03] px-3 py-3 text-center transition-colors hover:bg-blue-500/[0.07]" :class="draggingImage ? 'border-blue-600 bg-blue-500/10' : ''" @click="openImagePicker" @dragover.prevent="draggingImage = true" @dragleave.prevent="draggingImage = false" @drop.prevent="draggingImage = false; addImageFiles($event.dataTransfer.files)">
+              <ImagePlus :size="22" class="mb-1.5 text-blue-500" />
               <span class="text-sm font-medium">{{ t('tickets.imageDropHint') }}</span>
               <span class="mt-1 text-xs text-muted-foreground">{{ t('tickets.imageFormatHint') }}</span>
             </button>
