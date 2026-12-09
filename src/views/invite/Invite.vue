@@ -19,7 +19,7 @@ const hasMore = ref(false)
 const transferAmount = ref('')
 const withdrawAmount = ref('')
 const withdrawAccount = ref('')
-const withdrawMethod = ref('usdt')
+const withdrawMethod = ref('')
 const showTransferForm = ref(false)
 const showTransferModal = ref(false)
 const showQrModal = ref(false)
@@ -70,6 +70,28 @@ function display(key, value) {
 }
 const data = computed(() => unwrap(inviteData.value) || {})
 const config = computed(() => unwrap(commissionConfig.value) || {})
+const withdrawMethods = computed(() => {
+  const source = pick(config.value, ['withdraw_methods'], [])
+  if (!Array.isArray(source)) return []
+  return source.map(item => {
+    if (typeof item === 'string' || typeof item === 'number') {
+      const value = String(item)
+      const labels = { usdt: 'USDT', alipay: '支付宝', wechat: '微信', paypal: 'PayPal' }
+      return { value, label: labels[value.toLowerCase()] || value.toUpperCase() }
+    }
+    if (item && typeof item === 'object') {
+      const value = pick(item, ['value', 'key', 'method', 'type', 'code'], '')
+      if (!value) return null
+      return { value: String(value), label: String(pick(item, ['label', 'name', 'title'], value)) }
+    }
+    return null
+  }).filter(Boolean)
+})
+watch(withdrawMethods, methods => {
+  if (!methods.some(item => item.value === withdrawMethod.value)) {
+    withdrawMethod.value = methods[0]?.value || ''
+  }
+}, { immediate: true })
 
 const inviteOverview = computed(() => {
   const stat = Array.isArray(data.value?.stat) ? data.value.stat : null
@@ -229,7 +251,7 @@ async function submitWithdrawal() {
     error.value = '当前提现接口仅支持全额提现，请点击“全部提现”'
     return
   }
-  if (!withdrawAccount.value.trim() || !withdrawMethod.value) {
+  if (!withdrawAccount.value.trim() || !withdrawMethod.value || !withdrawMethods.value.some(item => item.value === withdrawMethod.value)) {
     error.value = t('invite.withdrawInvalid')
     return
   }
@@ -238,7 +260,7 @@ async function submitWithdrawal() {
     await withdrawCommission(withdrawAccount.value.trim(), withdrawMethod.value)
     showWithdrawForm.value = false
     notice.value = t('invite.withdrawDone')
-    withdrawAmount.value = ''; withdrawAccount.value = ''; withdrawMethod.value = 'usdt'
+    withdrawAmount.value = ''; withdrawAccount.value = ''; withdrawMethod.value = withdrawMethods.value[0]?.value || ''
     await loadAll()
   } catch (e) { error.value = e?.message || t('invite.withdrawError') }
   finally { busy.value = false }
@@ -284,10 +306,10 @@ onMounted(loadAll)
         </div>
         <div class="mt-5 space-y-2">
           <label class="text-sm font-medium">提现方式</label>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" class="h-10 rounded-lg border text-sm font-medium transition-colors" :class="withdrawMethod === 'usdt' ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'bg-background'" @click="withdrawMethod = 'usdt'">USDT</button>
-            <button type="button" class="h-10 rounded-lg border text-sm font-medium transition-colors" :class="withdrawMethod === 'wechat' ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'bg-background'" @click="withdrawMethod = 'wechat'">微信</button>
+          <div v-if="withdrawMethods.length" class="flex flex-wrap gap-3">
+            <button v-for="method in withdrawMethods" :key="method.value" type="button" class="min-w-[112px] flex-1 h-10 rounded-lg border px-3 text-sm font-medium transition-colors" :class="withdrawMethod === method.value ? 'border-blue-600 bg-blue-600/10 text-blue-600' : 'bg-background'" @click="withdrawMethod = method.value">{{ method.label }}</button>
           </div>
+          <p v-else class="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground">后台尚未配置可用提现方式</p>
         </div>
         <div class="mt-4 space-y-2">
           <label for="withdraw-amount" class="text-sm font-medium">提现金额</label>
@@ -299,11 +321,11 @@ onMounted(loadAll)
         </div>
         <div class="mt-4 space-y-2">
           <label for="withdraw-account" class="text-sm font-medium">提现账户</label>
-          <input id="withdraw-account" v-model.trim="withdrawAccount" type="text" required :placeholder="withdrawMethod === 'usdt' ? '请输入 USDT 钱包地址' : '请输入微信收款账户'" class="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <input id="withdraw-account" v-model.trim="withdrawAccount" type="text" required  :placeholder="'请输入' + (withdrawMethods.find(item => item.value === withdrawMethod)?.label || '提现') + '账户'" class="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div class="mt-6 grid grid-cols-2 gap-3">
           <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" :disabled="busy" @click="showWithdrawForm = false">取消</button>
-          <button type="submit" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white disabled:opacity-50" :disabled="busy || availableCommissionAmount <= 0">{{ busy ? t('common.loading') : '确认提现' }}</button>
+          <button type="submit" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white disabled:opacity-50"  :disabled="busy || availableCommissionAmount <= 0 || !withdrawMethods.length || !withdrawMethod">{{ busy ? t('common.loading') : '确认提现' }}</button>
         </div>
       </form>
     </div>
