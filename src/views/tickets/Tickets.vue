@@ -18,6 +18,7 @@ const level = ref('1')
 const message = ref('')
 const replyMessage = ref('')
 const imageInput = ref(null)
+const replyImageInput = ref(null)
 const imageFiles = ref([])
 const imagePreviews = ref([])
 const draggingImage = ref(false)
@@ -82,6 +83,12 @@ const ticketData = computed(() => unwrap(detail.value) || {})
 const messages = computed(() => normalizeMessages(detail.value))
 const ticketId = computed(() => idOf(unwrap(selected.value) || {}))
 const isClosed = computed(() => /closed|close|关闭|已关闭|resolved|完成/i.test(statusOf(unwrap(selected.value) || {})))
+function isStaffMessage(item) {
+  const role = String(pick(item, ['role', 'user_type', 'sender_type', 'author_type', 'type'], '')).toLowerCase()
+  if (/admin|staff|客服|管理员|support/.test(role)) return true
+  if (item?.is_admin === true || item?.is_staff === true || item?.admin_id) return true
+  return false
+}
 
 async function loadTickets() {
   loading.value = true
@@ -101,13 +108,6 @@ async function openTicket(ticket) {
     if (fresh && typeof fresh === 'object') selected.value = { ...ticket, ...fresh }
   } catch (e) { error.value = e?.message || t('tickets.detailError') }
 }
-function backToList() {
-  selected.value = null
-  detail.value = null
-  replyMessage.value = ''
-  error.value = ''
-}
-
 function openImagePicker() {
   if (imageHostingEnabled) imageInput.value?.click()
 }
@@ -180,15 +180,20 @@ async function submitTicket() {
   finally { busy.value = false; uploadingImages.value = false }
 }
 async function submitReply() {
-  if (!ticketId.value || !replyMessage.value.trim()) return
-  busy.value = true; error.value = ''
+  if (!ticketId.value || (!replyMessage.value.trim() && !imageFiles.value.length)) return
+  busy.value = true; error.value = ''; notice.value = ''
   try {
-    await replyTicket(ticketId.value, replyMessage.value.trim())
+    uploadingImages.value = true
+    const imageUrls = await uploadTicketImages()
+    const content = [replyMessage.value.trim(), ...(imageUrls.length ? ['图片链接：', ...imageUrls] : [])].filter(Boolean).join('\\n\\n')
+    await replyTicket(ticketId.value, content)
     replyMessage.value = ''
+    imagePreviews.value.forEach(item => URL.revokeObjectURL(item.url))
+    imageFiles.value = []; imagePreviews.value = []
     detail.value = await getTicketDetail(ticketId.value)
     notice.value = t('tickets.replySent')
-  } catch (e) { error.value = e?.message || t('tickets.replyError') }
-  finally { busy.value = false }
+  } catch (e) { error.value = ticketErrorMessage(e) }
+  finally { busy.value = false; uploadingImages.value = false }
 }
 async function resolveTicket() {
   if (!ticketId.value) return
@@ -246,27 +251,55 @@ onMounted(loadTickets)
     </div>
 
     <section v-if="selected" class="space-y-4">
-      <div class="flex items-center gap-3">
-        <button class="inline-flex h-8 shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" @click="backToList"><ArrowLeft :size="15" />{{ t('tickets.back') }}</button>
+      <div class="flex min-w-0 items-center gap-2">
+        <ArrowLeft :size="19" class="shrink-0 text-muted-foreground" />
         <h1 class="min-w-0 truncate text-xl font-semibold tracking-tight">{{ titleOf(ticketData.subject ? ticketData : selected) }}</h1>
       </div>
 
-      <div v-if="messages.length" class="space-y-3">
-        <div v-for="(item, index) in messages" :key="item.id ?? index" class="rounded-xl border border-sky-100 bg-sky-50/80 p-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
-          <p class="text-xs text-slate-500 dark:text-slate-400">{{ pick(item, ['username', 'user_name', 'author', 'role'], t('tickets.me')) }} · {{ dateOf(pick(item, ['created_at', 'createdAt', 'time'], pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt'])))) }}</p>
-          <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{{ pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
-        </div>
-      </div>
-      <div v-else class="rounded-xl border border-sky-100 bg-sky-50/80 p-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
-        <p class="text-xs text-slate-500 dark:text-slate-400">{{ t('tickets.me') }} · {{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</p>
-        <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{{ pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-full border px-2.5 py-1" :class="statusClass(selected)">{{ statusOf(selected) }}</span>
+        <span class="rounded-full border border-border px-2.5 py-1 text-muted-foreground">{{ priorityOf(ticketData.subject ? ticketData : selected) }}</span>
       </div>
 
-      <section v-if="!isClosed" class="rounded-xl border bg-card p-5">
-        <h3 class="font-semibold">{{ t('tickets.replyTitle') }}</h3>
-        <form class="mt-3 space-y-3" @submit.prevent="submitReply">
-          <textarea v-model="replyMessage" rows="4" required :placeholder="t('tickets.replyPlaceholder')" class="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          <div class="flex flex-wrap gap-2"><button class="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || !replyMessage.trim()"><Send :size="14" />{{ t('tickets.sendReply') }}</button><button type="button" class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="resolveTicket"><Check :size="14" />{{ t('tickets.closeTicket') }}</button></div>
+      <div class="space-y-4">
+        <template v-if="messages.length">
+          <div v-for="(item, index) in messages" :key="item.id ?? index" class="flex" :class="isStaffMessage(item) ? 'justify-start' : 'justify-end'">
+            <div class="max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[75%]" :class="isStaffMessage(item) ? 'rounded-tl-md border bg-card text-foreground' : 'rounded-tr-md bg-sky-100 text-slate-800 dark:bg-slate-700 dark:text-slate-100'">
+              <p class="mb-1 text-[11px] opacity-60">{{ isStaffMessage(item) ? pick(item, ['username', 'user_name', 'author'], t('tickets.support')) : t('tickets.me') }} · {{ dateOf(pick(item, ['created_at', 'createdAt', 'time'], pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt'])))) }}</p>
+              <p class="whitespace-pre-wrap break-words text-sm leading-6">{{ pick(item, ['message', 'content', 'reply', 'body'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
+            </div>
+          </div>
+        </template>
+        <div v-else class="flex justify-end">
+          <div class="max-w-[85%] rounded-2xl rounded-tr-md bg-sky-100 px-4 py-3 text-slate-800 dark:bg-slate-700 dark:text-slate-100 sm:max-w-[75%]">
+            <p class="mb-1 text-[11px] opacity-60">{{ t('tickets.me') }} · {{ dateOf(pick(ticketData, ['created_at', 'createdAt'], pick(selected, ['created_at', 'createdAt']))) }}</p>
+            <p class="whitespace-pre-wrap break-words text-sm leading-6">{{ pick(ticketData, ['message', 'content', 'description'], titleOf(ticketData.subject ? ticketData : selected)) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <section v-if="!isClosed" class="space-y-3 border-t pt-4">
+        <form class="space-y-3" @submit.prevent="submitReply">
+          <textarea v-model="replyMessage" rows="4" :placeholder="t('tickets.replyPlaceholder')" class="w-full resize-y rounded-lg border bg-background px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <div v-if="imageHostingEnabled" class="space-y-2">
+            <input ref="replyImageInput" type="file" accept="image/jpeg,image/png,image/gif" multiple class="hidden" @change="addImageFiles($event.target.files); $event.target.value = ''" />
+            <button type="button" class="flex min-h-20 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-500/60 bg-blue-500/[0.03] px-3 py-2 text-center hover:bg-blue-500/[0.07]" @click="replyImageInput?.click()">
+              <ImagePlus :size="20" class="mb-1 text-blue-500" />
+              <span class="text-sm font-medium">{{ t('tickets.imageDropHint') }}</span>
+              <span class="mt-1 text-xs text-muted-foreground">{{ t('tickets.imageFormatHint') }}</span>
+            </button>
+            <div v-if="imagePreviews.length" class="flex flex-wrap gap-3">
+              <div v-for="(item, index) in imagePreviews" :key="item.url" class="relative">
+                <img :src="item.url" :alt="item.name" class="h-16 w-16 rounded-md border object-cover" />
+                <button type="button" class="absolute -right-2 -top-2 rounded-full border bg-card p-1 shadow" :aria-label="t('common.close')" @click="removeImage(index)"><X :size="12" /></button>
+              </div>
+            </div>
+          </div>
+          <p v-if="uploadingImages" class="text-xs text-blue-600">{{ t('tickets.imageUploading') }}</p>
+          <div class="flex flex-wrap gap-2">
+            <button class="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background disabled:opacity-50" :disabled="busy || (!replyMessage.trim() && !imageFiles.length)"><LoaderCircle v-if="busy" :size="15" class="animate-spin" /><Send v-else :size="15" />{{ t('tickets.sendReply') }}</button>
+            <button type="button" class="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="resolveTicket"><Check :size="15" />{{ t('tickets.closeTicket') }}</button>
+          </div>
         </form>
       </section>
       <div v-else class="rounded-lg border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">{{ t('tickets.closedHint') }}</div>
