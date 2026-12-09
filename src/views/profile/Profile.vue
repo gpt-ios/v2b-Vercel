@@ -141,7 +141,7 @@ onMounted(loadProfile)
             <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="router.push('/wallet')">充值</button>
           </div>
         </div>
-        <div v-if="hasAutoRenew" class="mt-4 flex items-center justify-between border-t pt-4">
+        <div class="mt-4 flex items-center justify-between border-t pt-4">
           <div><p class="text-sm font-medium">自动续费</p></div>
           <button type="button" role="switch" :aria-checked="autoRenew" :disabled="busy" class="relative h-6 w-11 rounded-full transition-colors disabled:opacity-50" :class="autoRenew ? 'bg-primary' : 'bg-muted'" @click="saveSetting('auto_renew', !autoRenew, autoRenew)"><span class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-all" :class="autoRenew ? 'left-[22px]' : 'left-0.5'" /></button>
         </div>
