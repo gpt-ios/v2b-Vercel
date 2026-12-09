@@ -1,10 +1,14 @@
 import { createStore } from 'vuex'
 import { appConfig } from '@/config'
 
+const savedTheme = localStorage.getItem('theme')
+const initialTheme = ['light', 'dark'].includes(savedTheme) ? savedTheme : appConfig.defaultTheme
+if (!['light', 'dark'].includes(savedTheme)) localStorage.setItem('theme', initialTheme)
+
 export default createStore({
   state: {
     user: null,
-    theme: localStorage.getItem('theme') || appConfig.defaultTheme,
+    theme: initialTheme,
     sidebarOpen: true,
   },
   getters: {
