@@ -54,8 +54,8 @@ function titleOf(ticket) {
 function statusOf(ticket) {
   const value = pick(ticket, ['status', 'ticket_status'], t('tickets.unknown'))
   // XiaoV2Board 工单状态：0 = 处理中，1 = 已关闭
-  if (String(value) === '0' || /^(open|pending|processing)$/i.test(String(value))) return tr('处理中', 'In progress')
-  if (String(value) === '1' || /^(closed|close|resolved)$/i.test(String(value))) return tr('已关闭', 'Closed')
+  if (String(value) === '0' || /^(处理中|待处理|进行中|open|pending|processing)$/i.test(String(value))) return tr('处理中', 'In progress')
+  if (String(value) === '1' || /^(已关闭|关闭|closed|close|resolved)$/i.test(String(value))) return tr('已关闭', 'Closed')
   return String(value)
 }
 function priorityOf(ticket) {
