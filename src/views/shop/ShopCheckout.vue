@@ -48,7 +48,7 @@ function priceOptions(item) {
   return Object.entries(item).filter(([key, value]) => /_price$/.test(key) && value !== null && value !== undefined && value !== '').map(([key, price]) => ({ value: key, label: key.replace(/_price$/, ''), price }))
 }
 function periodLabel(option) {
-  const labels = { month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
+  const labels = { reset: 'shop.resetPackage', reset_price: 'shop.resetPackage', month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
   return labels[option.value] ? t(labels[option.value]) : option.label
 }
 function formatPrice(value) {
