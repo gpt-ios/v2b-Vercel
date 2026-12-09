@@ -1,9 +1,10 @@
 import { createStore } from 'vuex'
+import { appConfig } from '@/config'
 
 export default createStore({
   state: {
     user: null,
-    theme: localStorage.getItem('theme') || 'light',
+    theme: localStorage.getItem('theme') || appConfig.defaultTheme,
     sidebarOpen: true,
   },
   getters: {
