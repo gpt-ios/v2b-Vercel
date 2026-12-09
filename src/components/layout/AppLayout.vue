@@ -74,11 +74,11 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
         <button class="rounded-md p-2 text-muted-foreground hover:bg-secondary" :title="t('nav.workspace')" @click="mobileOpen = !mobileOpen"><Menu :size="19" /></button>
         <span class="text-sm font-medium">{{ title }}</span>
         <div class="ml-auto flex items-center gap-1">
-          <button class="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span>{{ isChinese ? 'EN' : '中' }}</span></button>
-          <button class="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="dark ? t('layout.lightTheme') : t('layout.darkTheme')" @click="toggleTheme"><Sun v-if="dark" :size="17" /><Moon v-else :size="17" /></button>
+          <button class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span>{{ isChinese ? 'EN' : '中' }}</span></button>
+          <button class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="dark ? t('layout.lightTheme') : t('layout.darkTheme')" @click="toggleTheme"><Sun v-if="dark" :size="17" /><Moon v-else :size="17" /></button>
           <div class="relative ml-1">
-            <button type="button" class="inline-flex h-9 items-center gap-2 rounded-md px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-expanded="accountMenuOpen" :title="t('layout.account')" @click="accountMenuOpen = !accountMenuOpen">
-              <span class="grid size-7 place-items-center rounded-full border border-border"><UserRound :size="16" :stroke-width="1.7" /></span>
+            <button type="button" class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-expanded="accountMenuOpen" :title="t('layout.account')" @click="accountMenuOpen = !accountMenuOpen">
+              <UserRound :size="17" :stroke-width="1.7" />
             </button>
             <div v-if="accountMenuOpen" class="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/10">
               <RouterLink to="/profile" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground" @click="accountMenuOpen = false">
