@@ -6,11 +6,13 @@ const { t } = useI18n()
 const router = useRouter()
 import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
 import { getSubscribe, getUserInfo, getUserStats, getNotices } from '@/api/dashboard'
+import { fetchPlanById } from '@/api/shop'
 
 const loading = ref(true)
 const error = ref('')
 const user = ref(null)
 const subscribe = ref(null)
+const currentPlan = ref(null)
 const stats = ref(null)
 const notices = ref([])
 
@@ -20,7 +22,13 @@ const selectedNotice = ref(null)
 const activeNotice = computed(() => notices.value[activeNoticeIndex.value] || null)
 const hasPlan = computed(() => { const id = pick(subscribe.value, ['plan_id', 'planId']); const name = pick(subscribe.value, ['plan_name', 'name']); return (id !== null && Number(id) > 0) || Boolean(name) })
 const planExpired = computed(() => { if (!hasPlan.value) return false; const raw = pick(subscribe.value, ['expired_at', 'expire_at']); if (raw === null || raw === '') return false; let ts = Number(raw); if (!Number.isFinite(ts)) ts = new Date(raw).getTime() / 1000; else if (ts > 1e12) ts /= 1000; return Number.isFinite(ts) && ts > 0 && ts * 1000 < Date.now() })
-const planName = computed(() => pick(subscribe.value, ['plan_name', 'name']) || '我的订阅')
+const planName = computed(() => {
+  const nested = pick(subscribe.value, ['plan', 'plan_info'])
+  return pick(subscribe.value, ['plan_name', 'name'])
+    || pick(nested, ['name', 'plan_name', 'title'])
+    || pick(currentPlan.value, ['name', 'plan_name', 'title'])
+    || '套餐'
+})
 function timestamp(value) {
   if (value === null || value === undefined || value === '') return null
   let ts = Number(value)
@@ -110,7 +118,21 @@ async function load() {
   try {
     const results = await Promise.allSettled([getUserInfo(), getSubscribe(), getUserStats(), getNotices()])
     if (results[0].status === 'fulfilled') user.value = results[0].value?.data || results[0].value
-    if (results[1].status === 'fulfilled') subscribe.value = results[1].value?.data || results[1].value
+    if (results[1].status === 'fulfilled') {
+      subscribe.value = results[1].value?.data || results[1].value
+      currentPlan.value = null
+      const planId = pick(subscribe.value, ['plan_id', 'planId'])
+      if (planId !== null && String(planId).trim() !== '') {
+        try {
+          const planResponse = await fetchPlanById(planId)
+          let planData = planResponse?.data || planResponse
+          for (let i = 0; i < 3 && planData?.data !== undefined; i += 1) planData = planData.data
+          currentPlan.value = Array.isArray(planData) ? planData[0] : (planData?.plan || planData?.item || planData)
+        } catch {
+          currentPlan.value = null
+        }
+      }
+    }
     if (results[2].status === 'fulfilled') stats.value = results[2].value?.data || results[2].value
     if (results[3].status === 'fulfilled') {
       const data = results[3].value?.data || results[3].value
