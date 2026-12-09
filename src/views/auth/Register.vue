@@ -148,7 +148,7 @@ async function submit() {
   <main class="relative grid min-h-screen place-items-center bg-background px-4 pb-10 pt-24 text-foreground sm:pt-28">
     <div class="absolute right-4 top-4 flex h-9 items-center gap-1 sm:right-6 sm:top-6">
       <button class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" type="button" :aria-label="isChinese ? 'Switch to English' : '切换到简体中文'" :title="copy.switchLanguage" @click="toggleLocale">
-        <Languages :size="16" /><span>{{ isChinese ? 'EN' : '中文' }}</span>
+        <Languages :size="16" /><span>{{ isChinese ? 'EN' : 'ZH' }}</span>
       </button>
       <button class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" type="button" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'" :title="copy.switchTheme" @click="toggleTheme">
         <Sun v-if="dark" :size="17" /><Moon v-else :size="17" />
