@@ -221,7 +221,7 @@ onMounted(loadProfile)
     </template>
   </div>
     <Teleport to="body">
-    <div v-if="showRechargeModal" class="fixed inset-0 z-[150] m-0 h-[100dvh] w-screen flex items-center justify-center bg-black/50 p-4" @click.self="showRechargeModal = false" style="top: 0; right: 0; bottom: 0; left: 0">
+    <div v-if="showRechargeModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" @click.self="showRechargeModal = false">
       <section role="dialog" aria-modal="true" aria-labelledby="recharge-title" class="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
         <div class="flex items-center justify-between">
           <h2 id="recharge-title" class="text-lg font-semibold">充值余额</h2>
