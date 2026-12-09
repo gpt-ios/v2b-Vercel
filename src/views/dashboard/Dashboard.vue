@@ -20,6 +20,49 @@ const selectedNotice = ref(null)
 const activeNotice = computed(() => notices.value[activeNoticeIndex.value] || null)
 const hasPlan = computed(() => { const id = pick(subscribe.value, ['plan_id', 'planId']); const name = pick(subscribe.value, ['plan_name', 'name']); return (id !== null && Number(id) > 0) || Boolean(name) })
 const planExpired = computed(() => { if (!hasPlan.value) return false; const raw = pick(subscribe.value, ['expired_at', 'expire_at']); if (raw === null || raw === '') return false; let ts = Number(raw); if (!Number.isFinite(ts)) ts = new Date(raw).getTime() / 1000; else if (ts > 1e12) ts /= 1000; return Number.isFinite(ts) && ts > 0 && ts * 1000 < Date.now() })
+const planName = computed(() => pick(subscribe.value, ['plan_name', 'name']) || '我的订阅')
+function timestamp(value) {
+  if (value === null || value === undefined || value === '') return null
+  let ts = Number(value)
+  if (!Number.isFinite(ts)) ts = new Date(value).getTime() / 1000
+  else if (ts > 1e12) ts /= 1000
+  return Number.isFinite(ts) && ts > 0 ? ts : null
+}
+function formatPlanDate(value) {
+  const ts = timestamp(value)
+  if (!ts) return '—'
+  const d = new Date(ts * 1000)
+  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0')
+}
+const expiryDays = computed(() => {
+  const ts = timestamp(pick(subscribe.value, ['expired_at', 'expire_at']))
+  return ts ? Math.max(0, Math.ceil((ts * 1000 - Date.now()) / 86400000)) : null
+})
+const usedTraffic = computed(() => {
+  const up = Number(pick(subscribe.value, ['u', 'upload']) || 0)
+  const down = Number(pick(subscribe.value, ['d', 'download']) || 0)
+  return formatBytes(up + down)
+})
+const totalTraffic = computed(() => formatBytes(pick(subscribe.value, ['transfer_enable', 'traffic_limit', 'total_traffic'])))
+const trafficPercent = computed(() => {
+  const total = Number(pick(subscribe.value, ['transfer_enable', 'traffic_limit', 'total_traffic']))
+  const up = Number(pick(subscribe.value, ['u', 'upload']) || 0)
+  const down = Number(pick(subscribe.value, ['d', 'download']) || 0)
+  if (!Number.isFinite(total) || total <= 0) return 0
+  return Math.min(100, Math.max(0, (up + down) / total * 100))
+})
+const resetDays = computed(() => {
+  const direct = timestamp(pick(subscribe.value, ['next_reset_at', 'reset_at', 'traffic_reset_at']))
+  if (direct) return Math.max(0, Math.ceil((direct * 1000 - Date.now()) / 86400000))
+  const day = Number(pick(subscribe.value, ['reset_day', 'traffic_reset_day']))
+  if (!Number.isInteger(day) || day < 1 || day > 31) return null
+  const now = new Date()
+  let next = new Date(now.getFullYear(), now.getMonth(), Math.min(day, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()))
+  if (next.getTime() <= now.getTime()) next = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(day, new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate()))
+  return Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 86400000))
+})
+const onlineDevices = computed(() => pick(subscribe.value, ['online_devices', 'online_count', 'device_online']) ?? 0)
+const deviceLimit = computed(() => pick(subscribe.value, ['device_limit', 'device_limit_count', 'max_devices']) ?? '∞')
 function noticeImage(n) { return pick(n, ['image_url', 'img_url', 'cover_url', 'image', 'cover', 'background', 'banner']) }
 function noticeDate(n) { const raw = pick(n, ['created_at', 'published_at', 'updated_at', 'date']); if (raw === null || raw === '') return ''; const numeric = typeof raw === 'number' || /^\d+$/.test(String(raw)); const d = numeric ? new Date(Number(raw) * (Number(raw) > 1e12 ? 1 : 1000)) : new Date(raw); if (Number.isNaN(d.getTime())) return String(raw); return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') }
 function openNotice(n) { selectedNotice.value = n; noticeDialogOpen.value = true }
@@ -117,6 +160,51 @@ onMounted(load)
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goRenew">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
           <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">续费订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">对您当前的订阅进行续费</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Headset :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">遇到问题</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">通过工单与我们取得联系</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+      </div>
+    </template>
+    <template v-else-if="hasPlan">
+      <section class="rounded-2xl border border-slate-200/80 bg-card p-5 shadow-sm shadow-black/[0.03] sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-medium tracking-wide text-muted-foreground">有效订阅</p>
+            <h2 class="mt-1 text-xl font-bold tracking-tight text-foreground">我的订阅</h2>
+            <p class="mt-2 text-base font-semibold text-foreground">{{ planName }}</p>
+            <p class="mt-1 text-sm leading-6 text-muted-foreground">
+              于 {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }} 到期<span v-if="expiryDays !== null">，距离到期还有 {{ expiryDays }} 天</span>。<span v-if="resetDays !== null">已用流量将在 {{ resetDays }} 日后重置</span><span v-else>流量重置时间以套餐规则为准</span>
+            </p>
+          </div>
+          <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">使用中</span>
+        </div>
+        <div class="mt-6">
+          <div class="mb-2 flex items-center justify-between gap-3 text-xs">
+            <span class="font-medium text-muted-foreground">流量使用情况</span>
+            <span class="font-semibold tabular-nums text-foreground">{{ trafficPercent.toFixed(1) }}%</span>
+          </div>
+          <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="font-semibold tabular-nums text-foreground">已用 {{ usedTraffic }} / 总计 {{ totalTraffic }}</span>
+            <span class="text-muted-foreground">在线设备 {{ onlineDevices }}/{{ deviceLimit }}</span>
+          </div>
+        </div>
+      </section>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goRenew">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">购买订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">购买新的订阅</span></span>
           <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
         </button>
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
