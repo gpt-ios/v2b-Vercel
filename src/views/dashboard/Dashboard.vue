@@ -186,9 +186,6 @@ onMounted(load)
           </div>
         </div>
         <div class="mt-6">
-          <div class="mb-2 flex items-center justify-between gap-3 text-xs">
-            <span class="font-medium text-muted-foreground">流量使用情况</span>
-          </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
           </div>
