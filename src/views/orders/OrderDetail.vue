@@ -273,7 +273,7 @@ onBeforeUnmount(stopPaymentPolling)
       <div v-if="showPaymentModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4" @click.self="closePaymentModal">
         <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
           <div class="text-center">
-            <h2 class="text-lg font-semibold"{{ tr('完成支付', 'Complete payment') }}</h2>
+            <h2 class="text-lg font-semibold">{{ tr('完成支付', 'Complete payment') }}</h2>
             <p class="mt-2 text-sm text-muted-foreground">{{ paymentNotice }}</p>
           </div>
           <div v-if="paymentLoading" class="flex flex-col items-center gap-3 py-8 text-sm text-muted-foreground">
@@ -282,7 +282,7 @@ onBeforeUnmount(stopPaymentPolling)
           </div>
           <template v-else>
             <div v-if="paymentUrl" class="mt-5 space-y-4">
-              <button class="h-10 w-full rounded-md border bg-background text-sm font-medium hover:bg-muted" @click="reopenPayment"{{ tr('重新打开支付页面', 'Reopen payment page') }}</button>
+              <button class="h-10 w-full rounded-md border bg-background text-sm font-medium hover:bg-muted" @click="reopenPayment">{{ tr('重新打开支付页面', 'Reopen payment page') }}</button>
             </div>
             <PaymentResult v-else-if="paymentResult && Number(normalizedPayment?.type) === 0" class="mt-5" :result="paymentResult" :qr-label="t('orders.paymentResult')" :open-label="t('orders.openPayment')" :response-label="t('orders.paymentResult')" />
             <div class="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -291,7 +291,7 @@ onBeforeUnmount(stopPaymentPolling)
             </div>
           </template>
           <div class="mt-6 flex justify-center">
-            <button class="h-10 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal"{{ tr('关闭', 'Close') }}</button>
+            <button class="h-10 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal">{{ tr('关闭', 'Close') }}</button>
           </div>
         </section>
       </div>
