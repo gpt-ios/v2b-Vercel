@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+const router = useRouter()
 import { AlertCircle, Clock3, CreditCard, Eye, LoaderCircle, X } from 'lucide-vue-next'
 import PaymentResult from '@/components/common/PaymentResult.vue'
 import {
@@ -80,25 +82,13 @@ async function loadOrders() {
     loading.value = false
   }
 }
-async function openDetail(order) {
+function openDetail(order) {
   const no = tradeNo(order)
   if (!no) {
     error.value = t('orders.missingTradeNo')
     return
   }
-  activeOrder.value = order
-  detail.value = null
-  paymentResult.value = null
-  error.value = ''
-  detailLoading.value = true
-  try {
-    detail.value = unwrap(await getOrderDetail(no))
-    if (statusValue(detail.value || order) === 'pending') await loadMethods()
-  } catch (e) {
-    error.value = e?.message || t('orders.detailError')
-  } finally {
-    detailLoading.value = false
-  }
+  router.push({ name: 'OrderDetail', params: { tradeNo: no } })
 }
 function closeDetail() {
   activeOrder.value = null
@@ -149,7 +139,7 @@ async function startPayment() {
 }
 async function cancelPendingOrder(order = activeOrder.value) {
   const no = tradeNo(order)
-  if (!no || !window.confirm(t('orders.cancelConfirm'))) return
+  if (!no) return
   busy.value = true
   error.value = ''
   try {
