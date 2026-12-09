@@ -3,7 +3,17 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import QrcodeVue from 'qrcode.vue'
+import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
 const { t } = useI18n()
+const noticeMarkdown = new MarkdownIt({ html: true, linkify: true, breaks: true })
+function renderNoticeContent(value) {
+  if (!value) return ''
+  return DOMPurify.sanitize(noticeMarkdown.render(String(value)), {
+    USE_PROFILES: { html: true },
+    ADD_ATTR: ['target', 'rel'],
+  })
+}
 const router = useRouter()
 import { ArrowDownRight, ArrowUpRight, CalendarClock, CircleDollarSign, Database, Gauge, RefreshCw, ChevronLeft, ChevronRight, X, ArrowRight, Package, BookOpen, ShoppingBag, Headset } from 'lucide-vue-next'
 import { getSubscribe, getUserInfo, getUserStats, getNotices, getUserConfig } from '@/api/dashboard'
@@ -487,7 +497,7 @@ onMounted(load)
           <button type="button" class="rounded-full p-1.5 text-muted-foreground hover:bg-secondary" aria-label="关闭公告" @click="noticeDialogOpen = false"><X :size="20" /></button>
         </header>
         <div class="max-h-[calc(85dvh-4rem)] overflow-y-auto px-5 py-5">
-          <div class="whitespace-pre-wrap break-words text-sm leading-7 text-foreground">{{ selectedNotice.content || selectedNotice.message || selectedNotice.body || '' }}</div>
+          <div class="break-words text-sm leading-7 text-foreground [&_h1]:mb-3 [&_h1]:mt-5 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_p]:my-2 [&_a]:text-primary [&_a]:underline [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:p-2 [&_td]:border [&_td]:border-border [&_td]:p-2 [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-lg" v-html="renderNoticeContent(selectedNotice.content || selectedNotice.message || selectedNotice.body || '')"></div>
         </div>
       </section>
     </div>
