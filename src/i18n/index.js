@@ -195,7 +195,7 @@ const messages = {
 
     auth: {
       welcome: '欢迎回来', subtitle: '登录您的账户以继续。',
-      email: '邮箱', emailPlaceholder: 'name@example.com',
+      email: '邮箱', emailPlaceholder: 'name{'@'}example.com',
       password: '密码', passwordPlaceholder: '请输入密码',
       signIn: '登录', signingIn: '正在登录…',
       secure: '安全访问您的 XiaoV2Board 账户',
