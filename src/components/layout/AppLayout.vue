@@ -27,6 +27,7 @@ const nav = [
   { key: 'nav.profile', to: '/profile', icon: UserRound },
 ]
 const title = computed(() => {
+  if (route.path.startsWith('/shop/')) return t('shop.checkoutTitle')
   const item = nav.find((entry) => entry.to === route.path)
   return item ? t(item.key) : t('nav.dashboard')
 })
