@@ -94,11 +94,29 @@ onMounted(load)
         </div>
       </template>
     </section>
-    <section v-if="planExpired" class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
-      <h2 class="text-2xl font-bold tracking-tight">套餐已过期</h2>
-      <p class="mt-2 text-sm text-white/75">请先续费后再使用流量与订阅功能</p>
-      <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goShop">立即续费 <ArrowRight class="ml-1 inline" :size="15" /></button>
-    </section>
+    <template v-if="planExpired">
+      <section class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
+        <h2 class="text-2xl font-bold tracking-tight">套餐已过期</h2>
+        <p class="mt-2 text-sm text-white/75">请先续费后再使用流量与订阅功能</p>
+      </section>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><BookOpen :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">查看教程</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">学习如何使用机场名字</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><ShoppingBag :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">续费订阅</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">对您当前的订阅进行续费</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+        <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/tickets')">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Headset :size="20" /></span>
+          <span class="min-w-0 flex-1"><span class="block font-semibold text-foreground">遇到问题</span><span class="mt-1 block text-xs leading-5 text-muted-foreground">通过工单与我们取得联系</span></span>
+          <ArrowRight :size="17" class="shrink-0 text-muted-foreground" />
+        </button>
+      </div>
+    </template>
     <template v-else-if="!hasPlan">
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="goShop">
