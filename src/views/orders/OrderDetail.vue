@@ -7,7 +7,8 @@ import PaymentResult from '@/components/common/PaymentResult.vue'
 import { cancelOrder, checkOrderStatus, checkoutOrder, fetchPlanById, getOrderDetail, getPaymentMethods } from '@/api/shop'
 
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 const loading = ref(true)
 const busy = ref(false)
 const error = ref('')
@@ -20,7 +21,7 @@ const showPaymentModal = ref(false)
 const paymentWindow = ref(null)
 const paymentPolling = ref(null)
 const paymentLoading = ref(false)
-const paymentNotice = ref('正在跳转收银台')
+const paymentNotice = ref(tr('正在跳转收银台', 'Redirecting to checkout'))
 
 function unwrap(value) {
   let current = value
@@ -56,9 +57,9 @@ const isDepositOrder = computed(() => String(field(detail.value, ['period', 'cyc
 const productName = computed(() => isDepositOrder.value ? '账户余额充值' : field(detail.value, ['plan_name', 'name', 'planName'], field(plan.value, ['name', 'plan_name', 'title'], t('shop.plan'))))
 const periodRaw = computed(() => field(detail.value, ['period', 'cycle', 'billing_period'], String(route.query.period || '')))
 const periodLabel = computed(() => {
-  if (isDepositOrder.value) return '余额充值'
+  if (isDepositOrder.value) return tr('余额充值', 'Balance top-up')
   const labels = { month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
-  if (/^(reset|reset_price)$/i.test(String(periodRaw.value))) return '流量重置包'
+  if (/^(reset|reset_price)$/i.test(String(periodRaw.value))) return tr('流量重置包', 'Traffic reset package')
   return labels[periodRaw.value] ? t(labels[periodRaw.value]) : (periodRaw.value || t('orders.unknownValue'))
 })
 const trafficValue = computed(() => {
@@ -155,12 +156,12 @@ function startPaymentPolling() {
       const status = Number(response?.status ?? response)
       if (status === 3) {
         stopPaymentPolling()
-        paymentNotice.value = '支付成功，正在更新订单'
+        paymentNotice.value = tr('支付成功，正在更新订单', 'Payment successful. Updating order…')
         await load()
         showPaymentModal.value = false
       } else if (status === 2 || status === 4) {
         stopPaymentPolling()
-        paymentNotice.value = status === 2 ? '订单已取消' : '订单已折抵'
+        paymentNotice.value = status === 2 ? tr('订单已取消', 'Order cancelled') : tr('订单已折抵', 'Order credited')
         await load()
         showPaymentModal.value = false
       }
@@ -182,7 +183,7 @@ async function settle() {
   error.value = ''
   paymentResult.value = null
   paymentLoading.value = true
-  paymentNotice.value = '正在跳转收银台'
+  paymentNotice.value = tr('正在跳转收银台', 'Redirecting to checkout')
   showPaymentModal.value = true
   // Open a blank tab synchronously from the click to avoid popup blockers.
   paymentWindow.value = window.open('about:blank', '_blank')
@@ -191,12 +192,12 @@ async function settle() {
     if (paymentUrl.value) {
       if (paymentWindow.value && !paymentWindow.value.closed) paymentWindow.value.location.href = paymentUrl.value
       else paymentWindow.value = window.open(paymentUrl.value, '_blank')
-      paymentNotice.value = '已在新标签页中打开支付页面'
+      paymentNotice.value = tr('已在新标签页中打开支付页面', 'Payment page opened in a new tab')
       startPaymentPolling()
     } else {
       if (paymentWindow.value && !paymentWindow.value.closed) paymentWindow.value.close()
       paymentWindow.value = null
-      paymentNotice.value = '请完成支付并等待订单状态更新'
+      paymentNotice.value = tr('请完成支付并等待订单状态更新', 'Complete payment and wait for the order status to update')
       startPaymentPolling()
     }
   } catch (e) {
@@ -272,25 +273,25 @@ onBeforeUnmount(stopPaymentPolling)
       <div v-if="showPaymentModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4" @click.self="closePaymentModal">
         <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
           <div class="text-center">
-            <h2 class="text-lg font-semibold">完成支付</h2>
+            <h2 class="text-lg font-semibold"{{ tr('完成支付', 'Complete payment') }}</h2>
             <p class="mt-2 text-sm text-muted-foreground">{{ paymentNotice }}</p>
           </div>
           <div v-if="paymentLoading" class="flex flex-col items-center gap-3 py-8 text-sm text-muted-foreground">
             <LoaderCircle :size="28" class="animate-spin" />
-            正在跳转收银台
+            {{ tr('正在跳转收银台', 'Redirecting to checkout') }}
           </div>
           <template v-else>
             <div v-if="paymentUrl" class="mt-5 space-y-4">
-              <button class="h-10 w-full rounded-md border bg-background text-sm font-medium hover:bg-muted" @click="reopenPayment">重新打开支付页面</button>
+              <button class="h-10 w-full rounded-md border bg-background text-sm font-medium hover:bg-muted" @click="reopenPayment"{{ tr('重新打开支付页面', 'Reopen payment page') }}</button>
             </div>
             <PaymentResult v-else-if="paymentResult && Number(normalizedPayment?.type) === 0" class="mt-5" :result="paymentResult" :qr-label="t('orders.paymentResult')" :open-label="t('orders.openPayment')" :response-label="t('orders.paymentResult')" />
             <div class="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
               <LoaderCircle :size="16" class="animate-spin" />
-              正在等待支付结果
+              {{ tr('正在等待支付结果', 'Waiting for payment result') }}
             </div>
           </template>
           <div class="mt-6 flex justify-center">
-            <button class="h-10 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal">关闭</button>
+            <button class="h-10 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal"{{ tr('关闭', 'Close') }}</button>
           </div>
         </section>
       </div>
