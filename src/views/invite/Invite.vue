@@ -70,6 +70,10 @@ function display(key, value) {
 }
 const data = computed(() => unwrap(inviteData.value) || {})
 const config = computed(() => unwrap(commissionConfig.value) || {})
+const withdrawalEnabled = computed(() => {
+  const value = config.value?.withdraw_close
+  return !(value === 1 || value === '1' || value === true)
+})
 const withdrawMethods = computed(() => {
   const source = pick(config.value, ['withdraw_methods'], [])
   if (!Array.isArray(source)) return []
@@ -289,7 +293,7 @@ onMounted(loadAll)
       <button class="flex h-12 w-full items-center justify-center rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="createCode">+ {{ t('invite.generate') }}</button>
       <div class="grid grid-cols-2 gap-3">
         <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary" @click="showTransferModal = true; showTransferForm = false; showWithdrawForm = false"><ArrowLeftRight :size="17" />{{ t('invite.transfer') }}</button>
-        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-emerald-600 shadow-sm transition-colors hover:bg-secondary" @click="showWithdrawForm = true; showTransferModal = false; showTransferForm = false; fillAllWithdrawal()"><Wallet :size="17" />{{ t('invite.withdraw') }}</button>
+        <button v-if="withdrawalEnabled" class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-emerald-600 shadow-sm transition-colors hover:bg-secondary" @click="showWithdrawForm = true; showTransferModal = false; showTransferForm = false; fillAllWithdrawal()"><Wallet :size="17" />{{ t('invite.withdraw') }}</button>
       </div>
 
 
