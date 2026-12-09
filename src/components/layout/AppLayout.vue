@@ -65,17 +65,17 @@ function signOut() { accountMenuOpen.value = false; store.dispatch('logout'); ro
         <div class="ml-auto flex items-center gap-1">
           <button class="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="t('layout.language')" @click="toggleLocale"><Languages :size="17" /><span>{{ isChinese ? 'EN' : '中' }}</span></button>
           <button class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :title="dark ? t('layout.lightTheme') : t('layout.darkTheme')" @click="toggleTheme"><Sun v-if="dark" :size="17" /><Moon v-else :size="17" /></button>
-          <div class="relative ml-1 shrink-0">
+          <div class="relative ml-1 inline-flex shrink-0">
             <button type="button" class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-expanded="accountMenuOpen" :title="t('layout.account')" @click="accountMenuOpen = !accountMenuOpen">
               <UserRound :size="17" :stroke-width="1.7" />
             </button>
-            <div v-if="accountMenuOpen" class="absolute z-[9999] mt-3 w-44 origin-top-right overflow-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/10" style="right: 0; top: 100%;">
-              <RouterLink to="/profile" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground" @click="accountMenuOpen = false">
-                <UserRound :size="16" :stroke-width="1.7" class="text-muted-foreground" />
+            <div v-if="accountMenuOpen" class="absolute right-0 top-[calc(100%+8px)] z-[110] w-48 origin-top-right rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl shadow-black/15">
+              <RouterLink to="/profile" class="flex min-h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 text-sm leading-none transition-colors hover:bg-accent hover:text-accent-foreground" @click="accountMenuOpen = false">
+                <UserRound :size="16" :stroke-width="1.7" class="shrink-0 text-muted-foreground" />
                 <span>{{ t('nav.profile') }}</span>
               </RouterLink>
-              <button type="button" class="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive transition-colors hover:bg-destructive/10" @click="signOut">
-                <LogOut :size="16" :stroke-width="1.7" />
+              <button type="button" class="flex min-h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-3 text-left text-sm leading-none text-destructive transition-colors hover:bg-destructive/10" @click="signOut">
+                <LogOut :size="16" :stroke-width="1.7" class="shrink-0" />
                 <span>{{ t('layout.signOut') }}</span>
               </button>
             </div>
