@@ -174,14 +174,14 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     </section>
 
     <Transition name="doc-fade">
-      <div v-if="selectedDoc" class="fixed inset-0 z-[130] bg-black/45" @click.self="closeDrawer">
+      <div v-if="selectedDoc" class="fixed inset-0 z-[130] m-0 h-[100dvh] w-screen bg-black/45" @click.self="closeDrawer">
         <Transition name="doc-drawer" appear>
           <aside
             v-if="selectedDoc"
             role="dialog"
             aria-modal="true"
             :aria-label="articleTitle(selectedDoc)"
-            class="absolute inset-y-0 right-0 flex w-[80vw] flex-col border-l bg-card text-card-foreground shadow-2xl"
+            class="fixed right-0 top-0 bottom-0 flex h-[100dvh] w-[80vw] flex-col border-l bg-card text-card-foreground shadow-2xl"
           >
             <header class="flex h-16 shrink-0 items-center justify-between border-b px-5 sm:px-7">
               <h2 class="text-base font-semibold">{{ articleTitle(selectedDoc) }}</h2>
