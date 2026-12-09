@@ -102,11 +102,11 @@ async function submitRecharge() {
     if (!tradeNo) {
       notice.value = '充值订单已创建，请前往充值页面继续完成支付。'
       showRechargeModal.value = false
-      router.push({ path: '/wallet', query: { amount: String(value) } })
+      router.push({ path: `/order/${encodeURIComponent(String(tradeNo))}` })
       return
     }
     showRechargeModal.value = false
-    router.push({ path: '/wallet', query: { trade_no: String(tradeNo) } })
+    router.push({ path: `/order/${encodeURIComponent(String(tradeNo))}` })
   } catch (e) {
     error.value = e?.message || '无法创建充值订单。'
   } finally { busy.value = false }
