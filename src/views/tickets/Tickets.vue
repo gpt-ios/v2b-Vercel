@@ -150,20 +150,33 @@ async function uploadTicketImages() {
   return urls
 }
 
+function ticketErrorMessage(errorValue) {
+  const response = errorValue?.response?.data || errorValue
+  const validation = response?.errors
+  if (validation && typeof validation === 'object') {
+    const details = Object.values(validation).flat().filter(Boolean).join('；')
+    if (details) return details
+  }
+  return response?.message || errorValue?.message || t('tickets.createError')
+}
+
 async function submitTicket() {
   if (!subject.value.trim() || !message.value.trim()) { error.value = t('tickets.required'); return }
   busy.value = true; error.value = ''; notice.value = ''
   try {
     uploadingImages.value = true
     const imageUrls = await uploadTicketImages()
-    const messageContent = [message.value.trim(), ...imageUrls.map(url => '![image](' + url + ')')].filter(Boolean).join('\n\n')
+    const messageContent = [
+      message.value.trim(),
+      ...(imageUrls.length ? ['图片链接：', ...imageUrls] : []),
+    ].join('\n\n')
     await createTicket({ subject: subject.value.trim(), level: Number(level.value), message: messageContent })
     imagePreviews.value.forEach(item => URL.revokeObjectURL(item.url))
     imageFiles.value = []; imagePreviews.value = []
     subject.value = ''; message.value = ''; level.value = '1'; showCreate.value = false
     notice.value = t('tickets.created')
     await loadTickets()
-  } catch (e) { error.value = e?.message || t('tickets.createError') }
+  } catch (e) { error.value = ticketErrorMessage(e) }
   finally { busy.value = false; uploadingImages.value = false }
 }
 async function submitReply() {
