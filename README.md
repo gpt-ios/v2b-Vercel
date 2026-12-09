@@ -21,10 +21,7 @@
 ```env
 VITE_PANEL_TYPE=xboard
 VITE_API_BASE_URL=https://panel.example.com
-VITE_API_VERSION=v1
 ```
-
-API 地址可以填写域名，也可以填写完整的 `/api/v1` 或 `/api/v2` 地址。未包含 API 路径时，前端会根据 `VITE_API_VERSION` 自动补上。默认使用 v1；只有目标面板明确支持并要求 v2 时才修改为 v2。
 
 ## 项目技术
 
