@@ -52,16 +52,27 @@ const periodLabel = computed(() => {
   const labels = { month_price: 'shop.monthly', quarter_price: 'shop.quarterly', half_year_price: 'shop.halfYear', year_price: 'shop.yearly', two_year_price: 'shop.twoYears', three_year_price: 'shop.threeYears', onetime_price: 'shop.oneTime' }
   return labels[periodRaw.value] ? t(labels[periodRaw.value]) : (periodRaw.value || t('orders.unknownValue'))
 })
-const trafficValue = computed(() => field(detail.value, ['transfer_enable', 'traffic', 'traffic_limit'], field(plan.value, ['transfer_enable', 'traffic', 'traffic_limit'], '')))
+const trafficValue = computed(() => {
+  const planTraffic = field(plan.value, ['transfer_enable', 'traffic', 'traffic_limit', 'traffic_quota'], '')
+  const orderTraffic = field(detail.value, ['transfer_enable', 'traffic', 'traffic_limit', 'traffic_quota'], '')
+  // The order detail may return 0 even when the selected plan has a configured quota.
+  if (planTraffic !== '' && Number(planTraffic) > 0) return planTraffic
+  if (orderTraffic !== '') return orderTraffic
+  return planTraffic
+})
 const createdAt = computed(() => field(detail.value, ['created_at', 'create_time', 'created'], ''))
 const fee = computed(() => field(detail.value, ['handling_fee', 'payment_fee', 'fee_amount', 'fee'], ''))
 const orderAmount = computed(() => field(detail.value, ['total_amount', 'amount', 'total', 'price'], ''))
 const totalAmount = computed(() => field(detail.value, ['total_payable', 'pay_amount', 'actual_amount', 'total_amount', 'amount', 'total'], ''))
 const statusText = computed(() => {
-  const raw = field(detail.value, ['status_text', 'status_name', 'status_label'], '')
-  if (raw) return String(raw)
-  const status = field(detail.value, ['status'], '')
-  return typeof status === 'string' && Number.isNaN(Number(status)) ? status : t('orders.unknownStatus')
+  const raw = field(detail.value, ['status_text', 'status_name', 'status_label', 'status'], '')
+  if (raw === '') return t('orders.unknownStatus')
+  const normalized = String(raw).toLowerCase()
+  if (['0', 'pending', 'unpaid'].includes(normalized) || /待支付|待付款|未支付/.test(normalized)) return t('orders.statusPending')
+  if (['3', 'paid', 'completed', 'success'].includes(normalized) || /已支付|已完成/.test(normalized)) return t('orders.paid')
+  if (['2', 'cancelled', 'canceled', 'closed'].includes(normalized) || /已取消|已关闭/.test(normalized)) return t('orders.cancelled')
+  if (['4', 'expired'].includes(normalized) || /已过期/.test(normalized)) return t('orders.expired')
+  return String(raw)
 })
 const canPay = computed(() => {
   const raw = field(detail.value, ['status_text', 'status_name', 'status_label', 'status'], '')
