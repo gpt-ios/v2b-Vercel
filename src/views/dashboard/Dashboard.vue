@@ -363,12 +363,12 @@ onMounted(load)
         </div>
       </template>
     </section>
-    <section v-if="(pendingOrderCount !== null && pendingOrderCount > 0) || (processingTicketCount !== null && processingTicketCount > 0)" class="space-y-2 rounded-2xl bg-white p-2">
-      <button v-if="processingTicketCount !== null && processingTicketCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3 text-left text-sky-800 transition hover:bg-sky-100" @click="router.push('/tickets')">
+    <section v-if="(pendingOrderCount !== null && pendingOrderCount > 0) || (processingTicketCount !== null && processingTicketCount > 0)" class="space-y-2 rounded-2xl border border-slate-200/70 bg-white p-2 dark:border-white/10 dark:bg-white/[0.04]">
+      <button v-if="processingTicketCount !== null && processingTicketCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3 text-left text-sky-800 transition hover:bg-sky-100 dark:bg-sky-950/45 dark:text-sky-200 dark:hover:bg-sky-900/55" @click="router.push('/tickets')">
         <span class="min-w-0 text-sm font-medium">您有 <strong class="font-bold tabular-nums">{{ processingTicketCount }}</strong> 个处理中工单</span>
         <span class="shrink-0 text-sm font-medium underline underline-offset-4">查看详情</span>
       </button>
-      <button v-if="pendingOrderCount !== null && pendingOrderCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-left text-amber-800 transition hover:bg-amber-100" @click="router.push('/orders')">
+      <button v-if="pendingOrderCount !== null && pendingOrderCount > 0" type="button" class="flex w-full items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-left text-amber-800 transition hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50" @click="router.push('/orders')">
         <span class="min-w-0 text-sm font-medium">您有 <strong class="font-bold tabular-nums">{{ pendingOrderCount }}</strong> 笔待支付订单</span>
         <span class="shrink-0 text-sm font-medium underline underline-offset-4">查看详情</span>
       </button>
