@@ -16,6 +16,7 @@ const selectedEmailSuffix = ref('')
 const whitelistEnabled = computed(() => emailSuffixes.value.length > 0)
 const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value.trim()}@${selectedEmailSuffix.value}` : email.value.trim())
 const password = ref('')
+const confirmPassword = ref('')
 const emailCode = ref('')
 const inviteCode = ref('')
 const busy = ref(false)
@@ -30,6 +31,7 @@ const copy = computed(() => isChinese.value ? {
   email: '邮箱', emailPlaceholder: '请输入邮箱',
   code: '邮箱验证码', codePlaceholder: '请输入邮箱验证码', sendCode: '获取验证码',
   password: '密码', passwordPlaceholder: '请设置登录密码',
+  confirmPassword: '确认密码', confirmPasswordPlaceholder: '请再次输入登录密码', passwordMismatch: '两次输入的密码不一致。',
   invite: '邀请码（选填）', invitePlaceholder: '请输入邀请码（如有）',
   submit: '注册', submitting: '正在注册…', sending: '发送中…',
   sent: '验证码已发送，请检查邮箱。', wait: '秒后重新发送',
@@ -41,6 +43,7 @@ const copy = computed(() => isChinese.value ? {
   email: 'Email', emailPlaceholder: 'Enter your email',
   code: 'Email verification code', codePlaceholder: 'Enter verification code', sendCode: 'Send code',
   password: 'Password', passwordPlaceholder: 'Create a password',
+  confirmPassword: 'Confirm password', confirmPasswordPlaceholder: 'Enter your password again', passwordMismatch: 'The passwords do not match.',
   invite: 'Invitation code (optional)', invitePlaceholder: 'Enter invitation code if you have one',
   submit: 'Create account', submitting: 'Creating account…', sending: 'Sending…',
   sent: 'Verification code sent. Check your inbox.', wait: 's before resending',
@@ -104,6 +107,10 @@ async function sendCode() {
 async function submit() {
   error.value = ''
   notice.value = ''
+  if (password.value !== confirmPassword.value) {
+    error.value = copy.value.passwordMismatch
+    return
+  }
   busy.value = true
   try {
     const payload = {
@@ -163,6 +170,14 @@ async function submit() {
             <input v-else id="register-email" v-model.trim="email" type="email" required autocomplete="email" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.emailPlaceholder" />
           </div>
           <div class="space-y-2">
+            <label for="register-password" class="text-sm font-medium">{{ copy.password }}</label>
+            <input id="register-password" v-model="password" type="password" required minlength="8" autocomplete="new-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.passwordPlaceholder" />
+          </div>
+          <div class="space-y-2">
+            <label for="confirm-password" class="text-sm font-medium">{{ copy.confirmPassword }}</label>
+            <input id="confirm-password" v-model="confirmPassword" type="password" required minlength="8" autocomplete="new-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.confirmPasswordPlaceholder" />
+          </div>
+          <div class="space-y-2">
             <label for="email-code" class="text-sm font-medium">{{ copy.code }}</label>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.codePlaceholder" />
@@ -170,10 +185,6 @@ async function submit() {
                 {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
               </button>
             </div>
-          </div>
-          <div class="space-y-2">
-            <label for="register-password" class="text-sm font-medium">{{ copy.password }}</label>
-            <input id="register-password" v-model="password" type="password" required minlength="8" autocomplete="new-password" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.passwordPlaceholder" />
           </div>
           <div class="space-y-2">
             <label for="invite-code" class="text-sm font-medium">{{ copy.invite }}</label>
