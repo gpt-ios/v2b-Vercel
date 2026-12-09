@@ -36,5 +36,6 @@ export const appConfig = {
   lowTrafficThreshold: Number.isFinite(rawThreshold)
     ? Math.min(100, Math.max(1, rawThreshold))
     : 10,
-  showGiftCardRedeem: envBoolean(env.VITE_SHOW_GIFT_CARD_REDEEM, false),
+  showGiftCardRedeem: normalizePanelType(env.VITE_PANEL_TYPE) !== 'v2board'
+    && envBoolean(env.VITE_SHOW_GIFT_CARD_REDEEM, false),
 }
