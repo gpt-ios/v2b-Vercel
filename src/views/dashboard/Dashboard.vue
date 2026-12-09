@@ -21,6 +21,7 @@ import { getSubscribe, getUserInfo, getUserStats, getNotices, getUserConfig } fr
 import { fetchPlanById, submitOrder } from '@/api/shop'
 import { fetchOrderList } from '@/api/orderlist'
 import { fetchTicketList } from '@/api/ticket'
+import { appConfig } from '@/config'
 
 const loading = ref(true)
 const error = ref('')
@@ -86,6 +87,13 @@ const trafficPercent = computed(() => {
   const down = Number(pick(subscribe.value, ['d', 'download']) || 0)
   if (!Number.isFinite(total) || total <= 0) return 0
   return Math.min(100, Math.max(0, (up + down) / total * 100))
+})
+const remainingTrafficPercent = computed(() => Math.max(0, 100 - trafficPercent.value))
+const showResetTrafficButton = computed(() => {
+  if (!appConfig.enableResetTraffic) return false
+  if (appConfig.resetTrafficDisplayMode === 'always') return true
+  if (appConfig.resetTrafficDisplayMode === 'depleted') return remainingTrafficPercent.value <= 0
+  return remainingTrafficPercent.value < appConfig.lowTrafficThreshold
 })
 const resetMethod = computed(() => {
   const planInfo = pick(subscribe.value, ['plan', 'plan_info'])
@@ -436,7 +444,7 @@ onMounted(load)
         <div class="mt-6">
           <div class="mb-3 flex flex-wrap gap-2">
             <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90" @click="openSubscriptionDialog">{{ tr('一键订阅', 'Subscribe') }}</button>
-            <button type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="resetConfirmOpen = true">{{ tr('购买流量重置包', 'Buy traffic reset package') }}</button>
+            <button v-if="showResetTrafficButton" type="button" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-secondary" @click="resetConfirmOpen = true">{{ tr('购买流量重置包', 'Buy traffic reset package') }}</button>
           </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
