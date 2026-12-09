@@ -247,7 +247,7 @@ onMounted(loadPlans)
               <div class="text-lg font-semibold tracking-tight tabular-nums">{{ displayPrice(plan).price !== '' ? `¥ ${formatPrice(displayPrice(plan).price)} CNY` : '—' }}</div>
               <div v-if="displayPrice(plan).label" class="mt-1 text-sm text-muted-foreground">{{ displayPrice(plan).label }}</div>
             </div>
-            <div v-if="field(plan, ['content', 'description', 'desc'])" class="plan-description mt-3 text-xs leading-5 text-muted-foreground" v-html="renderDescription(field(plan, ['content', 'description', 'desc']))" />
+            <div v-if="field(plan, ['content', 'description', 'desc'])" class="plan-description mt-3 text-sm leading-5 text-muted-foreground" v-html="renderDescription(field(plan, ['content', 'description', 'desc']))" />
           </div>
           <div class="mt-auto pt-6">
             <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="choosePlan(plan)">
@@ -309,22 +309,22 @@ onMounted(loadPlans)
 </template>
 
 <style scoped>
-.plan-description :deep(p) { margin: 0.2rem 0; }
+.plan-description :deep(p) { margin: 0.1rem 0; }
 .plan-description :deep(p:first-child) { margin-top: 0; }
-.plan-description :deep(h1), .plan-description :deep(h2), .plan-description :deep(h3) { margin: 0.45rem 0 0.2rem; color: hsl(var(--foreground)); font-weight: 600; line-height: 1.35; }
+.plan-description :deep(h1), .plan-description :deep(h2), .plan-description :deep(h3) { margin: 0.25rem 0 0.1rem; color: hsl(var(--foreground)); font-weight: 600; line-height: 1.35; }
 .plan-description :deep(h1) { font-size: 0.9rem; }
 .plan-description :deep(h2) { font-size: 0.85rem; }
 .plan-description :deep(h3) { font-size: 0.8rem; }
-.plan-description :deep(ul) { margin: 0.2rem 0; padding-left: 1.1rem; list-style: disc; }
+.plan-description :deep(ul) { margin: 0.1rem 0; padding-left: 1.1rem; list-style: disc; }
 .plan-description :deep(ol) { margin: 0.2rem 0; padding-left: 1.1rem; list-style: decimal; }
-.plan-description :deep(li) { margin: 0.1rem 0; }
+.plan-description :deep(li) { margin: 0; }
 .plan-description :deep(a) { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
 .plan-description :deep(strong) { color: hsl(var(--foreground)); font-weight: 600; }
-.plan-description :deep(blockquote) { margin: 0.3rem 0; border-left: 2px solid hsl(var(--border)); padding-left: 0.75rem; }
+.plan-description :deep(blockquote) { margin: 0.15rem 0; border-left: 2px solid hsl(var(--border)); padding-left: 0.75rem; }
 .plan-description :deep(code) { border-radius: 0.25rem; background: hsl(var(--secondary)); padding: 0.1rem 0.3rem; font-size: 0.875em; }
-.plan-description :deep(pre) { overflow-x: auto; margin: 0.6rem 0; border-radius: 0.5rem; background: hsl(var(--secondary)); padding: 0.75rem; }
+.plan-description :deep(pre) { overflow-x: auto; margin: 0.25rem 0; border-radius: 0.5rem; background: hsl(var(--secondary)); padding: 0.5rem; }
 .plan-description :deep(pre code) { background: transparent; padding: 0; }
-.plan-description :deep(hr) { margin: 0.35rem 0; border-color: hsl(var(--border)); }
+.plan-description :deep(hr) { margin: 0.15rem 0; border-color: hsl(var(--border)); }
 .plan-description :deep(img) { max-width: 100%; height: auto; border-radius: 0.5rem; }
 .plan-description :deep(table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .plan-description :deep(th), .plan-description :deep(td) { border: 1px solid hsl(var(--border)); padding: 0.35rem 0.6rem; text-align: left; }
