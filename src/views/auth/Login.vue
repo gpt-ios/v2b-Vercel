@@ -54,7 +54,7 @@ async function submit() {
         @click="toggleLocale"
       >
         <Languages :size="16" />
-        <span>{{ isChinese ? 'EN' : '中文' }}</span>
+        <span>{{ isChinese ? 'EN' : 'ZH' }}</span>
       </button>
       <button
         class="grid size-9 place-items-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
