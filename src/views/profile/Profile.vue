@@ -15,6 +15,7 @@ const notice = ref('')
 const user = ref({})
 const giftCard = ref('')
 const showRechargeModal = ref(false)
+const showResetConfirm = ref(false)
 const rechargeAmount = ref('6')
 const rechargePresets = [6, 30, 68, 128, 256, 328, 648, 1280]
 const showPasswordForm = ref(false)
@@ -136,7 +137,7 @@ async function submitPassword() {
   finally { busy.value = false }
 }
 async function doResetSecurity() {
-  if (!window.confirm(t('profile.resetConfirm'))) return
+  showResetConfirm.value = false
   busy.value = true; error.value = ''; notice.value = ''
   try {
     await resetSecurity()
@@ -215,7 +216,7 @@ onMounted(loadProfile)
       <section class="rounded-xl border bg-card p-4">
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0"><div class="flex items-center gap-2 text-sm font-medium"><RefreshCw :size="16" />重置订阅链接</div><p class="mt-1 text-xs leading-5 text-muted-foreground">当你的订阅地址或账户发生泄漏被他人滥用时，可以在此重置订阅信息。避免带来不必要的损失。</p></div>
-          <button class="h-9 shrink-0 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">重置订阅</button>
+          <button class="h-9 shrink-0 rounded-md border border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/5 disabled:opacity-50" :disabled="busy" @click="showResetConfirm = true">重置订阅</button>
         </div>
       </section>
     </template>
@@ -242,6 +243,16 @@ onMounted(loadProfile)
           </div>
         </div>
         <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number.isFinite(Number(rechargeAmount)) || Number(rechargeAmount) < 1" @click="submitRecharge">{{ busy ? '正在创建订单…' : '立即充值' }}</button>
+      </section>
+    </div>
+    <div v-if="showResetConfirm" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 p-4" @click.self="showResetConfirm = false">
+      <section role="dialog" aria-modal="true" aria-labelledby="reset-subscription-title" class="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
+        <h2 id="reset-subscription-title" class="text-lg font-semibold">确定要重置订阅信息？</h2>
+        <p class="mt-3 text-sm leading-6 text-muted-foreground">如果您的订阅地址或信息发生泄露可以执行此操作。重置后您的 UUID 及订阅将会变更，需要重新导入订阅。</p>
+        <div class="mt-6 flex justify-end gap-2">
+          <button type="button" class="h-9 rounded-lg border px-4 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="showResetConfirm = false">取消</button>
+          <button type="button" class="h-9 rounded-lg bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50" :disabled="busy" @click="doResetSecurity">{{ busy ? '正在重置…' : '确认' }}</button>
+        </div>
       </section>
     </div>
     </Teleport>
