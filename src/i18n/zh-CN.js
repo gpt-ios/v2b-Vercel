@@ -54,6 +54,7 @@ export default {
       filterAll: "全部",
       filterPeriodic: "按周期",
       filterTraffic: "按流量",
+      periodicPay: "周期付",
       monthly: "月付",
       oneTime: "一次性",
       trafficQuota: "流量额度",
