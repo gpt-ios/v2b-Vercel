@@ -1,4 +1,5 @@
 <script setup>
+import { appConfig } from '@/config'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
@@ -98,7 +99,7 @@ async function submit() {
     </div>
 
     <div class="w-full min-w-0 max-w-[380px]">
-      <div class="absolute left-4 top-4 flex h-9 items-center text-left sm:left-6 sm:top-6"><span class="text-2xl font-semibold tracking-tight">XiaoV2Board</span></div>
+      <div class="absolute left-4 top-4 flex h-9 items-center gap-2 text-left sm:left-6 sm:top-6"><img v-if="appConfig.showLogo" src="/images/logo.png" :alt="appConfig.siteName" class="size-8 shrink-0 rounded-md object-contain" /><span class="max-w-[55vw] truncate text-xl font-semibold tracking-tight">{{ appConfig.siteName }}</span></div>
       <div class="min-w-0 rounded-xl border bg-card p-5 shadow-sm sm:p-7">
         <h1 class="text-xl font-semibold tracking-tight">{{ t('forgot.title') }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('forgot.subtitle') }}</p>
