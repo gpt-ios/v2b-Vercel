@@ -32,14 +32,17 @@ onBeforeUnmount(() => clearInterval(countdownTimer))
 async function loadConfig() {
   try {
     const response = await getWebsiteConfig()
-    const config = response?.data || response || {}
+    const config = response?.data?.data || response?.data || response || {}
     const suffixes = config?.email_whitelist_suffix
-    if (Array.isArray(suffixes)) {
-      emailSuffixes.value = suffixes
-        .map((item) => String(item).trim().replace(/^@/, '').toLowerCase())
-        .filter(Boolean)
-      selectedEmailSuffix.value = emailSuffixes.value[0] || ''
-    }
+    const suffixList = Array.isArray(suffixes)
+      ? suffixes
+      : typeof suffixes === 'string'
+        ? suffixes.split(/[,，\s]+/)
+        : []
+    emailSuffixes.value = suffixList
+      .map((item) => String(item).trim().replace(/^@/, '').toLowerCase())
+      .filter(Boolean)
+    selectedEmailSuffix.value = emailSuffixes.value[0] || ''
   } catch (e) {
     // Keep the standard email input available when public configuration is unavailable.
   } finally {
