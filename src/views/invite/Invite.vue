@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { AlertCircle, ArrowLeft, ArrowRight, Copy, Gift, LoaderCircle, RefreshCw, Share2, Wallet, ArrowLeftRight } from 'lucide-vue-next'
+import QrcodeVue from 'qrcode.vue'
 import { getInviteData, getInviteDetails, getCommissionConfig, generateInviteCode, transferCommission, withdrawCommission } from '@/api/invite'
 
 const loading = ref(true)
@@ -20,6 +21,8 @@ const withdrawAccount = ref('')
 const withdrawMethod = ref('')
 const showTransferForm = ref(false)
 const showTransferModal = ref(false)
+const showQrModal = ref(false)
+const activeInviteCode = ref('')
 const showWithdrawForm = ref(false)
 
 function unwrap(value) {
@@ -100,6 +103,14 @@ const inviteCodes = computed(() => {
 
 const inviteCode = computed(() => pick(data.value, ['invite_code', 'code', 'inviteCode'], pick(config.value, ['invite_code', 'code'], data.value?.codes?.[0]?.code)))
 const inviteUrl = computed(() => pick(data.value, ['invite_url', 'url', 'invite_link', 'link'], pick(config.value, ['invite_url', 'invite_link'])))
+const qrValue = computed(() => inviteUrl.value || activeInviteCode.value)
+function openInviteQr(item) {
+  activeInviteCode.value = item.code
+  showQrModal.value = true
+}
+async function copyInviteLink() {
+  await copyValue(inviteUrl.value || activeInviteCode.value)
+}
 const summaryItems = computed(() => {
   const stats = data.value?.stat
   if (Array.isArray(stats)) {
@@ -259,14 +270,30 @@ onMounted(loadAll)
       </form>
     </div>
 
+    
+    <div v-if="showQrModal" class="fixed inset-0 z-[160] flex items-center justify-center bg-black/50 p-4" @click.self="showQrModal = false">
+      <div class="w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-2xl">
+        <h2 class="text-lg font-semibold tracking-tight">邀请二维码</h2>
+        <p class="mt-2 text-sm text-muted-foreground">扫码注册 · 邀请码 {{ activeInviteCode }}</p>
+        <p class="mt-1 text-xs text-muted-foreground">长按二维码可保存图片</p>
+        <div class="mx-auto mt-5 flex w-fit items-center justify-center rounded-xl bg-white p-3">
+          <QrcodeVue :value="qrValue" :size="200" level="M" render-as="svg" />
+        </div>
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <button type="button" class="h-11 rounded-full bg-blue-600 text-sm font-semibold text-white" @click="copyInviteLink">复制邀请链接</button>
+          <button type="button" class="h-11 rounded-full border bg-card text-sm font-medium" @click="showQrModal = false">关闭</button>
+        </div>
+      </div>
+    </div>
+
     <section class="space-y-3">
-      <h2 class="px-1 text-sm font-medium text-muted-foreground">{{ t('invite.yourInvitation') }}</h2>
+      <h2 class="px-1 text-sm font-medium text-muted-foreground">我的邀请码</h2>
       <div v-if="loading" class="h-28 animate-pulse rounded-xl bg-secondary/70" />
       <div v-else-if="inviteCodes.length" class="space-y-3">
-        <button v-for="(item, index) in inviteCodes" :key="item.code || index" class="w-full rounded-xl border border-border/60 bg-card p-4 text-left shadow-sm">
+        <button v-for="(item, index) in inviteCodes" :key="item.code || index" type="button" class="w-full rounded-xl border border-border/60 bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/40" @click="openInviteQr(item)">
           <p class="break-all font-mono text-base font-semibold tracking-wide text-foreground">{{ item.code }}</p>
           <p class="mt-2 text-xs text-muted-foreground">{{ t('invite.createdAt') }} {{ item.createdAt }}</p>
-          <p class="mt-3 text-xs font-medium text-muted-foreground">{{ t('invite.details') }}</p>
+          <p class="mt-3 text-xs font-medium text-muted-foreground">点击查看</p>
         </button>
       </div>
       <div v-else class="rounded-xl border border-border/60 bg-card p-4 text-sm text-muted-foreground shadow-sm">{{ t('invite.noCodeHint') }}</div>
