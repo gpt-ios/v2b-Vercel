@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, Check, LoaderCircle, Tag } from 'lucide-vue-next'
+import { Check, LoaderCircle, Tag } from 'lucide-vue-next'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import PaymentResult from '@/components/common/PaymentResult.vue'
@@ -160,7 +160,6 @@ onMounted(loadPlan)
 
 <template>
   <div class="mx-auto max-w-3xl space-y-6">
-    <button class="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" @click="router.push('/shop')"><ArrowLeft :size="16" />{{ t('shop.backToPlans') }}</button>
     <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border bg-card py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('common.loading') }}</div>
     <div v-else-if="!plan" class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">{{ error || t('shop.planNotFound') }}</div>
     <template v-else>
