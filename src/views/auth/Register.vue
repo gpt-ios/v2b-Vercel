@@ -61,7 +61,7 @@ async function loadEmailSuffixes() {
       emailSuffixes.value = suffixes
         .map((item) => String(item).trim().replace(/^@/, '').toLowerCase())
         .filter(Boolean)
-      selectedEmailSuffix.value = emailSuffixes.value.includes('gmail.com') ? 'gmail.com' : (emailSuffixes.value[0] || '')
+      selectedEmailSuffix.value = emailSuffixes.value[0] || ''
     }
   } catch (e) {
     // Keep the standard email input available if public configuration cannot be loaded.
@@ -153,7 +153,7 @@ async function submit() {
             <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
             <div v-if="whitelistEnabled" class="flex h-10 w-full min-w-0 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
               <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="isChinese ? '邮箱用户名' : 'Email username'" />
-              <div class="relative flex h-full min-w-[132px] shrink-0 items-center border-l bg-muted px-2.5">
+              <div class="relative flex h-full min-w-[132px] shrink-0 items-center border-l bg-background px-2.5">
                 <select v-model="selectedEmailSuffix" required class="h-full w-full appearance-none bg-transparent pr-5 text-sm font-medium text-foreground outline-none" aria-label="Email domain">
                   <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">@{{ suffix }}</option>
                 </select>
