@@ -231,9 +231,9 @@ onMounted(loadPlans)
         <article v-for="(plan, index) in visiblePlans" :key="field(plan, ['id', 'plan_id'], index)" class="flex flex-col rounded-xl border bg-card p-6 shadow-sm shadow-black/[0.02]">
           <div>
             <h2 class="text-lg font-semibold tracking-tight">{{ field(plan, ['name', 'plan_name', 'title'], t('shop.plan')) }}</h2>
-            <div class="mt-3 flex items-baseline gap-2">
-              <span class="text-3xl font-semibold tracking-tight tabular-nums">{{ displayPrice(plan).price !== '' ? formatPrice(displayPrice(plan).price) : '—' }}</span>
-              <span v-if="displayPrice(plan).label" class="text-sm text-muted-foreground">{{ displayPrice(plan).label }}</span>
+            <div class="mt-3">
+              <div class="text-3xl font-semibold tracking-tight tabular-nums">{{ displayPrice(plan).price !== '' ? formatPrice(displayPrice(plan).price) : '—' }}</div>
+              <div v-if="displayPrice(plan).label" class="mt-1 text-sm text-muted-foreground">{{ displayPrice(plan).label }}</div>
             </div>
             <p v-if="field(plan, ['content', 'description', 'desc'])" class="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{{ field(plan, ['content', 'description', 'desc']) }}</p>
             <p v-if="formatTraffic(plan.transfer_enable)" class="mt-3 text-sm font-medium">{{ t('shop.trafficQuota') }}：{{ formatTraffic(plan.transfer_enable) }}</p>
