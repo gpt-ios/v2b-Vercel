@@ -89,8 +89,8 @@ async function saveSetting(key, value, previous) {
 }
 async function submitRecharge() {
   const value = Number(rechargeAmount.value)
-  if (!Number.isFinite(value) || value <= 0) {
-    error.value = '请输入有效的充值金额。'
+  if (!Number.isInteger(value) || value < 1) {
+    error.value = '自定义充值金额必须为整数，且最低充值 1 元。'
     return
   }
   busy.value = true
@@ -237,10 +237,10 @@ onMounted(loadProfile)
           <label class="mb-2 block text-sm font-medium">自定义余额</label>
           <div class="flex h-11 items-center rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring">
             <span class="pl-3 text-sm text-muted-foreground">￥</span>
-            <input v-model="rechargeAmount" type="number" min="0.01" step="0.01" placeholder="请输入自定义充值余额" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
+            <input v-model="rechargeAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="请输入自定义充值余额" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
           </div>
         </div>
-        <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number(rechargeAmount) || Number(rechargeAmount) <= 0" @click="submitRecharge">{{ busy ? '正在创建订单…' : '立即充值' }}</button>
+        <button type="button" class="mt-5 h-11 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50" :disabled="busy || !Number.isInteger(Number(rechargeAmount)) || Number(rechargeAmount) < 1" @click="submitRecharge">{{ busy ? '正在创建订单…' : '立即充值' }}</button>
       </section>
     </div>
 
