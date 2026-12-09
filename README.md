@@ -1,8 +1,30 @@
-# XiaoV2Board 前端主题
+# Vercel 风格用户中心前端
 
-一个面向 XiaoV2Board 的现代化用户中心前端主题，界面设计参考 Vercel Dashboard，使用 Vue 3、Vite、Tailwind CSS 等技术构建。
+一个面向 XiaoV2Board、XBoard 和 V2Board 的现代化用户中心前端，界面设计参考 Vercel Dashboard，使用 Vue 3、Vite、Tailwind CSS 等技术构建。
 
-> **注意：本项目仍在开发中，尚未完成全面测试，功能可能不完善，也可能存在 Bug、显示异常或兼容性问题。请勿未经测试就直接用于正式生产环境。使用前请自行备份并充分测试。**
+> **注意：本项目仍在开发中，尚未完成全面测试，功能可能不完善，也可能存在 Bug、显示异常或兼容性问题。不同面板版本的 API 可能存在差异，请勿未经测试就直接用于正式生产环境。**
+
+## 支持的面板
+
+通过环境变量选择后端：
+
+- `VITE_PANEL_TYPE=xiaov2board`
+- `VITE_PANEL_TYPE=xboard`
+- `VITE_PANEL_TYPE=v2board`
+
+当前版本以三个面板共有的用户 API 为兼容基础。登录、用户资料、套餐、订单、支付、订阅、流量、推广和工单等功能，仍需根据实际后端版本逐项验证；扩展插件、礼品卡及定制接口不保证完全一致。
+
+## 环境配置
+
+复制 `.env.example` 为 `.env`，配置面板类型和 API 地址：
+
+```env
+VITE_PANEL_TYPE=xboard
+VITE_API_BASE_URL=https://panel.example.com
+VITE_API_VERSION=v1
+```
+
+API 地址可以填写域名，也可以填写完整的 `/api/v1` 或 `/api/v2` 地址。未包含 API 路径时，前端会根据 `VITE_API_VERSION` 自动补上。默认使用 v1；只有目标面板明确支持并要求 v2 时才修改为 v2。
 
 ## 项目技术
 
@@ -20,7 +42,7 @@
 
 ```text
 src/
-├── api/          # API 接口模块
+├── api/          # API 接口与统一请求层
 ├── assets/       # 静态资源与样式
 ├── components/   # 公共组件与 UI 组件
 ├── composables/  # Vue 组合式函数
@@ -33,38 +55,24 @@ src/
 
 ## 本地开发
 
-安装依赖：
-
 ```bash
 npm install
-```
-
-复制环境变量配置：
-
-```bash
 cp .env.example .env
-```
-
-启动开发服务器：
-
-```bash
 npm run dev
 ```
 
 ## 构建与预览
-
-请先在 `.env` 中配置 XiaoV2Board 后端 API 地址（通常以 `/api/v1` 结尾），再执行：
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## API 说明
+## API 兼容说明
 
-本项目的 API 模块根据 XiaoV2Board 对应的 EZ-Theme API 参考实现。Axios 请求会从本地读取 `auth_data`，并将其放入 `Authorization` 请求头；POST 请求使用 `application/x-www-form-urlencoded` 格式。
+统一请求层负责 API Base URL、Authorization 认证头、Laravel 表单格式 POST 请求及常见登录过期处理。三个面板的基础 API 有较高的继承关系，但不同分支、版本和插件可能改变接口路径、字段或返回结构。
 
-不同面板版本或后端配置可能存在差异，实际接口字段及功能请以目标 XiaoV2Board 面板为准。正式使用前，请逐项验证登录、订阅、订单、钱包、工单等功能。
+请在目标面板上实际测试登录、注册、用户资料、套餐、下单、支付、订阅、流量、钱包、推广和工单。某个面板不支持的接口或插件功能，需要单独适配，不能仅凭面板名称推断其可用。
 
 ## 免责声明
 
