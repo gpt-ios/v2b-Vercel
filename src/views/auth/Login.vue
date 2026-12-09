@@ -78,7 +78,6 @@ async function submit() {
           <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy">{{ busy ? t('auth.signingIn') : t('auth.signIn') }}</button>
         </form>
       </div>
-      <p class="mt-6 text-center text-xs text-muted-foreground">{{ t('auth.secure') }}</p>
     </div>
   </main>
 </template>
