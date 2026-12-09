@@ -233,36 +233,24 @@ onMounted(loadOrders)
         <p class="mt-3 text-sm font-medium">{{ t('orders.empty') }}</p>
         <p class="mt-1 text-xs text-muted-foreground">{{ filter === 'all' ? t('orders.emptyAll') : t('orders.emptyFiltered') }}</p>
       </div>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[760px] text-left text-sm">
-          <thead class="border-b bg-secondary/30 text-xs text-muted-foreground">
-            <tr>
-              <th class="px-4 py-3 font-medium">订单号</th>
-              <th class="px-4 py-3 font-medium">创建时间</th>
-              <th class="px-4 py-3 font-medium">周期</th>
-              <th class="px-4 py-3 text-right font-medium">订单金额</th>
-              <th class="px-4 py-3 font-medium">订单状态</th>
-              <th class="px-4 py-3 text-right font-medium">操作</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            <tr v-for="(order, index) in filteredOrders" :key="tradeNo(order) || index" class="hover:bg-secondary/20">
-              <td class="px-4 py-4 font-mono text-xs">{{ tradeNo(order) || '—' }}</td>
-              <td class="whitespace-nowrap px-4 py-4 text-xs text-muted-foreground">{{ formatDate(field(order, ['created_at', 'createdAt', 'create_time', 'created'], '')) }}</td>
-              <td class="whitespace-nowrap px-4 py-4">{{ periodLabel(order) }}</td>
-              <td class="whitespace-nowrap px-4 py-4 text-right font-medium tabular-nums">{{ formatAmount(order) }}</td>
-              <td class="whitespace-nowrap px-4 py-4">
-                <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" :class="statusClass(order)">{{ statusLabel(order) }}</span>
-              </td>
-              <td class="whitespace-nowrap px-4 py-4">
-                <div class="flex justify-end gap-2">
-                  <button class="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium hover:bg-secondary" @click="openDetail(order)"><Eye :size="13" />查看详细</button>
-                  <button class="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40" :disabled="busy || statusValue(order) !== 'pending'" @click="cancelPendingOrder(order)"><X :size="13" />取消</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else class="divide-y">
+        <article v-for="(order, index) in filteredOrders" :key="tradeNo(order) || index" class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-sm font-medium">{{ tradeNo(order) || '—' }}</span>
+              <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" :class="statusClass(order)">{{ statusLabel(order) }}</span>
+            </div>
+            <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+              <span>创建时间：{{ formatDate(field(order, ['created_at', 'createdAt', 'create_time', 'created'], '')) }}</span>
+              <span>周期：{{ periodLabel(order) }}</span>
+              <span>订单金额：<strong class="font-medium text-foreground">{{ formatAmount(order) }}</strong></span>
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-2 sm:justify-end">
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary" @click="openDetail(order)"><Eye :size="14" />查看详细</button>
+            <button class="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40" :disabled="busy || statusValue(order) !== 'pending'" @click="cancelPendingOrder(order)"><X :size="14" />取消</button>
+          </div>
+        </article>
       </div>
     </section>
 
