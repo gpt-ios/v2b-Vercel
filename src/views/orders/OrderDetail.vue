@@ -1,10 +1,10 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { CreditCard, LoaderCircle } from 'lucide-vue-next'
 import PaymentResult from '@/components/common/PaymentResult.vue'
-import { cancelOrder, checkoutOrder, fetchPlanById, getOrderDetail, getPaymentMethods } from '@/api/shop'
+import { cancelOrder, checkOrderStatus, checkoutOrder, fetchPlanById, getOrderDetail, getPaymentMethods } from '@/api/shop'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -16,6 +16,11 @@ const plan = ref(null)
 const methods = ref([])
 const selectedMethod = ref('')
 const paymentResult = ref(null)
+const showPaymentModal = ref(false)
+const paymentWindow = ref(null)
+const paymentPolling = ref(null)
+const paymentLoading = ref(false)
+const paymentNotice = ref('正在跳转收银台')
 
 function unwrap(value) {
   let current = value
@@ -75,6 +80,16 @@ const statusText = computed(() => {
   if (['4', 'expired'].includes(normalized) || /已过期/.test(normalized)) return t('orders.expired')
   return String(raw)
 })
+const normalizedPayment = computed(() => {
+  let value = paymentResult.value
+  for (let i = 0; i < 4; i += 1) {
+    if (value && typeof value === 'object' && !Array.isArray(value) && value.type !== undefined) return value
+    if (value && typeof value === 'object' && value.data && typeof value.data === 'object') value = value.data
+    else break
+  }
+  return value
+})
+const paymentUrl = computed(() => Number(normalizedPayment.value?.type) === 1 && typeof normalizedPayment.value?.data === 'string' ? normalizedPayment.value.data : '')
 const canPay = computed(() => {
   const raw = field(detail.value, ['status_text', 'status_name', 'status_label', 'status'], '')
   return !/paid|complete|success|cancel|expire|已支付|已完成|已取消|已过期/i.test(String(raw))
@@ -120,6 +135,36 @@ async function load() {
     loading.value = false
   }
 }
+function stopPaymentPolling() {
+  if (paymentPolling.value) {
+    clearInterval(paymentPolling.value)
+    paymentPolling.value = null
+  }
+}
+function startPaymentPolling() {
+  stopPaymentPolling()
+  paymentPolling.value = setInterval(async () => {
+    try {
+      const response = unwrap(await checkOrderStatus(tradeNo.value))
+      const status = Number(response?.status ?? response)
+      if (status === 3) {
+        stopPaymentPolling()
+        paymentNotice.value = '支付成功，正在更新订单'
+        await load()
+      } else if (status === 2 || status === 4) {
+        stopPaymentPolling()
+        paymentNotice.value = status === 2 ? '订单已取消' : '订单已折抵'
+        await load()
+      }
+    } catch { /* Keep waiting; the status endpoint may be temporarily unavailable. */ }
+  }, 3000)
+}
+function reopenPayment() {
+  if (paymentUrl.value) window.open(paymentUrl.value, '_blank', 'noopener,noreferrer')
+}
+function closePaymentModal() {
+  showPaymentModal.value = false
+}
 async function settle() {
   if (!selectedMethod.value) {
     error.value = t('orders.paymentRequired')
@@ -127,11 +172,32 @@ async function settle() {
   }
   busy.value = true
   error.value = ''
+  paymentResult.value = null
+  paymentLoading.value = true
+  paymentNotice.value = '正在跳转收银台'
+  showPaymentModal.value = true
+  // Open a blank tab synchronously from the click to avoid popup blockers.
+  paymentWindow.value = window.open('about:blank', '_blank')
   try {
     paymentResult.value = await checkoutOrder(tradeNo.value, Number(selectedMethod.value))
+    if (paymentUrl.value) {
+      if (paymentWindow.value && !paymentWindow.value.closed) paymentWindow.value.location.href = paymentUrl.value
+      else paymentWindow.value = window.open(paymentUrl.value, '_blank')
+      paymentNotice.value = '已在新标签页中打开支付页面'
+      startPaymentPolling()
+    } else {
+      if (paymentWindow.value && !paymentWindow.value.closed) paymentWindow.value.close()
+      paymentWindow.value = null
+      paymentNotice.value = '请完成支付并等待订单状态更新'
+      startPaymentPolling()
+    }
   } catch (e) {
+    if (paymentWindow.value && !paymentWindow.value.closed) paymentWindow.value.close()
+    paymentWindow.value = null
     error.value = e?.message || t('orders.paymentError')
+    paymentNotice.value = error.value
   } finally {
+    paymentLoading.value = false
     busy.value = false
   }
 }
@@ -148,6 +214,7 @@ async function cancel() {
   }
 }
 onMounted(load)
+onBeforeUnmount(stopPaymentPolling)
 </script>
 
 <template>
@@ -184,7 +251,7 @@ onMounted(load)
           <option v-for="(method, index) in methods" :key="field(method, ['id', 'method'], index)" :value="String(field(method, ['id', 'method', 'value']))">{{ field(method, ['name', 'title', 'payment_name'], t('orders.paymentMethod')) }}</option>
         </select>
         <p v-if="!methods.length" class="mt-2 text-xs text-muted-foreground">{{ t('orders.noMethods') }}</p>
-        <PaymentResult v-if="paymentResult" class="mt-4" :result="paymentResult" :qr-label="t('orders.paymentResult')" :open-label="t('orders.openPayment')" :response-label="t('orders.paymentResult')" />
+
       </section>
 
       <div class="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -192,5 +259,37 @@ onMounted(load)
         <button class="flex h-11 items-center justify-center gap-2 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="busy || !canPay || !selectedMethod" @click="settle"><CreditCard :size="16" />{{ busy ? t('common.pleaseWait') : t('orders.settle') }}</button>
       </div>
     </template>
+
+    <Teleport to="body">
+      <div v-if="showPaymentModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4" @click.self="closePaymentModal">
+        <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-semibold">完成支付</h2>
+              <p class="mt-2 text-sm text-muted-foreground">{{ paymentNotice }}</p>
+            </div>
+            <button class="rounded-md p-1 text-muted-foreground hover:bg-muted" aria-label="关闭" @click="closePaymentModal">✕</button>
+          </div>
+          <div v-if="paymentLoading" class="flex flex-col items-center gap-3 py-8 text-sm text-muted-foreground">
+            <LoaderCircle :size="28" class="animate-spin" />
+            正在跳转收银台
+          </div>
+          <template v-else>
+            <div v-if="paymentUrl" class="mt-5 space-y-4">
+              <p class="text-center text-sm text-muted-foreground">已在新标签页中打开支付页面</p>
+              <button class="h-10 w-full rounded-md border bg-background text-sm font-medium hover:bg-muted" @click="reopenPayment">重新打开支付页面</button>
+            </div>
+            <PaymentResult v-else-if="paymentResult && Number(normalizedPayment?.type) === 0" class="mt-5" :result="paymentResult" :qr-label="t('orders.paymentResult')" :open-label="t('orders.openPayment')" :response-label="t('orders.paymentResult')" />
+            <div class="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <LoaderCircle :size="16" class="animate-spin" />
+              正在等待支付结果
+            </div>
+          </template>
+          <div class="mt-6 flex justify-end">
+            <button class="h-10 rounded-md bg-foreground px-5 text-sm font-medium text-background hover:opacity-90" @click="closePaymentModal">关闭</button>
+          </div>
+        </section>
+      </div>
+    </Teleport>
   </div>
 </template>
