@@ -65,7 +65,8 @@ function priceOptions(plan) {
 function formatPrice(value) {
   if (value === null || value === undefined || value === '') return '—'
   const n = Number(value)
-  return Number.isFinite(n) ? n.toFixed(2) : String(value)
+  // V2Board stores monetary amounts in cents; convert to CNY before display.
+  return Number.isFinite(n) ? (n / 100).toFixed(2) : String(value)
 }
 const currentPeriods = computed(() => priceOptions(selectedPlan.value))
 function recurringPrices(plan) {
@@ -278,7 +279,7 @@ onMounted(loadPlans)
           <div class="rounded-lg border bg-secondary/30 p-4">
             <p class="text-xs text-muted-foreground">{{ t('shop.orderNumber') }}</p>
             <p class="mt-1 break-all font-mono text-sm">{{ orderNo || t('shop.notReturned') }}</p>
-            <p v-if="orderAmount !== ''" class="mt-3 text-lg font-semibold tabular-nums">{{ orderAmount }}</p>
+            <p v-if="orderAmount !== ''" class="mt-3 text-lg font-semibold tabular-nums">¥ {{ formatPrice(orderAmount) }} CNY</p>
           </div>
           <div v-if="paymentMethods.length">
             <label class="mb-2 block text-sm font-medium">{{ t('shop.paymentMethod') }}</label>
