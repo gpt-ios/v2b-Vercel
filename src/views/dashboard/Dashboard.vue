@@ -323,13 +323,13 @@ onMounted(load)
   <Teleport to="body">
     <div v-if="subscriptionDialogOpen" class="fixed inset-0 z-[135] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="subscriptionDialogOpen = false">
       <section class="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border bg-card p-5 shadow-2xl sm:p-6">
-        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-semibold text-foreground"{{ tr('订阅配置', 'Subscription settings') }}</h2><button type="button" class="rounded-lg p-2 text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭', 'Close')" @click="subscriptionDialogOpen = false"><X :size="18" /></button></div>
+        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-semibold text-foreground">{{ tr('订阅配置', 'Subscription settings') }}</h2><button type="button" class="rounded-lg p-2 text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭', 'Close')" @click="subscriptionDialogOpen = false"><X :size="18" /></button></div>
         <div class="mt-4 grid grid-cols-2 gap-2">
           <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition hover:bg-secondary/60 disabled:opacity-50" :disabled="!subscriptionUrl" @click="copySubscriptionUrl">{{ subscriptionCopied ? tr('已复制订阅链接', 'Subscription link copied') : tr('复制订阅链接', 'Copy subscription link') }}</button>
           <button type="button" class="h-10 rounded-lg border text-sm font-semibold transition" :class="subscriptionQrVisible ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionQrVisible = !subscriptionQrVisible">{{ tr('扫描二维码订阅', 'Subscribe via QR code') }}</button>
         </div>
         
-        <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground"{{ tr('选择客户端', 'Choose a client') }}</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
+        <div class="mt-5"><h3 class="mb-3 text-sm font-semibold text-foreground">{{ tr('选择客户端', 'Choose a client') }}</h3><div class="grid grid-cols-4 gap-2"><button v-for="tab in ['IOS', 'Android', 'MacOS', 'Windows']" :key="tab" type="button" class="h-9 rounded-lg border text-xs font-semibold transition" :class="subscriptionTab === tab ? 'border-foreground bg-secondary' : 'hover:bg-secondary/60'" @click="subscriptionTab = tab">{{ tab }}</button></div>
           <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"><button v-for="client in clientGroups[subscriptionTab]" :key="client.name" type="button" class="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition hover:bg-secondary/60" @click="importToClient(client)"><img :src="client.logo" :alt="client.name + ' Logo'" class="size-10 shrink-0 rounded-xl object-contain" loading="lazy" /><span class="text-sm font-medium">{{ tr('导入到', 'Import to') }} {{ client.name }}</span></button></div>
         </div>
       </section>
@@ -337,19 +337,19 @@ onMounted(load)
     <div v-if="subscriptionQrVisible" class="fixed inset-0 z-[145] flex items-center justify-center bg-black/55 px-4 py-6" @click.self="subscriptionQrVisible = false">
       <section class="relative w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-2xl">
         <button type="button" class="absolute right-3 top-3 rounded-lg p-2 text-muted-foreground hover:bg-secondary"  :aria-label="tr('关闭二维码', 'Close QR code')" @click="subscriptionQrVisible = false"><X :size="18" /></button>
-        <h3 class="pr-6 text-base font-semibold text-foreground"{{ tr('扫描二维码订阅', 'Subscribe via QR code') }}</h3>
+        <h3 class="pr-6 text-base font-semibold text-foreground">{{ tr('扫描二维码订阅', 'Subscribe via QR code') }}</h3>
         <div v-if="subscriptionUrl" class="mx-auto mt-5 inline-flex rounded-xl bg-white p-3">
           <QrcodeVue :value="subscriptionUrl" :size="220" level="H" :image-settings="qrImageSettings" />
         </div>
-        <p v-else class="mt-6 text-sm text-muted-foreground"{{ tr('暂未获取到订阅链接', 'Subscription link is not available') }}</p>
-        <p class="mt-4 text-sm text-muted-foreground"{{ tr('使用支持扫码的客户端进行订阅', 'Scan with a compatible client to subscribe') }}</p>
+        <p v-else class="mt-6 text-sm text-muted-foreground">{{ tr('暂未获取到订阅链接', 'Subscription link is not available') }}</p>
+        <p class="mt-4 text-sm text-muted-foreground">{{ tr('使用支持扫码的客户端进行订阅', 'Scan with a compatible client to subscribe') }}</p>
       </section>
     </div>
   </Teleport>
   <Teleport to="body">
     <div v-if="resetConfirmOpen" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 px-4 py-6" @click.self="resetConfirmOpen = false">
       <section class="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl">
-        <h2 class="text-lg font-semibold text-foreground"{{ tr('确定重置当前已用流量？', 'Reset your currently used traffic?') }}</h2>
+        <h2 class="text-lg font-semibold text-foreground">{{ tr('确定重置当前已用流量？', 'Reset your currently used traffic?') }}</h2>
         <p class="mt-3 text-sm leading-6 text-muted-foreground">{{ tr('点击「确定」将会跳转到收银台，支付订单后系统将会清空您当月已使用流量。并不会添加有效期', 'Selecting Confirm will take you to checkout. After payment, the system clears your traffic usage for this month. No subscription time will be added.') }}</p>
         <div class="mt-6 flex justify-end gap-2">
           <button type="button" class="h-10 rounded-lg border px-5 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="resetSubmitting" @click="resetConfirmOpen = false">{{ tr('取消', 'Cancel') }}</button>
@@ -372,7 +372,7 @@ onMounted(load)
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
     <section class="relative flex min-h-[248px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-cover bg-center text-white shadow-lg shadow-black/10" :style="{ backgroundImage: 'linear-gradient(180deg,rgba(8,12,20,.48) 0%,rgba(8,12,20,.18) 42%,rgba(8,12,20,.72) 100%),url(' + JSON.stringify(noticeImage(activeNotice) || '/images/background.jpg') + ')' }">
       <div class="relative z-10 flex items-center justify-between gap-3 px-5 pt-4">
-        <h2 class="text-sm font-semibold tracking-wide drop-shadow"{{ tr('网站公告', 'Announcements') }}</h2>
+        <h2 class="text-sm font-semibold tracking-wide drop-shadow">{{ tr('网站公告', 'Announcements') }}</h2>
         <span v-if="notices.length" class="rounded-full border border-white/25 bg-black/20 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">{{ tr(`第 ${activeNoticeIndex + 1} 条，共 ${notices.length} 条`, `${activeNoticeIndex + 1} of ${notices.length}`) }}</span>
       </div>
       <div v-if="loading" class="relative z-10 flex flex-1 items-center justify-center px-5 py-8 text-sm text-white/85">{{ t('common.loading') }}</div>
@@ -400,8 +400,8 @@ onMounted(load)
     </section>
     <template v-if="planExpired">
       <section class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
-        <h2 class="text-2xl font-bold tracking-tight"{{ tr('套餐已过期', 'Plan expired') }}</h2>
-        <p class="mt-2 text-sm text-white/75"{{ tr('请先续费后再使用流量与订阅功能', 'Renew your plan to use traffic and subscription features') }}</p>
+        <h2 class="text-2xl font-bold tracking-tight">{{ tr('套餐已过期', 'Plan expired') }}</h2>
+        <p class="mt-2 text-sm text-white/75">{{ tr('请先续费后再使用流量与订阅功能', 'Renew your plan to use traffic and subscription features') }}</p>
         <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goRenew">{{ tr('立即续费', 'Renew now') }} <ArrowRight class="ml-1 inline" :size="15" /></button>
       </section>
       <div class="grid gap-3 sm:grid-cols-3">
@@ -426,7 +426,7 @@ onMounted(load)
       <section class="rounded-2xl border border-slate-200/80 bg-card p-5 shadow-sm shadow-black/[0.03] sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-medium tracking-wide text-muted-foreground"{{ tr('我的订阅', 'My subscription') }}</p>
+            <p class="text-xs font-medium tracking-wide text-muted-foreground">{{ tr('我的订阅', 'My subscription') }}</p>
             <h2 class="mt-1 text-xl font-bold tracking-tight text-foreground">{{ planName }}</h2>
             <p class="mt-1 text-sm leading-6 text-muted-foreground">
               {{ tr('于', 'Expires on') }} {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }}<span v-if="expiryDays !== null">{{ tr('，距离到期还有 ', ', ') }}{{ expiryDays }} {{ tr('天', 'days remaining') }}</span>。<span>{{ resetDescription }}</span>
