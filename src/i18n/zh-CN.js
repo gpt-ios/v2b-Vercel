@@ -69,6 +69,7 @@ export default {
       noPlans: "暂无可用套餐",
       noPlansHint: "套餐接口未返回可识别的套餐列表。",
       plan: "套餐",
+      checkoutTitle: "订阅配置",
       selectPlan: "选择套餐",
       selection: "套餐选择",
       selectedPlan: "已选套餐",
