@@ -18,6 +18,8 @@ const hasMore = ref(false)
 const transferAmount = ref('')
 const withdrawAccount = ref('')
 const withdrawMethod = ref('')
+const showTransferForm = ref(false)
+const showWithdrawForm = ref(false)
 
 function unwrap(value) {
   let current = value
@@ -61,6 +63,31 @@ function display(key, value) {
 }
 const data = computed(() => unwrap(inviteData.value) || {})
 const config = computed(() => unwrap(commissionConfig.value) || {})
+
+const inviteOverview = computed(() => {
+  const stat = Array.isArray(data.value?.stat) ? data.value.stat : null
+  const all = { ...config.value, ...data.value }
+  const get = (keys, index) => {
+    const value = pick(all, keys, stat && stat[index] !== undefined ? stat[index] : 0)
+    return value
+  }
+  const money = value => `¥${(Number(value || 0) / 100).toFixed(2)}`
+  return [
+    { key: 'invited', label: t('invite.invitedUsers'), value: display('invited_count', get(['invited_count', 'user_count', 'invite_count'], 0)) },
+    { key: 'rate', label: t('invite.commissionRate'), value: `${get(['commission_rate', 'rate'], 3)}%` },
+    { key: 'available', label: t('invite.availableCommission'), value: money(get(['available_commission', 'commission_balance', 'balance'], 4)) },
+    { key: 'pending', label: t('invite.pendingCommission'), value: money(get(['pending_commission'], 2)) },
+  ]
+})
+const inviteCodes = computed(() => {
+  const source = pick(data.value, ['codes', 'invite_codes', 'list'], null)
+  const list = Array.isArray(source) ? source : (inviteCode.value ? [{ code: inviteCode.value, created_at: pick(data.value, ['created_at', 'createdAt']) }] : [])
+  return list.map(item => ({
+    code: pick(item, ['code', 'invite_code', 'inviteCode'], ''),
+    createdAt: display('created_at', pick(item, ['created_at', 'createdAt'], '—')),
+  })).filter(item => item.code)
+})
+
 const inviteCode = computed(() => pick(data.value, ['invite_code', 'code', 'inviteCode'], pick(config.value, ['invite_code', 'code'], data.value?.codes?.[0]?.code)))
 const inviteUrl = computed(() => pick(data.value, ['invite_url', 'url', 'invite_link', 'link'], pick(config.value, ['invite_url', 'invite_link'])))
 const summaryItems = computed(() => {
@@ -166,86 +193,66 @@ onMounted(loadAll)
 </script>
 
 <template>
-  <div class="space-y-7">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="text-sm text-muted-foreground">{{ t('invite.rewards') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.invite') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.subtitle') }}</p>
-      </div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading || busy" @click="loadAll"><RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}</button>
-    </div>
-
+  <div class="space-y-6">
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
 
-    <section class="rounded-xl border bg-card p-5 sm:p-6">
-      <div class="flex items-center gap-2"><Share2 :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.yourInvitation') }}</h2></div>
-      <div v-if="loading" class="mt-5 h-16 animate-pulse rounded-lg bg-secondary" />
-      <div v-else-if="inviteCode || inviteUrl" class="mt-4 space-y-3">
-        <div v-if="inviteCode" class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary/50 p-4">
-          <div><p class="text-xs text-muted-foreground">{{ t('invite.code') }}</p><p class="mt-1 font-mono text-lg font-semibold">{{ inviteCode }}</p></div>
-          <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm hover:bg-secondary" @click="copyValue(inviteCode)"><Copy :size="14" />{{ t('invite.copyCode') }}</button>
-        </div>
-        <div v-if="inviteUrl" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-          <div class="min-w-0 flex-1"><p class="text-xs text-muted-foreground">{{ t('invite.link') }}</p><p class="mt-1 break-all text-sm">{{ inviteUrl }}</p></div>
-          <button class="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-sm hover:bg-secondary" @click="copyValue(inviteUrl)"><Copy :size="14" />{{ t('invite.copyLink') }}</button>
-        </div>
+    <section class="grid grid-cols-2 gap-3">
+      <div v-for="item in inviteOverview" :key="item.key" class="flex min-h-[112px] flex-col items-center justify-center rounded-xl border border-border/60 bg-card p-4 text-center shadow-sm">
+        <p class="text-2xl font-semibold tracking-tight text-foreground tabular-nums">{{ item.value }}</p>
+        <p class="mt-2 text-xs text-muted-foreground">{{ item.label }}</p>
       </div>
-      <div v-else class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-4">
-        <div><p class="text-sm font-medium">{{ t('invite.noCode') }}</p><p class="mt-1 text-xs text-muted-foreground">{{ t('invite.noCodeHint') }}</p></div>
-        <button class="h-9 rounded-md bg-foreground px-3 text-sm font-medium text-background disabled:opacity-50" :disabled="busy" @click="createCode">{{ t('invite.generate') }}</button>
-      </div>
+      <div v-if="loading" v-for="n in 4" :key="'skeleton-'+n" class="min-h-[112px] animate-pulse rounded-xl bg-secondary/70" />
     </section>
 
-    <section>
-      <div class="mb-3 flex items-center gap-2"><Gift :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.overview') }}</h2></div>
-      <div v-if="summaryItems.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="item in summaryItems" :key="item.key" class="rounded-xl border bg-card p-4">
-          <p class="text-sm text-muted-foreground">{{ item.label }}</p><p class="mt-3 text-2xl font-semibold tabular-nums">{{ item.value }}</p>
-        </div>
+    <section class="space-y-3">
+      <button class="flex h-12 w-full items-center justify-center rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary disabled:opacity-50" :disabled="busy" @click="createCode">+ {{ t('invite.generate') }}</button>
+      <div class="grid grid-cols-2 gap-3">
+        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-blue-600 shadow-sm transition-colors hover:bg-secondary" @click="showTransferForm = !showTransferForm; showWithdrawForm = false"><ArrowLeftRight :size="17" />{{ t('invite.transfer') }}</button>
+        <button class="flex h-12 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold text-emerald-600 shadow-sm transition-colors hover:bg-secondary" @click="showWithdrawForm = !showWithdrawForm; showTransferForm = false"><Wallet :size="17" />{{ t('invite.withdraw') }}</button>
       </div>
-      <div v-else class="rounded-xl border bg-card p-5 text-sm text-muted-foreground">{{ loading ? t('common.loading') : t('invite.noStats') }}</div>
-      <div v-if="extraItems.length" class="mt-3 rounded-xl border bg-card p-4">
-        <h3 class="text-sm font-medium">{{ t('invite.additionalData') }}</h3>
-        <dl class="mt-3 grid gap-3 sm:grid-cols-2">
-          <div v-for="[key, value] in extraItems" :key="key" class="min-w-0"><dt class="text-xs text-muted-foreground">{{ label(key) }}</dt><dd class="mt-1 break-all text-sm">{{ display(key, value) }}</dd></div>
-        </dl>
-      </div>
-    </section>
 
-    <section class="rounded-xl border bg-card p-5 sm:p-6">
-      <div class="flex items-center gap-2"><ArrowLeftRight :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.transfer') }}</h2></div>
-      <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.transferHint') }}</p>
-      <form class="mt-4 flex max-w-xl flex-col gap-3 sm:flex-row" @submit.prevent="submitTransfer">
-        <input v-model="transferAmount" type="number" min="0.01" step="0.01" required :placeholder="t('invite.transferAmount')" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-        <button class="h-10 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.transferAction') }}</button>
+      <form v-if="showTransferForm" class="rounded-xl border bg-card p-4 shadow-sm" @submit.prevent="submitTransfer">
+        <p class="mb-3 text-sm font-medium">{{ t('invite.transferHint') }}</p>
+        <div class="flex gap-2">
+          <input v-model="transferAmount" type="number" min="0.01" step="0.01" required :placeholder="t('invite.transferAmount')" class="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <button class="h-10 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.transferAction') }}</button>
+        </div>
+      </form>
+
+      <form v-if="showWithdrawForm" class="grid gap-3 rounded-xl border bg-card p-4 shadow-sm" @submit.prevent="submitWithdrawal">
+        <p class="text-sm font-medium">{{ t('invite.withdrawHint') }}</p>
+        <input v-model="withdrawMethod" type="text" required :placeholder="t('invite.withdrawMethod')" class="h-10 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+        <input v-model="withdrawAccount" type="text" required :placeholder="t('invite.withdrawAccount')" class="h-10 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
+        <button class="h-10 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.submitWithdrawal') }}</button>
       </form>
     </section>
 
-    <section class="rounded-xl border bg-card p-5 sm:p-6">
-      <div class="flex items-center gap-2"><Wallet :size="18" /><h2 class="font-semibold tracking-tight">{{ t('invite.withdraw') }}</h2></div>
-      <p class="mt-1 text-sm text-muted-foreground">{{ t('invite.withdrawHint') }}</p>
-      <form class="mt-4 grid gap-3 sm:grid-cols-2" @submit.prevent="submitWithdrawal">
-        <input v-model="withdrawMethod" type="text" required :placeholder="t('invite.withdrawMethod')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
-        <input v-model="withdrawAccount" type="text" required :placeholder="t('invite.withdrawAccount')" class="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring sm:col-span-2" />
-        <div class="sm:col-span-2"><button class="h-10 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50" :disabled="busy">{{ t('invite.submitWithdrawal') }}</button></div>
-      </form>
+    <section class="space-y-3">
+      <h2 class="px-1 text-sm font-medium text-muted-foreground">{{ t('invite.yourInvitation') }}</h2>
+      <div v-if="loading" class="h-28 animate-pulse rounded-xl bg-secondary/70" />
+      <div v-else-if="inviteCodes.length" class="space-y-3">
+        <button v-for="(item, index) in inviteCodes" :key="item.code || index" class="w-full rounded-xl border border-border/60 bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/40" @click="copyValue(item.code)">
+          <p class="break-all font-mono text-base font-semibold tracking-wide text-foreground">{{ item.code }}</p>
+          <p class="mt-2 text-xs text-muted-foreground">{{ t('invite.createdAt') }} {{ item.createdAt }}</p>
+          <p class="mt-3 text-xs font-medium text-muted-foreground">{{ t('invite.details') }}</p>
+        </button>
+      </div>
+      <div v-else class="rounded-xl border border-border/60 bg-card p-4 text-sm text-muted-foreground shadow-sm">{{ t('invite.noCodeHint') }}</div>
     </section>
 
-    <section class="overflow-hidden rounded-xl border bg-card">
-      <div class="border-b p-4"><h2 class="font-semibold tracking-tight">{{ t('invite.details') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ t('invite.detailsHint') }}</p></div>
-      <div v-if="loading" class="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground"><LoaderCircle :size="16" class="animate-spin" />{{ t('common.loading') }}</div>
-      <div v-else-if="!rows.length" class="py-14 text-center text-sm text-muted-foreground">{{ t('invite.noDetails') }}</div>
-      <div v-else class="divide-y">
-        <div v-for="(row, index) in rows" :key="row.id ?? row.user_id ?? index" class="grid gap-2 p-4 sm:grid-cols-2">
+    <section v-if="rows.length || loading" class="space-y-3">
+      <h2 class="px-1 text-sm font-medium text-muted-foreground">{{ t('invite.details') }}</h2>
+      <div v-if="loading" class="h-20 animate-pulse rounded-xl bg-secondary/70" />
+      <div v-else class="overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div v-for="(row, index) in rows" :key="row.id ?? row.user_id ?? index" class="grid gap-2 border-b p-4 last:border-0 sm:grid-cols-2">
           <div v-for="([key, value]) in Object.entries(row).slice(0, 8)" :key="key" class="min-w-0"><p class="text-xs text-muted-foreground">{{ label(key) }}</p><p class="mt-1 break-all text-sm">{{ display(key, value) }}</p></div>
         </div>
-      </div>
-      <div v-if="rows.length" class="flex items-center justify-between border-t p-3">
-        <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canPrevious || busy" @click="changePage(page - 1)"><ArrowLeft :size="13" />{{ t('common.previous') }}</button>
-        <span class="text-xs text-muted-foreground">{{ t('common.page', { page }) }}</span>
-        <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canNext || busy" @click="changePage(page + 1)">{{ t('common.next') }}<ArrowRight :size="13" /></button>
+        <div v-if="rows.length" class="flex items-center justify-between border-t p-3">
+          <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canPrevious || busy" @click="changePage(page - 1)"><ArrowLeft :size="13" />{{ t('common.previous') }}</button>
+          <span class="text-xs text-muted-foreground">{{ t('common.page', { page }) }}</span>
+          <button class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs disabled:opacity-40" :disabled="!canNext || busy" @click="changePage(page + 1)">{{ t('common.next') }}<ArrowRight :size="13" /></button>
+        </div>
       </div>
     </section>
   </div>
