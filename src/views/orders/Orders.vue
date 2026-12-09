@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const tr = (zh, en) => locale.value === 'zh-CN' ? zh : en
 const router = useRouter()
 import { AlertCircle, Clock3, CreditCard, Eye, LoaderCircle, X } from 'lucide-vue-next'
 import PaymentResult from '@/components/common/PaymentResult.vue'
