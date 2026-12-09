@@ -98,6 +98,7 @@ onMounted(load)
       <section class="flex min-h-48 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-6 py-8 text-center text-white shadow-sm">
         <h2 class="text-2xl font-bold tracking-tight">套餐已过期</h2>
         <p class="mt-2 text-sm text-white/75">请先续费后再使用流量与订阅功能</p>
+        <button type="button" class="mt-6 rounded-full bg-black px-6 py-2.5 text-sm font-semibold text-orange-400 shadow-lg ring-1 ring-white/10 transition hover:bg-black/80" @click="goShop">立即续费 <ArrowRight class="ml-1 inline" :size="15" /></button>
       </section>
       <div class="grid gap-3 sm:grid-cols-3">
         <button type="button" class="flex min-h-[112px] w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-card px-4 py-4 text-left shadow-sm shadow-black/[0.03] transition hover:border-slate-300 hover:shadow-md" @click="router.push('/docs')">
