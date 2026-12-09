@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { Check, ChevronRight, LoaderCircle, Package, RefreshCw, Tag, X } from 'lucide-vue-next'
+import { Check, ChevronRight, LoaderCircle, Package, Tag, X } from 'lucide-vue-next'
 import PaymentResult from '@/components/common/PaymentResult.vue'
 import {
   cancelOrder, checkoutOrder, fetchPlans, getPaymentMethods, submitOrder, verifyCoupon,
@@ -207,16 +207,7 @@ onMounted(loadPlans)
 
 <template>
   <div class="space-y-7">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="text-sm text-muted-foreground">{{ t('shop.store') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('shop.choosePlanTitle') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">{{ t('shop.subtitle') }}</p>
-      </div>
-      <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary" :disabled="loading" @click="loadPlans">
-        <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
-      </button>
-    </div>
+    <h1 class="text-3xl font-semibold tracking-tight">{{ t('shop.choosePlanTitle') }}</h1>
 
     <div v-if="error" class="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{{ error }}</div>
     <div v-if="notice" class="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">{{ notice }}</div>
