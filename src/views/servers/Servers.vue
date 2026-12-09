@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { AlertCircle, Cpu, LoaderCircle, RefreshCw, Server, Wifi } from 'lucide-vue-next'
+import { AlertCircle, LoaderCircle, RefreshCw } from 'lucide-vue-next'
 import { fetchServerNodes } from '@/api/servers'
 
 const loading = ref(true)
@@ -33,25 +33,31 @@ function nodeName(node, index) {
   }
   return `Node ${index + 1}`
 }
-function formatValue(value) {
-  if (value === null) return 'null'
-  if (value === undefined || value === '') return '—'
-  if (typeof value === 'object') return JSON.stringify(value)
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
-  return String(value)
+function nodeTags(node) {
+  const value = node?.tags ?? node?.tag
+  if (Array.isArray(value)) return value.map(item => typeof item === 'object' ? item.name ?? item.label : item).filter(Boolean)
+  if (typeof value === 'string' && value.trim()) return value.split(/[,，]/).map(item => item.trim()).filter(Boolean)
+  return []
 }
-function prettyKey(key) {
-  return String(key).replace(/[_-]/g, ' ').replace(/\b\w/g, char => char.toUpperCase())
+function nodeOnline(node) {
+  const value = node?.online ?? node?.available ?? node?.is_online ?? node?.status
+  if (value === true || value === 1) return true
+  if (value === false || value === 0 || value === null || value === undefined || value === '') return false
+  const normalized = String(value).toLowerCase()
+  return ['online', 'true', '1', 'available', '正常', '在线'].includes(normalized)
 }
-function isLikelyInternal(value) {
-  return ['id', 'created_at', 'updated_at', 'deleted_at'].includes(String(value).toLowerCase())
+function nodeRate(node) {
+  const value = node?.rate ?? node?.倍率 ?? node?.traffic_rate ?? node?.ratio ?? node?.倍率系数
+  if (value === null || value === undefined || value === '') return '1x'
+  const number = Number(value)
+  return Number.isFinite(number) ? `${number}x` : `${String(value).replace(/x$/i, '')}x`
 }
 const visibleNodes = computed(() => {
   const term = search.value.trim().toLowerCase()
   if (!term) return nodes.value
   return nodes.value.filter((node, index) => `${nodeName(node, index)} ${JSON.stringify(node)}`.toLowerCase().includes(term))
 })
-const onlineCount = computed(() => nodes.value.filter(node => node?.available === true || node?.online === true || node?.status === 'online').length)
+
 
 async function loadNodes() {
   loading.value = true
@@ -68,12 +74,10 @@ onMounted(loadNodes)
 </script>
 
 <template>
-  <div class="space-y-7">
+  <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-sm text-muted-foreground">{{ t('servers.network') }}</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t('nav.servers') }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">{{ t('servers.subtitle') }}</p>
+        <h1 class="text-3xl font-semibold tracking-tight">{{ t('nav.servers') }}</h1>
       </div>
       <button class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-secondary disabled:opacity-50" :disabled="loading" @click="loadNodes">
         <RefreshCw :size="14" :class="loading ? 'animate-spin' : ''" />{{ t('common.refresh') }}
@@ -82,49 +86,26 @@ onMounted(loadNodes)
 
     <div v-if="error" class="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><AlertCircle :size="16" class="mt-0.5 shrink-0" />{{ error }}</div>
 
-    <div class="grid gap-3 sm:grid-cols-2">
-      <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Server :size="16" />{{ t('servers.total') }}</div>
-        <p class="mt-3 text-2xl font-semibold tabular-nums">{{ nodes.length }}</p>
-      </div>
-      <div class="rounded-xl border bg-card p-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground"><Wifi :size="16" />{{ t('servers.statusIndicators') }}</div>
-        <p class="mt-3 text-2xl font-semibold tabular-nums">{{ onlineCount }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">{{ t('servers.statusHint') }}</p>
-      </div>
+    <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('servers.loading') }}</div>
+    <div v-else-if="!visibleNodes.length" class="rounded-xl border bg-card py-16 text-center">
+      <p class="text-sm font-medium">{{ nodes.length ? t('servers.noMatch') : t('servers.noNodes') }}</p>
+      <p class="mt-1 text-xs text-muted-foreground">{{ nodes.length ? t('servers.trySearch') : t('servers.emptyHint') }}</p>
     </div>
-
-    <section class="rounded-xl border bg-card">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-        <div><h2 class="font-semibold tracking-tight">{{ t('servers.list') }}</h2><p class="mt-1 text-xs text-muted-foreground">{{ visibleNodes.length }} of {{ nodes.length }} nodes</p></div>
-        <input v-model="search" type="search"  :placeholder="t('servers.search')" class="h-9 w-full rounded-md border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring sm:w-56" />
-      </div>
-
-      <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle :size="17" class="animate-spin" />{{ t('servers.loading') }}</div>
-      <div v-else-if="!visibleNodes.length" class="py-16 text-center">
-        <Cpu :size="27" class="mx-auto text-muted-foreground" />
-        <p class="mt-3 text-sm font-medium">{{ nodes.length ? t('servers.noMatch') : t('servers.noNodes') }}</p>
-        <p class="mt-1 text-xs text-muted-foreground">{{ nodes.length ? t('servers.trySearch') : t('servers.emptyHint') }}</p>
-      </div>
-      <div v-else class="grid gap-3 p-4 md:grid-cols-2">
-        <article v-for="(node, index) in visibleNodes" :key="node.id ?? node.uuid ?? nodeName(node, index)" class="min-w-0 rounded-lg border bg-background p-4">
-          <div class="flex items-start gap-3">
-            <span class="rounded-lg bg-secondary p-2.5 text-muted-foreground"><Server :size="17" /></span>
-            <div class="min-w-0 flex-1">
-              <h3 class="break-words text-sm font-semibold">{{ nodeName(node, nodes.indexOf(node)) }}</h3>
-              <p v-if="node.country || node.region || node.location" class="mt-1 text-xs text-muted-foreground">{{ [node.country, node.region, node.location].filter(Boolean).join(' · ') }}</p>
-            </div>
-            <span v-if="node.status !== undefined || node.online !== undefined || node.available !== undefined" class="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium" :class="node.status === 'online' || node.online === true || node.available === true ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600' : 'border-border bg-secondary text-muted-foreground'">{{ formatValue(node.status ?? (node.online ?? node.available)) }}</span>
+    <div v-else class="space-y-3">
+      <article v-for="(node, index) in visibleNodes" :key="node.id ?? node.uuid ?? nodeName(node, index)" class="relative min-h-[124px] overflow-hidden rounded-xl border bg-card p-5 shadow-sm">
+        <div class="absolute right-0 top-0 rounded-bl-lg px-3 py-1.5 text-xs font-semibold text-white" :class="nodeOnline(node) ? 'bg-blue-600' : 'bg-slate-500'">
+          {{ nodeOnline(node) ? '在线' : '离线' }}
+        </div>
+        <div class="max-w-[75%]">
+          <h2 class="break-words text-base font-semibold tracking-tight">{{ nodeName(node, nodes.indexOf(node)) }}</h2>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <span v-for="(tag, tagIndex) in (nodeTags(node).length ? nodeTags(node) : ['无标签'])" :key="tagIndex" class="inline-flex rounded-md bg-blue-600 px-2 py-0.5 text-[11px] font-medium text-white">{{ tag }}</span>
           </div>
-          <dl class="mt-4 space-y-2 border-t pt-3">
-            <div v-for="([key, value]) in Object.entries(node || {}).filter(([key]) => !isLikelyInternal(key) && !['name', 'server_name', 'remarks', 'label', 'title', 'country', 'region', 'location', 'status', 'online', 'available'].includes(key))" :key="key" class="flex items-start justify-between gap-4 text-xs">
-              <dt class="shrink-0 text-muted-foreground">{{ prettyKey(key) }}</dt>
-              <dd class="min-w-0 break-all text-right font-medium">{{ formatValue(value) }}</dd>
-            </div>
-          </dl>
-        </article>
-      </div>
-    </section>
-    <p class="text-xs text-muted-foreground">{{ t('servers.apiNote') }}</p>
+        </div>
+        <div class="mt-5 flex justify-end">
+          <span class="font-mono text-2xl font-bold tracking-tight text-muted-foreground/60">{{ nodeRate(node) }}</span>
+        </div>
+      </article>
+    </div>
   </div>
 </template>
