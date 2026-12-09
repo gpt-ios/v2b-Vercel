@@ -236,7 +236,6 @@ onMounted(loadPlans)
               <div v-if="displayPrice(plan).label" class="mt-1 text-sm text-muted-foreground">{{ displayPrice(plan).label }}</div>
             </div>
             <p v-if="field(plan, ['content', 'description', 'desc'])" class="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{{ field(plan, ['content', 'description', 'desc']) }}</p>
-            <p v-if="formatTraffic(plan.transfer_enable)" class="mt-3 text-sm font-medium">{{ t('shop.trafficQuota') }}：{{ formatTraffic(plan.transfer_enable) }}</p>
           </div>
           <div class="mt-auto pt-6">
             <button class="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90" @click="choosePlan(plan)">
