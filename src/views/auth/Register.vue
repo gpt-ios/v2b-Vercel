@@ -4,12 +4,17 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { Languages, Moon, Sun } from 'lucide-vue-next'
-import { register, sendEmailVerify } from '@/api/auth'
+import { getWebsiteConfig, register, sendEmailVerify } from '@/api/auth'
 
 const router = useRouter()
 const store = useStore()
 const { locale } = useI18n()
 const email = ref('')
+const emailLocal = ref('')
+const emailSuffixes = ref([])
+const selectedEmailSuffix = ref('')
+const whitelistEnabled = computed(() => emailSuffixes.value.length > 0)
+const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value.trim()}@${selectedEmailSuffix.value}` : email.value.trim())
 const password = ref('')
 const emailCode = ref('')
 const inviteCode = ref('')
@@ -47,6 +52,24 @@ const copy = computed(() => isChinese.value ? {
 let countdownTimer
 onBeforeUnmount(() => clearInterval(countdownTimer))
 
+async function loadEmailSuffixes() {
+  try {
+    const response = await getWebsiteConfig()
+    const config = response?.data || response || {}
+    const suffixes = config?.email_whitelist_suffix
+    if (Array.isArray(suffixes)) {
+      emailSuffixes.value = suffixes
+        .map((item) => String(item).trim().replace(/^@/, '').toLowerCase())
+        .filter(Boolean)
+      selectedEmailSuffix.value = emailSuffixes.value[0] || ''
+    }
+  } catch (e) {
+    // Keep the standard email input available if public configuration cannot be loaded.
+  }
+}
+
+loadEmailSuffixes()
+
 function toggleTheme() {
   store.dispatch('toggleTheme')
 }
@@ -64,7 +87,7 @@ async function sendCode() {
   }
   sending.value = true
   try {
-    await sendEmailVerify({ email: email.value, isForgetPassword: false })
+    await sendEmailVerify({ email: emailAddress.value, isForgetPassword: false })
     notice.value = copy.value.sent
     countdown.value = 60
     countdownTimer = setInterval(() => {
@@ -84,7 +107,7 @@ async function submit() {
   busy.value = true
   try {
     const payload = {
-      email: email.value.trim(),
+      email: emailAddress.value,
       password: password.value,
       email_code: emailCode.value.trim(),
     }
@@ -128,13 +151,20 @@ async function submit() {
         <form class="mt-6 space-y-4" @submit.prevent="submit">
           <div class="space-y-2">
             <label for="register-email" class="text-sm font-medium">{{ copy.email }}</label>
-            <input id="register-email" v-model.trim="email" type="email" required autocomplete="email" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.emailPlaceholder" />
+            <div v-if="whitelistEnabled" class="flex h-10 overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
+              <input id="register-email" v-model.trim="emailLocal" type="text" required autocomplete="off" class="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" :placeholder="isChinese ? '邮箱用户名' : 'Email username'" />
+              <span class="flex items-center border-l px-2 text-sm text-muted-foreground">@</span>
+              <select v-model="selectedEmailSuffix" required class="max-w-[48%] bg-transparent px-2 text-sm outline-none" aria-label="Email domain">
+                <option v-for="suffix in emailSuffixes" :key="suffix" :value="suffix">{{ suffix }}</option>
+              </select>
+            </div>
+            <input v-else id="register-email" v-model.trim="email" type="email" required autocomplete="email" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.emailPlaceholder" />
           </div>
           <div class="space-y-2">
             <label for="email-code" class="text-sm font-medium">{{ copy.code }}</label>
             <div class="flex gap-2">
               <input id="email-code" v-model.trim="emailCode" required autocomplete="one-time-code" class="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.codePlaceholder" />
-              <button type="button" class="h-10 shrink-0 rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50" :disabled="sending || countdown > 0" @click="sendCode">
+              <button type="button" class="h-10 shrink-0 rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50" :disabled="sending || countdown > 0 || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))" @click="sendCode">
                 {{ sending ? copy.sending : countdown > 0 ? countdown + copy.wait : copy.sendCode }}
               </button>
             </div>
@@ -149,7 +179,7 @@ async function submit() {
           </div>
           <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
           <p v-if="notice" class="text-sm text-muted-foreground">{{ notice }}</p>
-          <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy">
+          <button class="h-10 w-full rounded-md bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50" :disabled="busy || (whitelistEnabled && (!emailLocal.trim() || !selectedEmailSuffix))">
             {{ busy ? copy.submitting : copy.submit }}
           </button>
         </form>
