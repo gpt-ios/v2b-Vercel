@@ -92,7 +92,9 @@ const normalizedPayment = computed(() => {
 const paymentUrl = computed(() => Number(normalizedPayment.value?.type) === 1 && typeof normalizedPayment.value?.data === 'string' ? normalizedPayment.value.data : '')
 const canPay = computed(() => {
   const raw = field(detail.value, ['status_text', 'status_name', 'status_label', 'status'], '')
-  return !/paid|complete|success|cancel|expire|已支付|已完成|已取消|已过期/i.test(String(raw))
+  const normalized = String(raw).toLowerCase()
+  if (['2', '3', '4'].includes(normalized)) return false
+  return !/paid|complete|success|cancel|expire|已支付|已完成|已取消|已过期/i.test(normalized)
 })
 async function load() {
   loading.value = true
@@ -245,7 +247,7 @@ onBeforeUnmount(stopPaymentPolling)
         </div>
       </section>
 
-      <section class="rounded-xl border bg-card p-5 sm:p-6">
+      <section v-if="canPay" class="rounded-xl border bg-card p-5 sm:p-6">
         <h2 class="mb-4 text-base font-semibold">{{ t('orders.paymentMethod') }}</h2>
         <select v-model="selectedMethod" class="h-11 w-full rounded-md border bg-background px-3 text-sm" :disabled="!methods.length || !canPay">
           <option v-for="(method, index) in methods" :key="field(method, ['id', 'method'], index)" :value="String(field(method, ['id', 'method', 'value']))">{{ field(method, ['name', 'title', 'payment_name'], t('orders.paymentMethod')) }}</option>
@@ -254,7 +256,7 @@ onBeforeUnmount(stopPaymentPolling)
 
       </section>
 
-      <div class="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div v-if="canPay" class="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div><p class="text-sm text-muted-foreground">{{ t('orders.totalPayable') }}</p><p class="mt-1 text-2xl font-semibold tabular-nums">{{ formatPrice(totalAmount) }}</p></div>
         <button class="flex h-11 items-center justify-center gap-2 rounded-md bg-foreground px-8 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50" :disabled="busy || !canPay || !selectedMethod" @click="settle"><CreditCard :size="16" />{{ busy ? t('common.pleaseWait') : t('orders.settle') }}</button>
       </div>
