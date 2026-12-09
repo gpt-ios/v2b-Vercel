@@ -178,19 +178,16 @@ onMounted(load)
       <section class="rounded-2xl border border-slate-200/80 bg-card p-5 shadow-sm shadow-black/[0.03] sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-medium tracking-wide text-muted-foreground">有效订阅</p>
-            <h2 class="mt-1 text-xl font-bold tracking-tight text-foreground">我的订阅</h2>
-            <p class="mt-2 text-base font-semibold text-foreground">{{ planName }}</p>
+            <p class="text-xs font-medium tracking-wide text-muted-foreground">我的订阅</p>
+            <h2 class="mt-1 text-xl font-bold tracking-tight text-foreground">{{ planName }}</h2>
             <p class="mt-1 text-sm leading-6 text-muted-foreground">
               于 {{ formatPlanDate(pick(subscribe, ['expired_at', 'expire_at'])) }} 到期<span v-if="expiryDays !== null">，距离到期还有 {{ expiryDays }} 天</span>。<span v-if="resetDays !== null">已用流量将在 {{ resetDays }} 日后重置</span><span v-else>流量重置时间以套餐规则为准</span>
             </p>
           </div>
-          <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">使用中</span>
         </div>
         <div class="mt-6">
           <div class="mb-2 flex items-center justify-between gap-3 text-xs">
             <span class="font-medium text-muted-foreground">流量使用情况</span>
-            <span class="font-semibold tabular-nums text-foreground">{{ trafficPercent.toFixed(1) }}%</span>
           </div>
           <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-full bg-slate-900 transition-all dark:bg-slate-100" :style="{ width: trafficPercent + '%' }"></div>
