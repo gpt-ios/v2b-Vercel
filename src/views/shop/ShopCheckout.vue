@@ -49,10 +49,10 @@ function priceOptions(item) {
       value: field(p, ['period', 'key', 'value', 'type']),
       label: field(p, ['label', 'name', 'title', 'period']),
       price: field(p, ['price', 'amount', 'total_amount']),
-    })).filter(p => p.value !== '' && !/reset/i.test(String(p.value)) && !/reset/i.test(String(p.label)))
+    })).filter(p => p.value !== '' && !/(reset|重置包)/i.test(String(p.value)) && !/(reset|重置包)/i.test(String(p.label)))
   }
   return Object.entries(item)
-    .filter(([key, value]) => /_price$/.test(key) && !/reset/i.test(key) && value !== null && value !== undefined && value !== '')
+    .filter(([key, value]) => /_price$/.test(key) && !/(reset|重置包)/i.test(key) && value !== null && value !== undefined && value !== '')
     .map(([key, price]) => ({ value: key, label: key.replace(/_price$/, ''), price }))
 }
 function periodLabel(option) {
