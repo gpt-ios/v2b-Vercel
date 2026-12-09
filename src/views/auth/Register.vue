@@ -14,6 +14,7 @@ const emailLocal = ref('')
 const emailSuffixes = ref([])
 const selectedEmailSuffix = ref('')
 const emailVerifyRequired = ref(true)
+const inviteRequired = ref(false)
 const configLoaded = ref(false)
 const whitelistEnabled = computed(() => emailSuffixes.value.length > 0)
 const emailAddress = computed(() => whitelistEnabled.value ? `${emailLocal.value.trim()}@${selectedEmailSuffix.value}` : email.value.trim())
@@ -34,7 +35,7 @@ const copy = computed(() => isChinese.value ? {
   code: '邮箱验证码', codePlaceholder: '请输入邮箱验证码', sendCode: '获取验证码',
   password: '密码', passwordPlaceholder: '请设置登录密码',
   confirmPassword: '确认密码', confirmPasswordPlaceholder: '请再次输入登录密码', passwordMismatch: '两次输入的密码不一致。',
-  invite: '邀请码（选填）', invitePlaceholder: '请输入邀请码（如有）',
+  invite: inviteRequired.value ? '邀请码' : '邀请码（选填）', invitePlaceholder: '请输入邀请码（如有）',
   submit: '注册', submitting: '正在注册…', sending: '发送中…',
   sent: '验证码已发送，请检查邮箱。', wait: '秒后重新发送',
   login: '已有账户？返回登录', failed: '注册失败', sendFailed: '验证码发送失败',
@@ -46,7 +47,7 @@ const copy = computed(() => isChinese.value ? {
   code: 'Email verification code', codePlaceholder: 'Enter verification code', sendCode: 'Send code',
   password: 'Password', passwordPlaceholder: 'Create a password',
   confirmPassword: 'Confirm password', confirmPasswordPlaceholder: 'Enter your password again', passwordMismatch: 'The passwords do not match.',
-  invite: 'Invitation code (optional)', invitePlaceholder: 'Enter invitation code if you have one',
+  invite: inviteRequired.value ? 'Invitation code' : 'Invitation code (optional)', invitePlaceholder: 'Enter invitation code if you have one',
   submit: 'Create account', submitting: 'Creating account…', sending: 'Sending…',
   sent: 'Verification code sent. Check your inbox.', wait: 's before resending',
   login: 'Already have an account? Sign in', failed: 'Registration failed', sendFailed: 'Unable to send verification code',
@@ -62,6 +63,7 @@ async function loadEmailSuffixes() {
     const response = await getWebsiteConfig()
     const config = response?.data || response || {}
     emailVerifyRequired.value = Number(config?.is_email_verify) === 1
+    inviteRequired.value = Number(config?.is_invite_force) === 1
     const suffixes = config?.email_whitelist_suffix
     if (Array.isArray(suffixes)) {
       emailSuffixes.value = suffixes
@@ -191,7 +193,7 @@ async function submit() {
           </div>
           <div class="space-y-2">
             <label for="invite-code" class="text-sm font-medium">{{ copy.invite }}</label>
-            <input id="invite-code" v-model.trim="inviteCode" autocomplete="off" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.invitePlaceholder" />
+            <input id="invite-code" v-model.trim="inviteCode" :required="inviteRequired" autocomplete="off" class="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" :placeholder="copy.invitePlaceholder" />
           </div>
           <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
           <p v-if="notice" class="text-sm text-muted-foreground">{{ notice }}</p>
