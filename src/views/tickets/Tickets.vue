@@ -295,7 +295,9 @@ onMounted(loadTickets)
 
     <section v-if="selected" class="space-y-4">
       <div class="flex min-w-0 items-center gap-2">
-        <ArrowLeft :size="19" class="shrink-0 text-muted-foreground" />
+        <button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" :aria-label="t('common.back')" @click="selected = null; detail = null; error = ''; notice = ''">
+          <ArrowLeft :size="19" />
+        </button>
         <h1 class="min-w-0 truncate text-xl font-semibold tracking-tight">{{ titleOf(ticketData.subject ? ticketData : selected) }}</h1>
       </div>
 
