@@ -56,6 +56,7 @@ export default {
       filterTraffic: "按流量",
       periodicPay: "周期付",
       monthly: "月付",
+      resetPackage: "重置包",
       quarterly: "季付",
       halfYear: "半年付",
       yearly: "年付",
